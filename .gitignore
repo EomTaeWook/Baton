@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.artifacts/
+Workspace/
+*.user
+*.suo
+*.sqlite3
+*.sqlite3-*
+.workboard.lock

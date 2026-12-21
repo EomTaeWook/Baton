@@ -1,0 +1,297 @@
+using MySqlConnector;
+using System.Security.Cryptography;
+
+namespace Workboard.Core
+{
+    internal partial class TicketStore
+    {
+        internal string InspectTarget()
+        {
+            var state = InspectDatabase();
+            if (state.Empty)
+            {
+                return "빈 DB입니다. 전환하면 프로젝트·티켓·일정·첨부를 복사합니다.";
+            }
+            return $"기존 워크보드 · 티켓 {state.Tickets}건 · 팀 일정 {state.Schedules}건. 복사 없이 연결합니다.";
+        }
+
+        private (bool Empty, int Tickets, int Schedules) InspectDatabase()
+        {
+            if (!Selection.IsMySql)
+            {
+                return InspectLocal();
+            }
+            (bool Empty, int Tickets, int Schedules) state = default;
+            UseMySql(connection =>
+            {
+                using var transaction = connection.BeginTransaction();
+                var tables = Query(transaction, "SELECT TABLE_NAME, COALESCE(ENGINE,'') FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()");
+                if (tables.Count == 0)
+                {
+                    state = (true, 0, 0);
+                    return;
+                }
+                foreach (var table in new[] { "WorkboardTickets", "WorkboardSchedules", "WorkboardAttachments", "WorkboardProjects" })
+                {
+                    var found = tables.Find(row => string.Equals(row[0], table, StringComparison.OrdinalIgnoreCase));
+                    if (found == null)
+                    {
+                        throw new InvalidDataException("다른 자료가 있거나 워크보드 테이블이 일부 없습니다. 빈 DB 또는 기존 워크보드 DB를 선택하세요.");
+                    }
+                    if (found[1] != "InnoDB")
+                    {
+                        throw new InvalidDataException($"{table} 테이블이 InnoDB 형식이 아닙니다.");
+                    }
+                }
+                Query(transaction, $"SELECT {Columns} FROM WorkboardTickets LIMIT 0");
+                Query(transaction, MySqlScheduleQuery + " LIMIT 0");
+                Query(transaction, ServerProjects + " LIMIT 0");
+                Query(transaction, "SELECT FileName, Digest, Content FROM WorkboardAttachments LIMIT 0");
+                var counts = Query(transaction, "SELECT (SELECT COUNT(*) FROM WorkboardTickets), (SELECT COUNT(*) FROM WorkboardSchedules)").Single();
+                state = (false, int.Parse(counts[0]), int.Parse(counts[1]));
+            });
+            return state;
+        }
+
+        private (bool Empty, int Tickets, int Schedules) InspectLocal()
+        {
+            var path = Path.Combine(DirectoryPath, "tickets.sqlite3");
+            if (File.Exists(path))
+            {
+                RejectLink(path);
+                const int readOnly = 1;
+                var result = sqlite3_open_v2(path, out var database, readOnly, 0);
+                try
+                {
+                    CheckResult(database, result);
+                    if (!IsEmptyDatabase(database))
+                    {
+                        var names = Execute(database, "SELECT name FROM pragma_table_info('Tickets') ORDER BY cid");
+                        if (string.Join(", ", names.Select(row => row[0])) is not (OriginalColumns or ColumnsWithWorkNotes or ColumnsWithDates or ColumnsWithRoles or Columns))
+                        {
+                            throw new InvalidDataException("지원하는 워크보드 SQLite 파일이 아닙니다.");
+                        }
+                        var scheduleCount = 0;
+                        if (Execute(database, "SELECT name FROM sqlite_master WHERE type='table' AND name='TeamSchedules'").Count > 0)
+                        {
+                            scheduleCount = int.Parse(Execute(database, "SELECT COUNT(*) FROM TeamSchedules").Single()[0]);
+                        }
+                        return (false, int.Parse(Execute(database, "SELECT COUNT(*) FROM Tickets").Single()[0]), scheduleCount);
+                    }
+                }
+                finally
+                {
+                    sqlite3_close(database);
+                }
+            }
+            if (Directory.Exists(DirectoryPath))
+            {
+                var markdown = Directory.EnumerateFiles(DirectoryPath, "QA-*.md").Count();
+                if (markdown > 0)
+                {
+                    return (false, markdown, 0);
+                }
+            }
+            return (true, 0, 0);
+        }
+
+        internal void SwitchTo(TicketStore target)
+        {
+            using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
+            var state = target.InspectDatabase();
+            try
+            {
+                CheckSelection();
+            }
+            catch (InvalidDataException) when (state.Empty == false)
+            {
+                // 저장한 연결 정보를 열 수 없어도 기존 DB를 직접 선택해서 복구할 수 있다.
+            }
+            List<string> errors = new();
+            if (state.Empty)
+            {
+                if (!Selection.IsMySql)
+                {
+                    if (!File.Exists(Path.Combine(DirectoryPath, "tickets.sqlite3")))
+                    {
+                        throw new IOException("이관할 SQLite 원본이 없습니다. 작업 폴더와 DB 설정을 확인하세요.");
+                    }
+                }
+                var (tickets, schedules, projects) = LoadBoardData(errors);
+                if (errors.Count > 0)
+                {
+                    throw new IOException("이관을 중단했습니다. " + errors[0]);
+                }
+                if (target.Selection.IsMySql)
+                {
+                    target.ImportMySql(tickets, schedules, projects);
+                }
+                else
+                {
+                    target.ImportLocal(tickets, schedules, projects);
+                }
+                var copied = target.LoadBoardData(errors);
+                VerifyRows(ProjectRows(projects), ProjectRows(copied.Projects));
+                VerifyRows(tickets.Select(ticket => ticket.OriginalValues), copied.Tickets.Select(ticket => ticket.OriginalValues));
+                VerifyRows(schedules.Select(schedule => schedule.OriginalValues), copied.Schedules.Select(schedule => schedule.OriginalValues));
+                if (errors.Count > 0)
+                {
+                    throw new IOException("대상 첨부를 확인하지 못했습니다. " + errors[0]);
+                }
+            }
+            else
+            {
+                // 기존 DB로 복귀할 때 현재 서버가 오프라인이어도 대상만 확인한다.
+                target.LoadBoardData(errors);
+            }
+            target.Selection.Save(DirectoryPath);
+        }
+
+        private static void VerifyRows(IEnumerable<string[]> source, IEnumerable<string[]> destination)
+        {
+            using var rows = destination.GetEnumerator();
+            foreach (var row in source)
+            {
+                if (!rows.MoveNext())
+                {
+                    throw new InvalidDataException("이관한 행의 수가 부족합니다.");
+                }
+                if (!row.SequenceEqual(rows.Current))
+                {
+                    throw new InvalidDataException($"이관된 자료가 원본과 다릅니다. 행 번호 {row[0]}");
+                }
+            }
+            if (rows.MoveNext())
+            {
+                throw new InvalidDataException("이관한 행의 수가 원본보다 많습니다.");
+            }
+        }
+
+        private void ImportLocal(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects)
+        {
+            WithDatabase(false, database =>
+            {
+                if (Execute(database, LocalProjects).Count > 0)
+                {
+                    throw new IOException("대상 SQLite에 프로젝트가 생겼습니다. 다시 연결을 검사하세요.");
+                }
+                foreach (var row in ProjectRows(projects))
+                {
+                    Execute(database, "INSERT INTO Projects (Name, DirectoryPath) VALUES (?, ?)", row);
+                }
+                if (Execute(database, "SELECT Number FROM Tickets LIMIT 1").Count > 0)
+                {
+                    throw new IOException("대상 SQLite에 티켓이 생겼습니다. 다시 연결을 검사하세요.");
+                }
+                if (ReadScheduleRows(database).Count > 0)
+                {
+                    throw new IOException("대상 SQLite에 일정이 생겼습니다. 다시 연결을 검사하세요.");
+                }
+                foreach (var ticket in tickets)
+                {
+                    Execute(database, InsertTicket, ticket.OriginalValues);
+                }
+                Execute(database, CreateSchedules);
+                foreach (var schedule in schedules)
+                {
+                    Execute(database, $"INSERT INTO TeamSchedules ({ScheduleColumns}) VALUES (?, ?, ?, ?, ?, ?, ?)", schedule.OriginalValues);
+                }
+                Directory.CreateDirectory(_attachments);
+                RejectLink(_attachments);
+                foreach (var path in tickets.SelectMany(ticket => ticket.Before.Concat(ticket.After)).Distinct())
+                {
+                    var destination = GetImagePath(Path.GetFileName(path));
+                    if (!File.Exists(destination))
+                    {
+                        File.Copy(path, destination, false);
+                    }
+                    using var source = File.OpenRead(path);
+                    using var copied = File.OpenRead(destination);
+                    if (!SHA256.HashData(source).SequenceEqual(SHA256.HashData(copied)))
+                    {
+                        throw new IOException($"대상 폴더에 내용이 다른 첨부가 있습니다. {Path.GetFileName(path)}");
+                    }
+                }
+            });
+        }
+
+        private void ImportMySql(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects)
+        {
+            UseMySql(connection =>
+            {
+                // MySQL DDL은 트랜잭션과 분리된다. 데이터 검증을 끝낸 뒤 네 테이블을 한 번에 공개한다.
+                var suffix = Guid.NewGuid().ToString("N");
+                var projectTable = "WorkboardProjects_" + suffix;
+                var ticketTable = "WorkboardTickets_" + suffix;
+                var scheduleTable = "WorkboardSchedules_" + suffix;
+                var attachmentTable = "WorkboardAttachments_" + suffix;
+                var textFields = string.Join(", ", TicketColumns.Skip(1).Select(column => column + " LONGTEXT NOT NULL"));
+                List<string> created = new();
+                try
+                {
+                    CreateTable(projectTable, "Name VARCHAR(128) COLLATE utf8mb4_unicode_ci PRIMARY KEY, DirectoryPath VARCHAR(600) COLLATE utf8mb4_unicode_ci NOT NULL UNIQUE");
+                    CreateTable(ticketTable, $"Number INT PRIMARY KEY AUTO_INCREMENT, {textFields}");
+                    CreateTable(scheduleTable, "Number INT PRIMARY KEY AUTO_INCREMENT, Team LONGTEXT NOT NULL, Title LONGTEXT NOT NULL, StartDate VARCHAR(10) NOT NULL, EndDate VARCHAR(10) NOT NULL, Notes LONGTEXT NOT NULL, ProjectName VARCHAR(128) NOT NULL");
+                    CreateTable(attachmentTable, "FileName VARCHAR(255) PRIMARY KEY, Digest CHAR(64) NOT NULL, Content LONGBLOB NOT NULL");
+                    using (var transaction = connection.BeginTransaction())
+                    {
+                        foreach (var row in ProjectRows(projects))
+                        {
+                            InsertRow(transaction, projectTable, ProjectColumns, row);
+                        }
+                        VerifyRows(ProjectRows(projects), Query(transaction, $"SELECT {ProjectColumns} FROM {projectTable}").OrderBy(row => row[0], StringComparer.Ordinal));
+                        foreach (var ticket in tickets)
+                        {
+                            InsertRow(transaction, ticketTable, Columns, ticket.OriginalValues);
+                        }
+                        foreach (var schedule in schedules)
+                        {
+                            InsertRow(transaction, scheduleTable, ScheduleColumns, schedule.OriginalValues);
+                        }
+                        foreach (var path in tickets.SelectMany(ticket => ticket.Before.Concat(ticket.After)).Distinct())
+                        {
+                            UploadAttachment(transaction, attachmentTable, path);
+                        }
+                        VerifyRows(tickets.Select(ticket => ticket.OriginalValues), Query(transaction, $"SELECT {Columns} FROM {ticketTable} ORDER BY Number DESC"));
+                        VerifyRows(schedules.Select(schedule => schedule.OriginalValues), Query(transaction, $"SELECT {ScheduleColumns} FROM {scheduleTable} ORDER BY StartDate, Number"));
+                        transaction.Commit();
+                    }
+                    using MySqlCommand publish = new($"RENAME TABLE {projectTable} TO WorkboardProjects, {ticketTable} TO WorkboardTickets, {scheduleTable} TO WorkboardSchedules, {attachmentTable} TO WorkboardAttachments", connection);
+                    publish.ExecuteNonQuery();
+                }
+                catch (Exception failure)
+                {
+                    if (created.Count > 0)
+                    {
+                        try
+                        {
+                            // 원래 연결이 끊긴 경우에도 이번 이관에서 생성한 테이블만 정리한다.
+                            UseMySql(cleanupConnection =>
+                            {
+                                using MySqlCommand cleanup = new("DROP TABLE IF EXISTS " + string.Join(", ", created), cleanupConnection);
+                                cleanup.ExecuteNonQuery();
+                            });
+                        }
+                        catch (Exception)
+                        {
+                            var reason = failure.GetType().Name;
+                            if (failure is MySqlException error)
+                            {
+                                reason = $"MySQL 오류 {error.Number}";
+                            }
+                            throw new IOException($"이관 실패 · {reason}. 임시 테이블 정리를 확인하세요. {string.Join(", ", created)}", failure);
+                        }
+                    }
+                    throw;
+                }
+
+                void CreateTable(string table, string fields)
+                {
+                    using MySqlCommand command = new($"CREATE TABLE {table} ({fields}) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin", connection);
+                    command.ExecuteNonQuery();
+                    created.Add(table);
+                }
+            });
+        }
+    }
+}

@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Workboard.ProjectDialog" Title="프로젝트 등록" Width="590" Height="386"
+        MinWidth="480" MinHeight="345" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Padding="24,20,24,10">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="프로젝트 등록" FontSize="20" FontWeight="Bold"/>
+          <TextBlock x:Name="Description" Text="프로젝트의 작업 폴더를 지정하세요. 워크보드의 데이터 저장 위치는 그대로 유지됩니다." Classes="caption" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="프로젝트 이름" Classes="section"/>
+          <TextBox x:Name="ProjectName" AutomationProperties.Name="프로젝트 이름" PlaceholderText="목록과 일정에 표시할 이름"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="프로젝트 폴더" Classes="section"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="ProjectDirectory" AutomationProperties.Name="프로젝트 폴더" PlaceholderText="로컬 프로젝트 폴더의 전체 경로"/>
+            <Button Grid.Column="1" x:Name="BrowseProject" Content="폴더 선택" Click="ChooseDirectory"/>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#DFE4ED" Padding="24,14">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock x:Name="Notice" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" Foreground="#AF3140" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Content="취소" IsCancel="True" Click="Cancel"/>
+        <Button Grid.Column="2" x:Name="RegisterProject" Content="등록" Classes="primary" IsDefault="True" Click="Register"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
