@@ -139,7 +139,7 @@ namespace Baton.Core
             {
                 server?.Dispose();
             }
-            throw new ServerConnectionException("로컬 서버를 시작하지 못했습니다. 실행 파일 폴더의 Baton.Server.exe와 .NET 10 런타임을 확인하세요.", failure);
+            throw new ServerConnectionException("로컬 서버를 시작하지 못했습니다. 실행 파일 폴더의 Baton.Server.exe를 확인하세요.", failure);
         }
 
         private static bool IsRunning(Process server)
@@ -240,13 +240,11 @@ namespace Baton.Core
 
         private ServerResponse Exchange(ServerRequest request)
         {
-            var timeout = request.Operation switch
+            var timeout = ResponseTimeout;
+            if (request.Operation == ServerOperation.Connect)
             {
-                ServerOperation.Connect => ConnectTimeout,
-                // DB 이관은 자료의 양에 따라 오래 걸린다. 연결이 끊기면 TCP keep-alive로 확인한다.
-                ServerOperation.InspectDatabase or ServerOperation.SwitchDatabase => Timeout.Infinite,
-                _ => ResponseTimeout
-            };
+                timeout = ConnectTimeout;
+            }
             return _client.Exchange(request, timeout);
         }
 

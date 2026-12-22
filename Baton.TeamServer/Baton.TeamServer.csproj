@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Product>Baton</Product>
+    <AssemblyTitle>바통 팀 서버</AssemblyTitle>
+    <ApplicationIcon>Assets/Baton.ico</ApplicationIcon>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Dignus.ActorServer" Version="3.1.12" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <ProjectReference Include="../DataContainer/DataContainer.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 창과 서버를 한 프로세스에서 실행한다. 콘솔 서버의 Program.cs만 빼고 같은 소스를 컴파일한다. -->
+    <Compile Include="../Baton.Server/**/*.cs" Exclude="../Baton.Server/Program.cs;../Baton.Server/bin/**;../Baton.Server/obj/**" Link="Server/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Baton/Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+    <Compile Include="../Baton/Localization/*.cs" Link="Localization/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Datas/*.json" LogicalName="Baton.Datas.%(Filename)%(Extension)" Visible="false" />
+    <AvaloniaResource Include="Assets/**" />
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

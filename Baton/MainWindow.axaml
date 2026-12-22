@@ -173,7 +173,7 @@
             <TextBlock Grid.Column="1" x:Name="WorkspaceLabel" MaxWidth="176" TextTrimming="CharacterEllipsis"/>
           </Grid>
         </Button>
-        <Button Grid.Column="1" x:Name="DatabaseButton" Click="ChooseDatabase" Content="{StaticResource Database.Button}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Database.ButtonLabel}"/>
+        <Button Grid.Column="1" x:Name="ServerButton" Click="ChooseServer" Content="{StaticResource Server.Title}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Server.Title}"/>
         </Grid>
         <ComboBox x:Name="ProjectFilter" Grid.Column="3" Width="162" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
         <Button x:Name="AddProjectButton" Grid.Column="4" Width="64" Height="38" Padding="0" Click="AddProject" AutomationProperties.Name="{StaticResource Project.Register}" ToolTip.Tip="{StaticResource Project.Register}" Foreground="#4336B0" BorderBrush="#BFBBF2">

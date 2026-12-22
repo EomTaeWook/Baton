@@ -16,28 +16,36 @@
 1. 로컬 서버는 앱이나 MCP가 필요할 때 자동으로 시작한다. 마지막 연결이 끊기고 일정 시간이 지나면 스스로 종료한다.
 2. 서버는 `Dignus.ActorServer`, 앱과 MCP의 클라이언트는 `Dignus.Sockets`로 통신한다. TCP에 JSON 메시지를 싣는다.
 3. 원격 인증은 TLS와 팀 공용 접속 키를 사용한다.
-4. DB 선택·전환·이관은 로컬 모드에서만 한다. 원격 모드에서는 DB 종류만 표시한다.
-5. 4,000자를 넘는 재검수 결과는 이력에 앞부분만 남긴다. 그 결과를 바꾸거나 지우면 이전 전문은 남지 않는다.
+4. 앱에서는 로컬 서버와 원격 서버만 고른다. DB는 고르지 않는다.
+5. 팀 서버는 설정 창과 트레이가 있는 `Baton.TeamServer.exe`로 켠다. 이때 DB는 묻지 않고 SQLite로 시작한다. MySQL은 필요할 때 창의 고급 설정에서 바꾼다. Windows 서비스와 설치 프로그램은 첫 릴리스에 넣지 않는다.
+6. 4,000자를 넘는 재검수 결과는 이력에 앞부분만 남긴다. 그 결과를 바꾸거나 지우면 이전 전문은 남지 않는다.
+7. 릴리스는 GitHub에 올린다. 버전 태그에 ZIP을 붙이고 안내는 한국어와 영어로 적는다. 앱용 ZIP과 팀 서버용 ZIP을 나눈다.
+8. 앱과 팀 서버의 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 저장소에서 빌드한 앱은 저장소의 `Workspace`를 쓴다.
+9. 바통에는 Eidolon과 같은 조건의 [Baton Source License 1.0](LICENSE)을 적용한다. 무료 사용·수정·재배포를 허용하고 바통 자체의 판매는 제한한다.
 
 ## 코드 위치
 
 | 기능 | 코드 |
 | --- | --- |
-| 통신 규약 | [ServerProtocol.cs](Baton/Core/ServerProtocol.cs)의 요청·응답과 프레임. 규약을 바꾸면 `Version`을 올린다. 현재 버전은 3이며, 버전이 다르면 서버가 접속을 거부하므로 앱, MCP, 서버를 함께 교체한다. |
+| 통신 규약 | [ServerProtocol.cs](Baton/Core/ServerProtocol.cs)의 요청·응답과 프레임. 규약을 바꾸면 `Version`을 올린다. 현재 버전은 4이며, 버전이 다르면 서버가 접속을 거부하므로 앱, MCP, 서버를 함께 교체한다. |
 | 클라이언트 | [BoardClient.cs](Baton/Core/BoardClient.cs)가 조회·저장·첨부 전달을 맡고, [ServerConnection.cs](Baton/Core/ServerConnection.cs)가 로컬 서버 시작, 재연결, 오류 구분을 맡는다. |
 | 클라이언트 소켓 | [ServerTlsClient.cs](Baton/Core/ServerTlsClient.cs)가 `Dignus.Sockets`의 `TlsClientBase`로 서버 하나에 연결한다. [PacketCodec.cs](Baton/Core/PacketCodec.cs)가 요청을 프레임으로 보내고 받은 프레임을 자르며, [PacketHandler.cs](Baton/Core/PacketHandler.cs)가 응답을 기다리는 요청에 전달한다. 사용자의 다른 프로젝트에 있는 클라이언트 구조를 참고했다. 응답 종류가 하나이므로 프로토콜 번호와 `ProtocolHandlerMapper`는 사용하지 않는다. |
 | 접속 모드 | [ConnectionSelection.cs](Baton/Core/ConnectionSelection.cs)가 작업 폴더별로 `%LOCALAPPDATA%\Workboard\Connections`에 저장한다. 앱과 MCP가 공유한다. |
-| 서버 시작·종료 | [Program.cs](Baton.Server/Program.cs)가 서비스를 등록하고 호스트를 시작·종료한다. [ServerOwnership.cs](Baton.Server/Internals/ServerOwnership.cs)가 작업 폴더마다 서버 하나만 실행하게 한다. 실행 중인 서버는 `.lock` 파일을, 다음 차례인 서버는 `.turn` 파일을 연다. 원격 서버는 자리를 잡거나 포기할 때까지 `.turn`을 계속 열어 두므로, 기다리던 로컬 서버와 새 로컬 서버가 먼저 이어받지 못한다. 원격 서버가 시작하지 못하고 끝나면 Windows가 파일을 닫아 로컬 서버가 다시 시작할 수 있다. |
+| 서버 시작·종료 | [BoardServer.cs](Baton.Server/Internals/BoardServer.cs)가 서비스를 등록하고 호스트를 시작·종료한다. 콘솔 프로그램([Program.cs](Baton.Server/Program.cs))과 팀 서버 창이 함께 쓴다. [ServerOwnership.cs](Baton.Server/Internals/ServerOwnership.cs)가 작업 폴더마다 서버 하나만 실행하게 한다. 실행 중인 서버는 `.lock` 파일을, 다음 차례인 서버는 `.turn` 파일을 연다. 원격 서버는 자리를 잡거나 포기할 때까지 `.turn`을 계속 열어 두므로, 기다리던 로컬 서버와 새 로컬 서버가 먼저 이어받지 못한다. 원격 서버가 시작하지 못하고 끝나면 Windows가 파일을 닫아 로컬 서버가 다시 시작할 수 있다. |
 | 서버 소켓 | [BoardHost.cs](Baton.Server/Networks/BoardHost.cs)가 접속마다 `ClientActor`를 만든다. [PacketFramer.cs](Baton.Server/Networks/Codecs/PacketFramer.cs)가 요청을 자르고 읽으며, 접속 키를 확인하기 전에는 4096바이트까지만 받는다. |
 | 세션 | [ClientActor.cs](Baton.Server/Clients/ClientActor.cs)가 연결 하나를 맡는다. 받은 요청을 `Clients/State`의 현재 상태에 넘기고, 상태가 `Clients/Handlers`의 핸들러를 고른다. 핸들러가 응답을 보내며, 처리 중 발생한 예외는 `ClientActor`가 오류 응답으로 바꾼다. |
-| 권한 | [ServerAccess.cs](Baton.Server/Internals/ServerAccess.cs). 서버와 같은 계정의 로컬 키는 `Local`, 팀 키는 `Team` 권한이다. DB 설정과 서버 종료는 [AdministrationPacketHandler.cs](Baton.Server/Clients/Handlers/AdministrationPacketHandler.cs)가 `Local`에만 허용한다. |
+| 권한 | [ServerAccess.cs](Baton.Server/Internals/ServerAccess.cs). 서버와 같은 계정의 로컬 키는 `Local`, 팀 키는 `Team` 권한이다. 서버 종료는 [AdministrationPacketHandler.cs](Baton.Server/Clients/Handlers/AdministrationPacketHandler.cs)가 `Local`에만 허용한다. |
 | DB 작업 | [BoardService.cs](Baton.Server/Services/BoardService.cs)가 쓰기 액터와 읽기 액터에서 `Baton.Server/Data`의 `TicketStore`를 호출한다. |
-| 모드 선택 화면 | [DatabaseDialog](Baton/DatabaseDialog.axaml.cs)의 로컬 SQLite·MySQL·원격 서버. |
-| 화면 문구 | 원본은 [String.xlsx](Design/Excel/String.xlsx)다. 변환 도구가 `Datas/String.json`과 `DataContainer/Generated`를 만든다. [App.axaml.cs](Baton/App.axaml.cs)가 시작할 때 문구를 리소스로 등록하고, 코드는 [StringHelper.cs](Baton/Localization/StringHelper.cs)로 읽는다. |
+| 서버 선택 화면 | [ServerDialog](Baton/ServerDialog.axaml.cs)의 로컬 서버·원격 서버. DB는 종류만 표시한다. 보드를 읽은 서버만 접속 설정에 저장한다. |
+| 팀 서버 창 | [Baton.TeamServer](Baton.TeamServer/Baton.TeamServer.csproj)가 `Baton.Server`의 소스를 함께 컴파일해 같은 프로세스에서 서버를 켠다. [ServerController.cs](Baton.TeamServer/ServerController.cs)가 시작·정지·DB 확인을 맡고, 창과 트레이 메뉴([App.axaml.cs](Baton.TeamServer/App.axaml.cs))가 그 상태를 보여 준다. 서버가 켜진 뒤에만 작업 폴더와 포트를 `%LOCALAPPDATA%\Workboard\Servers`의 `.settings`에 저장한다([ServerSettings.cs](Baton.Server/Internals/ServerSettings.cs)). 설정, 자동 시작, 중복 실행 확인은 실행 폴더별로 나눈다. DB를 열지 못해도 서버는 켜 두고 창에 이유를 보여 준다. 새 작업 폴더에는 이때 SQLite 보드가 만들어지므로 앱에서 열지 않아도 빈 MySQL로 전환할 수 있다. |
+| 자동 시작 | [AutoStart.cs](Baton.TeamServer/AutoStart.cs)가 `HKCU`의 `Run`에 `--background`를 붙여 등록한다. 이렇게 켜면 문제가 있을 때만 창을 연다. |
+| 기본 작업 폴더 | [DefaultWorkspace.cs](Baton/Core/DefaultWorkspace.cs). 앱과 팀 서버가 함께 쓴다. |
+| DB 설정 | 팀 서버의 [DatabaseDialog](Baton.TeamServer/DatabaseDialog.axaml.cs)와 콘솔의 [DatabaseSetup.cs](Baton.Server/Internals/DatabaseSetup.cs)(`Baton.Server.exe <작업 폴더> --database`)가 DB 검사와 전환을 맡는다. 저장된 암호는 사용자가 고른 경우에만 다시 쓴다. 복사한 뒤 대조나 설정 저장에 실패하면 대상에 자료가 남았다고 안내한다(`TicketStore.SwitchTo`). 실행 중인 서버와는 `.workboard.lock`과 DB 확인(`CheckSelection`)으로 겹치지 않는다. 전환하는 동안의 저장은 기다리지 않고 거부한다. |
+| 화면 문구 | 원본은 [String.xlsx](Design/Excel/String.xlsx)다. 변환 도구가 `Datas/String.json`과 `DataContainer/Generated`를 만든다. [App.axaml.cs](Baton/App.axaml.cs)가 시작할 때 문구를 리소스로 등록하고, 코드는 [StringHelper.cs](Baton/Localization/StringHelper.cs)로 읽는다. 팀 서버도 같은 문구 파일과 코드를 쓴다. |
 
 서버 폴더와 역할은 사용자의 다른 서버 프로젝트를 참고했다. 다음은 다르게 둔 부분이다.
 
-- DB 액터와 세션은 서로 다른 `ActorSystem`을 사용한다. Baton의 DB 작업은 동기 방식이라 같은 스레드에 두면 저장이나 이관이 끝날 때까지 다른 연결이 응답하지 못한다.
+- DB 액터와 세션은 서로 다른 `ActorSystem`을 사용한다. Baton의 DB 작업은 동기 방식이라 같은 스레드에 두면 저장이 끝날 때까지 다른 연결이 응답하지 못한다.
 - `BoardService`는 하나만 만든다. `DbActor`를 여러 곳에서 받으면 쓰기 액터가 늘어 저장 순서를 보장할 수 없다.
 - 요청과 응답 형식이 하나씩이므로 프로토콜 번호 대신 `ServerRequest.Operation`으로 핸들러를 고른다.
 
@@ -45,17 +53,34 @@
 
 화면 문구는 엑셀에서 관리한다. 문구를 바꾸는 순서는 [화면 문구 바꾸기](Docs/StringData.md)에 있다.
 
-- 앱 화면의 문구만 옮겼다. `Baton/Core`, 서버, MCP의 문구는 코드에 있다.
+- 앱과 팀 서버 창의 문구를 엑셀에 둔다. `Baton/Core`, 서버, MCP의 문구는 코드에 있다.
 - 상태(`미처리` 등), 우선순위, 역할(`기획` 등)은 DB에 저장하거나 비교에 쓰는 값이라 옮기지 않았다.
 - axaml에서는 `DynamicResource`가 아니라 `StaticResource`를 쓴다. `ScheduleEditor`는 창을 띄우기 전에 `Title`을 읽어 머리글에 넣는다.
 - axaml에서 `Baton.Core`의 형식은 `clr-namespace:Baton.Core;assembly=Baton`으로 지정한다. `using:Baton.Core`로 쓰면 같은 이름의 형식이 있는 `Baton.Server`에 연결돼 목록에 `Baton.Core.Ticket`이 표시된다. 앱 소스만 컴파일하는 도구로는 드러나지 않으므로 실제 `Baton.exe`로 확인한다.
 - 문구를 추가할 때는 마지막 `Id` 다음 번호를 쓴다. 코드에서 없는 `Name`을 읽으면 예외가 발생한다.
 
+## 릴리스
+
+앱, MCP, 서버의 버전은 [Directory.Build.props](Directory.Build.props)에서 함께 정한다. 버전이 같은 파일끼리 배포하므로 통신 규약이 어긋나지 않는다.
+
+1. 배포할 버전을 `Directory.Build.props`에 적고 커밋한다. 버전은 사용자가 정한다.
+2. PowerShell 7에서 `pwsh -File Tools/Packaging/Publish-Windows.ps1`을 실행한다. `.artifacts/Packages/Baton-버전-win-x64`에 릴리스 파일이 생긴다. 같은 이름의 폴더가 있으면 멈춘다. 패키지에 든 라이선스 원문은 ZIP의 `Licenses`에 자동으로 모은다.
+3. 패키지를 추가하거나 올렸으면 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)를 맞춘다. 이 파일과 바통의 [LICENSE](LICENSE)도 두 ZIP에 들어간다.
+4. 그 커밋에 `v버전` 태그를 붙이고 GitHub 릴리스를 만들어 아래 두 파일을 올린다. 릴리스 안내는 한국어와 영어로 같은 내용을 적고 외부 구성 요소 고지를 링크한다.
+
+| 파일 | 내용 |
+| --- | --- |
+| `Baton-버전-win-x64.zip` | `Baton.exe`, `Baton.Mcp.exe`, `Baton.Server.exe`. 앱과 MCP가 같은 폴더의 서버를 켠다. |
+| `Baton.Server-버전-win-x64.zip` | `Baton.TeamServer.exe`. 서버 PC에서는 이것만 받는다. |
+
+- 실행 파일은 모두 .NET을 포함한 win-x64 단일 파일이다. 서명은 하지 않는다. 단일 파일을 만들 때는 앱과 MCP의 서버 프로젝트 참조를 빼고 서버를 따로 만든다.
+- 앱 안에서 업데이트하는 기능은 없다. 새 버전은 사용자가 내려받아 덮어쓴다.
+
 ## 문서
 
-- [README](README.md)는 `D:\Source\Eidolon`의 README와 같은 구성으로 소개, 화면, 실행, MCP 등록을 합니다체로 적는다. 배포 파일과 라이선스 파일이 없어 다운로드와 라이선스 절은 두지 않았다.
+- [README](README.md)는 `D:\Source\Eidolon`의 README와 같은 구성으로 소개, 화면, 설치, MCP 등록, 소스 빌드를 합니다체로 적는다. 라이선스 절은 [LICENSE](LICENSE)의 요약이므로 조건을 바꾸면 함께 고친다. 외부 구성 요소의 라이선스는 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)에 적는다.
 - 자세한 내용은 [사용법](Docs/Usage.md), [MCP 사용법](Docs/Mcp.md), [화면 문구 바꾸기](Docs/StringData.md)에 한다체로 적는다. 이전 README의 내용을 옮겼다.
-- `Docs/images`의 화면은 지어낸 예시 자료로 실제 `Baton.exe`를 실행해 찍었다. 실제 `Workspace`에는 사용자의 자료가 있으므로 그 화면은 넣지 않는다.
+- `Docs/images`의 화면은 지어낸 예시 자료로 실제 `Baton.exe`를 실행해 찍었다. 실제 `Workspace`에는 사용자의 자료가 있으므로 그 화면은 넣지 않는다. 팀 서버 화면의 주소와 작업 폴더도 예시 값이다.
 
 ## 유지한 동작
 
@@ -74,7 +99,7 @@
 - 주간 배치와 작업자별의 도움말은 제목과 날짜 줄을 포함해 20줄까지만 보인다. 뒤가 남으면 `TipText`가 마지막 줄 끝에 `…`를 붙인다. 목록형의 두 줄 메모에도 `TipText`를 쓴다. Avalonia의 `MaxLines`와 `TextTrimming`만 쓰면 줄바꿈 자리에서 잘렸을 때 `…`가 나오지 않는다.
 - 작업자별 도움말의 조작 안내는 따로 놓은 글이라 앞의 글이 18줄에서 잘려도 보인다. 도움말에는 블록의 스타일도 적용되므로, 선택한 블록의 흰 글자는 블록 안의 글에만 적용한다(`Border.timeBlock.selected > Grid TextBlock`).
 - 티켓과 팀 일정은 저장하기 전에 응답과 다음 수정 요청의 크기를 검사한다(`CheckLength`). 수정 요청에는 바꾼 값과 원본이 함께 들어가므로 이력을 뺀 내용은 약 32MiB까지 저장할 수 있다. 티켓은 이력과 첨부 해시를 더한 전체 크기도 64MiB를 넘을 수 없다. 새로 등록할 때는 1MiB를 남겨 둔다. 한도를 넘으면 저장하지 않고 줄일 항목을 안내한다.
-- 원격 서버가 저장된 DB 설정을 열지 못하면 연결 검사와 연결을 모두 실패로 안내하고 접속 설정을 저장하지 않는다. 이미 연결한 서버에서 보드를 다시 읽을 때도 같은 이유를 안내하고 DB 종류는 표시하지 않는다.
+- 서버에 접속해도 보드를 읽지 못하면 연결 검사와 연결을 모두 실패로 안내하고 접속 설정을 저장하지 않는다. 이미 연결한 서버에서 보드를 다시 읽을 때도 같은 이유를 안내하고 DB 종류는 표시하지 않는다.
 
 ## 실행 확인
 
@@ -85,7 +110,7 @@
 - 첨부 전송 중 연결 종료, 저장 도중 서버 강제 종료, 응답 제한 시간, 다음 IPv4 주소 시도
 - 다른 로컬 서버가 자리를 기다리거나 로컬 클라이언트가 쉬지 않고 저장하는 중에 원격 서버가 이어받는 것, 이어받지 못하고 끝난 뒤 로컬 서버가 다시 시작되는 것
 - 앞선 서버가 종료 요청에 응답하지 않거나 응답을 조금씩만 보내도 원격 서버가 10초 남짓에 시작을 포기하는 것, 접속 위치를 읽는 데 걸린 시간도 이 10초에 포함되는 것, 종료 요청을 받아들인 서버에는 다시 요청하지 않는 것
-- 14초로 늦춘 DB 전환 중에 원격 서버를 시작해도 접수한 전환과 저장이 끝까지 처리되는 것, 그동안 거부된 저장이 반영되지 않고 MCP에 같은 안내가 표시되는 것
+- 14초로 늦춘 DB 전환 중에 원격 서버를 시작해도 접수한 전환과 저장이 끝까지 처리되는 것, 그동안 거부된 저장이 반영되지 않고 MCP에 같은 안내가 표시되는 것. 앱이 서버에 DB 전환을 요청하던 이전 버전에서 확인했다.
 - SQLite에 저장한 뒤 DB 작업, 응답 생성, 전송 중 어디서 예외가 나도 결과를 알 수 없다고 안내하는 것, 응답 한도를 넘는 티켓을 저장하지 않는 것
 - 20MiB인 재검수 결과를 같은 크기의 다른 결과로 연속 수정, 그 상태에서 상태 변경, 결과 삭제. 이전 버전에서 전문이 이력에 쌓인 티켓도 이어서 수정되는 것
 - 4,000자까지의 이력은 이전 코드와 똑같이 기록되고, 넘으면 앞부분만 기록되는 것. 상태를 바꿀 때 적는 담당자 이름도 마찬가지인 것
@@ -94,6 +119,18 @@
 - 메모가 31.49MiB인 팀 일정의 등록, 수정, 삭제와 40MiB인 새 일정의 거부. 이전 버전에서 저장한 40MiB 일정을 목록형에서 삭제(로컬과 원격, 실제 `Baton.exe`)
 - 다른 곳에서 본문을 바꾸거나 이력만 늘린 티켓의 저장 거부, MCP의 등록·수정과 지난 `revision` 거부, 규약 버전이 다른 클라이언트의 접속 거부
 - 첫 첨부의 해시 계산만 실패해도 이미 받은 첨부가 모두 남는 것, DB 설정을 열지 못하는 원격 서버에 연결하지 않는 것, 연결한 뒤에 설정이 깨지면 이유를 안내하고 고치면 다시 조회되는 것
+- 실제 `Baton.exe`에서 로컬 서버와 원격 서버를 오가는 것, 잘못된 포트·키를 거부하고 설정을 저장하지 않는 것, 저장된 키로 다시 연결하는 것, MCP가 같은 서버를 따르는 것. 한 PC에서 확인했다.
+- `--database` 명령이 잘못된 입력·연결 실패·취소에서 설정을 바꾸지 않는 것, 원격 서버가 켜진 채로 깨진 DB 설정을 기존 SQLite로 복구하는 것, 입력한 암호가 콘솔에 보이지 않는 것
+- 팀 서버 창에서 잘못된 경로·포트를 거부하는 것, 없는 폴더는 한 번 더 눌러야 만드는 것, 서버를 켜고 끄기를 되풀이해도 접속 키가 유지되는 것, 포트가 겹쳐 시작하지 못하면 저장한 설정을 바꾸지 않는 것, 창을 닫아도 서버가 유지되고 다시 실행하면 같은 창이 열리는 것, 트레이 아이콘과 메뉴의 열기·켜기·끄기·종료, `--background`로 켜면 문제가 있을 때만 창이 열리는 것, 자동 시작을 등록하고 해제하는 것, 연결할 수 없는 MySQL이 설정돼 있어도 서버를 켜고 이유를 보여 주는 것, 저장된 암호 선택. 외부 접속을 받지 않도록 `127.0.0.1`에만 여는 확인용 빌드로 확인했다.
+- 원격 서버가 DB를 열지 못하면 앱이 연결 검사와 연결을 거부하고 접속 설정을 저장하지 않는 것, DB를 고친 뒤에는 연결되는 것
+- 같은 PC의 MySQL 8.0.46과 예시 자료로 확인한 것
+  - SQLite를 빈 MySQL로, 그 MySQL을 새 SQLite로 옮긴 뒤 프로젝트, 티켓, 일정, 이력, 첨부의 내용이 원본과 같은 것. 이모지, 줄바꿈, 끝 공백, 6MB 첨부를 포함했다. 기존 보드에는 복사하지 않고 연결하는 것
+  - 팀 서버 창에서 연결 검사, 전환, 저장된 암호로 다시 연결하는 것. 서버를 껐다 켜도 MySQL을 쓰는 것, MySQL이 응답하지 않으면 5초 뒤에 안내하고 되살아나면 다시 확인되는 것. MCP의 조회, 등록, 수정과 지난 `revision` 거부
+  - 틀린 암호, 없는 DB, 다른 자료가 있는 DB, 테이블을 만들 권한이 없는 계정은 이관을 거부하고 설정을 바꾸지 않는 것. 복사 중에 연결이 끊기면 임시 테이블이 남지 않는 것, 복사한 뒤 설정 저장만 실패하면 쓰던 DB가 그대로이고 대상에 자료가 남았다고 안내하는 것
+  - 이관한 뒤에는 조회·추가·수정·삭제 권한만 있는 계정으로 티켓과 일정을 쓰는 것
+  - 본문이나 이력만 바뀐 티켓과 바뀐 일정의 저장 거부, 한도를 넘는 티켓의 거부, 20MiB 티켓의 등록과 수정, 서버 두 개가 같은 MySQL에 동시에 저장해도 번호가 겹치지 않는 것
+  - 저장은 끝났고 응답만 잃었을 때 결과를 알 수 없다고 처리하는 것(`UnconfirmedSaveException`)
+  - `max_allowed_packet`보다 큰 첨부와 본문은 저장과 이관이 취소되고 이유를 안내하는 것
 - 실제 `Baton.exe`에서 목록, 보드, 주간 배치, 작업자별, 목록형의 표시와 클릭
 - 실제 `Baton.exe`의 주간 배치에서 메모가 40MiB인 일정에 포인터를 올려도 0.6초에 도움말이 표시되는 것. 줄바꿈이 없는 1MiB 메모는 4.8초에서 0.5초로 줄었다.
 - 주간 배치의 도움말이 20줄에서 끝나고, 뒤가 남으면 `…`가 보이는 것. 빈 줄, 긴 낱말, 이모지를 섞은 무작위 글 72,000개와 일정 21건으로 확인했다. 일정 21건은 창 1366×720, 1094×576(배율 125%), 1280×688(150%), 960×516(200%)과 앱의 최소 크기 940×510에서도 도움말 전체가 창 안에 들어왔다. 큰 글씨를 켜도 도움말 크기는 같다. 배율은 확인 도구에서 바꿨고, 실제 `Baton.exe`는 배율 100%인 화면에서만 확인했다.
@@ -105,17 +142,20 @@
 - `Docs/StringData.md`의 변환 명령이 PowerShell 5와 7에서 변환 결과가 없거나 갱신되지 않았거나 비어 있으면 빌드 전에 멈추는 것
 - README와 `Docs/Mcp.md`의 MCP 등록 명령이 PowerShell 5와 7에서 공백이 있는 경로도 그대로 저장하는 것, 등록한 서버에 Claude Code가 연결하는 것. 설정 폴더를 따로 만들어 Codex CLI 0.179.0과 Claude Code 2.1.355로 확인했다.
 - MCP가 알려 주는 도구 10개의 이름과 인수가 `Docs/Mcp.md`의 설명과 같은 것, 프로젝트 이름·폴더·하위 폴더로 티켓을 읽고 다른 프로젝트의 티켓은 거부하는 것. 표준 입출력으로 직접 요청해 확인했다.
+- 릴리스 파일을 저장소 밖에 풀어 설치된 .NET을 쓰지 않고 앱, MCP, 로컬 서버가 동작하는 것, 앱이 사용자 폴더의 `Baton`에 보드를 만드는 것, 팀 서버의 창이 열리는 것
 
 아직 확인하지 않은 항목은 다음과 같다.
 
-1. MySQL 연결과 SQLite·MySQL 전환·이관, 저장된 암호 재사용, MySQL에 저장한 뒤 예외가 났을 때의 안내, MySQL에서 이력 해시를 쓰는 충돌 검사와 저장 전 크기 검사
-2. 앱 화면에서 원격 모드와 로컬 모드를 직접 바꾸기, 서로 다른 PC 사이의 접속과 방화벽
+1. 다른 PC에 있는 MySQL의 TLS 인증서 검증, MySQL 8.0이 아닌 버전과 MariaDB
+2. 릴리스한 `Baton.TeamServer.exe`로 서버를 켜고 방화벽 창에서 허용하는 것, 서로 다른 PC 사이의 접속, 차단 규칙을 지우는 명령, 실제로 로그아웃했다가 로그인해 자동으로 시작되는 것
 3. Codex와 Claude Code의 대화에서 `baton` 도구를 부르는 것. Codex는 등록이 저장되는 것까지만 확인했다.
+4. GitHub에서 내려받은 파일의 SmartScreen 경고
 
-실제 `Workspace`에는 사용자의 자료가 있으므로 복사한 폴더로 확인한다.
+실제 `Workspace`에는 사용자의 자료가 있으므로 복사한 폴더로 확인한다. 원격 모드로 켠 서버는 실행 파일 위치마다 방화벽 창을 띄우고, 허용하지 않으면 그 위치에 차단 규칙이 남는다. 확인용 서버는 임시 폴더에서 켠다.
 
 ## 알려진 문제
 
+- 저장된 DB 설정이 깨졌고 작업 폴더의 SQLite에도 자료가 없으면 SQLite를 골라도 복구되지 않는다. 원본을 읽을 수 없어 빈 DB로 복사하지 않기 때문이다. 기존 MySQL의 연결 정보를 다시 입력하면 복구된다. 앱에서 DB를 고르던 때와 같은 동작이다.
 - 보드 조회는 모든 티켓을 응답 하나로 보낸다. 티켓마다 크기 검사를 통과해도 전체가 64MiB를 넘으면 보드를 열 수 없다. 본문이 31MiB인 티켓 3건으로 확인했다.
 - 앱 화면은 아주 긴 글을 열지 못한다. 여러 줄로 된 글은 1MiB에 1~3초, 4MiB에 2~7초 걸리고 그동안 앱이 멈춘다. 메모가 40MiB인 일정의 편집 창은 55초가 지나도 열리지 않았고 메모리를 4.7GB 썼다. 이런 일정은 목록형에서 지운다. 띄어쓰기와 줄바꿈이 없는 글은 편집 창에서 0.2MiB에도 10초 걸린다. 확인할 때 쓴 `Workspace` 복사본에는 일정이 없었고 가장 긴 글은 이력 950자였다.
 - 이력은 줄일 수 없다. 이전 버전에서 큰 재검수 결과의 전문이 이력에 쌓여 티켓 전체가 64MiB에 가까워졌다면 더 저장할 수 없다.
@@ -123,7 +163,7 @@
 
 ## 작업 트리
 
-- 작업 루트는 `D:\Source\Workboard`다. 이름 변경, 우선순위 정렬, 서버 전환, 문구 이전, 문구 변환 도구와 새 문서를 모두 커밋했다. 푸시와 `main` 합치기는 사용자가 요청한 것만 한다.
+- 작업 루트는 `D:\Source\Workboard`다. 앱의 DB 선택을 서버 선택으로 바꾼 내용, 팀 서버 창, 기본 작업 폴더 변경, 라이선스, 릴리스 준비는 `release-1.0.0` 브랜치에 커밋했다. 푸시, `main` 합치기, 태그와 릴리스는 사용자가 요청한 것만 한다.
 - GitHub 저장소는 공개 상태다. 비공개 프로젝트의 이름, 실제 티켓과 캡처는 커밋하지 않는다.
 - 기존 `Workboard`와 `Workboard.Mcp` 폴더에는 이전 빌드 산출물이 남아 있다. MCP 등록이 이전 실행 파일을 가리키면 서버를 거치지 않고 DB를 직접 연다. 새 `Baton.Mcp.exe`로 바꿔야 전환이 적용된다.
 

@@ -1,38 +1,17 @@
 using Baton.Core;
 using Baton.Server.Enums;
-using Baton.Server.Services;
 
 namespace Baton.Server.Clients.Handlers
 {
-    // DB 설정과 서버 종료다. 서버와 같은 PC의 로컬 연결만 사용할 수 있다.
+    // 서버 종료다. 서버와 같은 PC의 로컬 연결만 사용할 수 있다.
     internal class AdministrationPacketHandler
     {
-        private readonly BoardService _boardService;
         private readonly Action _requestStop;
 
         // 다른 서버에 자리를 넘길 수 없는 원격 서버에서는 requestStop이 null이다.
-        internal AdministrationPacketHandler(BoardService boardService, Action requestStop)
+        internal AdministrationPacketHandler(Action requestStop)
         {
-            _boardService = boardService;
             _requestStop = requestStop;
-        }
-
-        internal async ValueTask InspectDatabaseAsync(ClientActor clientActor, ServerRequest request)
-        {
-            if (RejectTeam(clientActor) == true)
-            {
-                return;
-            }
-            clientActor.Send(await _boardService.InspectDatabaseAsync(request));
-        }
-
-        internal async ValueTask SwitchDatabaseAsync(ClientActor clientActor, ServerRequest request)
-        {
-            if (RejectTeam(clientActor) == true)
-            {
-                return;
-            }
-            clientActor.Send(await _boardService.SwitchDatabaseAsync(request, clientActor.Role));
         }
 
         internal void Shutdown(ClientActor clientActor)
@@ -58,7 +37,7 @@ namespace Baton.Server.Clients.Handlers
             {
                 return false;
             }
-            clientActor.Reject(ServerError.Denied, "DB 설정은 서버 PC의 로컬 모드에서만 바꿀 수 있습니다.");
+            clientActor.Reject(ServerError.Denied, "서버는 서버 PC에서만 종료할 수 있습니다.");
             return true;
         }
     }

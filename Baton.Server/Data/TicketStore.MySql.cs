@@ -22,6 +22,8 @@ namespace Baton.Server.Data
             {
                 var reason = exception.Number switch
                 {
+                    // 보낸 내용이 max_allowed_packet을 넘으면 서버는 1153을 알리기 전에 연결을 끊기도 한다. 이때는 번호가 없다.
+                    0 => "연결이 끊겼습니다. MySQL이 켜져 있는지, 첨부나 본문이 서버의 max_allowed_packet보다 크지 않은지 확인하세요.",
                     1044 or 1045 => "계정과 DB 접근 권한을 확인하세요.",
                     1049 => "DB가 없습니다. 서버에 빈 DB를 먼저 만들어 주세요.",
                     1062 => "같은 이름이나 폴더가 이미 등록돼 있습니다. 새로 고친 뒤 확인하세요.",

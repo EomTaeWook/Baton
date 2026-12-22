@@ -6,9 +6,14 @@ namespace Baton.Server.Data
 {
     internal partial class TicketStore
     {
-        internal string InspectTarget()
+        // 지금 사용하는 DB를 검사할 때는 전환하면 일어날 일을 안내하지 않는다.
+        internal string InspectTarget(bool isCurrent)
         {
             var state = InspectDatabase();
+            if (isCurrent == true)
+            {
+                return $"지금 사용하는 DB입니다. 티켓 {state.Tickets}건 · 팀 일정 {state.Schedules}건.";
+            }
             if (state.Empty)
             {
                 return "빈 DB입니다. 전환하면 프로젝트·티켓·일정·첨부를 복사합니다.";
@@ -131,20 +136,27 @@ namespace Baton.Server.Data
                 {
                     target.ImportLocal(tickets, schedules, projects);
                 }
-                var copied = target.LoadBoardData(errors);
-                VerifyRows(ProjectRows(projects), ProjectRows(copied.Projects));
-                VerifyRows(tickets.Select(ticket => ticket.OriginalValues), copied.Tickets.Select(ticket => ticket.OriginalValues));
-                VerifyRows(schedules.Select(schedule => schedule.OriginalValues), copied.Schedules.Select(schedule => schedule.OriginalValues));
-                if (errors.Count > 0)
+                try
                 {
-                    throw new IOException("대상 첨부를 확인하지 못했습니다. " + errors[0]);
+                    var copied = target.LoadBoardData(errors);
+                    VerifyRows(ProjectRows(projects), ProjectRows(copied.Projects));
+                    VerifyRows(tickets.Select(ticket => ticket.OriginalValues), copied.Tickets.Select(ticket => ticket.OriginalValues));
+                    VerifyRows(schedules.Select(schedule => schedule.OriginalValues), copied.Schedules.Select(schedule => schedule.OriginalValues));
+                    if (errors.Count > 0)
+                    {
+                        throw new IOException("대상 첨부를 확인하지 못했습니다. " + errors[0]);
+                    }
+                    target.Selection.Save(DirectoryPath);
                 }
+                catch (Exception exception)
+                {
+                    // 복사는 끝났지만 전환하지 못했다. 대상에 남은 자료를 모르고 다시 전환하면 복사 없이 그 자료에 연결된다.
+                    throw new IOException($"{target.Selection.Label}에 자료를 복사했지만 전환을 마치지 못했습니다. {exception.Message} 지금 쓰는 DB는 그대로입니다. 대상에 복사한 자료가 남아 있으니 다시 전환하기 전에 지우세요. 지우지 않으면 복사 없이 그 자료에 연결합니다.", exception);
+                }
+                return;
             }
-            else
-            {
-                // 기존 DB로 복귀할 때 현재 서버가 오프라인이어도 대상만 확인한다.
-                target.LoadBoardData(errors);
-            }
+            // 기존 DB로 복귀할 때 현재 서버가 오프라인이어도 대상만 확인한다.
+            target.LoadBoardData(errors);
             target.Selection.Save(DirectoryPath);
         }
 

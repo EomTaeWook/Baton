@@ -18,7 +18,6 @@ namespace Baton.Core
         internal ConnectionSelection Connection { get; }
         internal string DirectoryPath => _state.DirectoryPath;
         internal string DatabaseLabel => _state.DatabaseLabel;
-        internal bool IsMySql => _state.IsMySql;
         internal string Source => $"{WorkspacePath}\n{Connection.Label}\n{DirectoryPath}\n{DatabaseLabel}";
         internal string Label => Describe(_state);
 
@@ -74,13 +73,9 @@ namespace Baton.Core
             return _server.Execute(new() { Operation = ServerOperation.Status }, true).State;
         }
 
-        // 원격 모드에서는 서버 PC의 DB 이름과 주소를 표시하지 않는다.
+        // DB는 서버가 정한다. 화면에는 종류만 표시하고 이름과 주소는 넣지 않는다.
         internal string Describe(ServerState state)
         {
-            if (Connection.IsRemote == false)
-            {
-                return state.DatabaseLabel;
-            }
             if (state.DatabaseLabel.Length == 0)
             {
                 // 서버의 상태를 아직 받지 못해 DB 종류를 알 수 없다.
@@ -171,17 +166,6 @@ namespace Baton.Core
             Write(new() { Operation = ServerOperation.AddProject, Name = project.Name, DirectoryPath = project.DirectoryPath });
         }
 
-        internal string InspectDatabase(DatabaseSettings settings)
-        {
-            return _server.Execute(new() { Operation = ServerOperation.InspectDatabase, Settings = settings }, true).Message;
-        }
-
-        internal void SwitchDatabase(DatabaseSettings settings)
-        {
-            VerifyConnection();
-            _server.Execute(new() { Operation = ServerOperation.SwitchDatabase, Settings = settings }, false);
-        }
-
         // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다.
         private void VerifyConnection()
         {
@@ -207,7 +191,7 @@ namespace Baton.Core
             }
         }
 
-        // 서버의 오류 안내는 이 PC에서 DB를 다시 고르라는 내용이다. 원격 설정은 서버 PC에서만 고칠 수 있으므로 따로 안내한다.
+        // 서버의 오류 안내는 서버 PC에서 읽는 내용이다. 원격 모드에서는 서버 PC에서 고치라고 따로 안내한다.
         private void CheckRemoteSettings()
         {
             if (Connection.IsRemote == false)
@@ -216,7 +200,7 @@ namespace Baton.Core
             }
             if (_state.SettingsError.Length > 0)
             {
-                throw new InvalidDataException("원격 서버가 저장된 DB 설정을 열지 못했습니다. 서버 PC의 바통에서 DB를 다시 선택하세요.");
+                throw new InvalidDataException("원격 서버가 저장된 DB 설정을 열지 못했습니다. 서버 PC에서 DB를 다시 설정하세요.");
             }
         }
 

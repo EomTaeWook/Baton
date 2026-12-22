@@ -62,7 +62,7 @@ namespace Baton.Core
             }
             catch (Exception exception) when (exception is CryptographicException or JsonException or FormatException)
             {
-                throw new InvalidDataException("이 Windows 계정에서 저장된 서버 접속 설정을 열 수 없습니다. 서버 정보를 다시 입력하거나 로컬 DB를 선택하세요.");
+                throw new InvalidDataException("이 Windows 계정에서 저장된 서버 접속 설정을 열 수 없습니다. 원격 서버 정보를 다시 입력하거나 로컬 서버를 선택하세요.");
             }
             catch (UnauthorizedAccessException)
             {

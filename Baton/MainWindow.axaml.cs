@@ -90,7 +90,7 @@ namespace Baton
             NewScheduleButton.IsEnabled = available;
         }
 
-        private async void ChooseDatabase(object sender, RoutedEventArgs arguments)
+        private async void ChooseServer(object sender, RoutedEventArgs arguments)
         {
             if (_editing)
             {
@@ -99,7 +99,7 @@ namespace Baton
             _editing = true;
             try
             {
-                DatabaseDialog dialog = new(_store);
+                ServerDialog dialog = new(_store);
                 dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var target = await dialog.ShowDialog<BoardClient>(this);
@@ -141,7 +141,7 @@ namespace Baton
                     _loadedSource = store.Source;
                 }
                 UseStore(store);
-                ShowDatabaseName();
+                ShowServerName();
                 var selectedProject = SelectedProject;
                 if (registeredProject.Length > 0)
                 {
@@ -168,7 +168,7 @@ namespace Baton
                 if (store.WorkspacePath == _store.WorkspacePath)
                 {
                     UseStore(store);
-                    ShowDatabaseName();
+                    ShowServerName();
                     SetDataAvailable(false);
                 }
                 else
@@ -194,18 +194,14 @@ namespace Baton
             _store = store;
         }
 
-        private void ShowDatabaseName()
+        private void ShowServerName()
         {
-            DatabaseButton.Content = StringHelper.GetString("Database.SqliteButton");
-            if (_store.IsMySql)
-            {
-                DatabaseButton.Content = StringHelper.GetString("Database.MySqlButton");
-            }
+            ServerButton.Content = StringHelper.GetString("Server.LocalButton");
             if (_store.Connection.IsRemote)
             {
-                DatabaseButton.Content = StringHelper.GetString("Database.RemoteButton");
+                ServerButton.Content = StringHelper.GetString("Server.RemoteButton");
             }
-            ToolTip.SetTip(DatabaseButton, _store.Label);
+            ToolTip.SetTip(ServerButton, _store.Label);
         }
 
         private string SelectedProject

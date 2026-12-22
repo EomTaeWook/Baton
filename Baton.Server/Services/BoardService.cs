@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using Baton.Core;
 using Baton.Server.Data;
 using Baton.Server.Enums;
-using MySqlConnector;
 
 namespace Baton.Server.Services
 {
@@ -14,7 +13,7 @@ namespace Baton.Server.Services
         }
     }
 
-    // 모든 저장과 DB 전환은 쓰기 액터 하나에서 접수한 순서대로 처리한다. 여러 클라이언트가 동시에 저장해도 서로 잠금 오류를 내지 않는다.
+    // 모든 저장은 쓰기 액터 하나에서 접수한 순서대로 처리한다. 여러 클라이언트가 동시에 저장해도 서로 잠금 오류를 내지 않는다.
     internal class BoardService
     {
         private readonly string _directory;
@@ -83,20 +82,6 @@ namespace Baton.Server.Services
             {
                 store.AddProject(new() { Name = request.Name, DirectoryPath = request.DirectoryPath });
                 return new ServerResponse();
-            });
-        }
-
-        internal Task<ServerResponse> InspectDatabaseAsync(ServerRequest request)
-        {
-            return _writeActor.ExecuteAsync(() => new ServerResponse { Message = OpenTarget(request.Settings).InspectTarget() });
-        }
-
-        internal Task<ServerResponse> SwitchDatabaseAsync(ServerRequest request, AccessRole role)
-        {
-            return _writeActor.ExecuteAsync(() =>
-            {
-                OpenCurrent(out _).SwitchTo(OpenTarget(request.Settings));
-                return new ServerResponse { State = ReadState(role) };
             });
         }
 
@@ -216,47 +201,22 @@ namespace Baton.Server.Services
             TicketStore store = new(_directory);
             if (store.Selection.Label != request.DatabaseLabel)
             {
-                throw new IOException("다른 창에서 저장 DB를 변경했습니다. 새로 고친 뒤 다시 확인하세요.");
+                throw new IOException("서버의 저장 DB가 바뀌었습니다. 새로 고친 뒤 다시 확인하세요.");
             }
             return store;
         }
 
-        // 저장된 연결 정보를 열 수 없어도 로컬 모드에서 다른 DB를 선택해 복구할 수 있게 한다.
-        private TicketStore OpenCurrent(out string settingsError)
+        // 저장된 연결 정보를 열 수 없어도 상태는 돌려준다. 클라이언트가 이유를 안내할 수 있게 한다.
+        private ServerState ReadState(AccessRole role)
         {
-            settingsError = string.Empty;
             try
             {
-                return new(_directory);
+                return CreateState(new(_directory), role, string.Empty);
             }
             catch (Exception exception) when (exception is IOException or InvalidDataException)
             {
-                settingsError = exception.Message;
-                return new(_directory, new DatabaseSelection());
+                return CreateState(new(_directory, new DatabaseSelection()), role, exception.Message);
             }
-        }
-
-        private TicketStore OpenTarget(DatabaseSettings settings)
-        {
-            if (settings == null)
-            {
-                throw new FormatException("연결할 DB 정보가 없습니다.");
-            }
-            if (settings.IsMySql == false)
-            {
-                return new(_directory, new DatabaseSelection());
-            }
-            if (settings.UseSavedPassword == true)
-            {
-                return new(_directory);
-            }
-            return new(_directory, new DatabaseSelection(settings.Server, settings.Port, settings.Database, settings.User, settings.Password));
-        }
-
-        private ServerState ReadState(AccessRole role)
-        {
-            var store = OpenCurrent(out var settingsError);
-            return CreateState(store, role, settingsError);
         }
 
         private static ServerState CreateState(TicketStore store, AccessRole role, string settingsError)
@@ -268,24 +228,9 @@ namespace Baton.Server.Services
                 IsMySql = store.Selection.IsMySql,
                 SettingsError = settingsError
             };
-            if (role != AccessRole.Local)
+            if (role == AccessRole.Local)
             {
-                return state;
-            }
-            state.AttachmentsPath = store.AttachmentsPath;
-            state.Settings = new();
-            if (store.Selection.IsMySql == true)
-            {
-                MySqlConnectionStringBuilder saved = new(store.Selection.ConnectionString);
-                state.Settings = new()
-                {
-                    IsMySql = true,
-                    Server = saved.Server,
-                    Port = saved.Port,
-                    Database = saved.Database,
-                    User = saved.UserID,
-                    UseSavedPassword = saved.Password.Length > 0
-                };
+                state.AttachmentsPath = store.AttachmentsPath;
             }
             return state;
         }

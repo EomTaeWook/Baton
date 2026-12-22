@@ -2,5 +2,6 @@
   <Project Path="Baton/Baton.csproj" />
   <Project Path="Baton.Mcp/Baton.Mcp.csproj" />
   <Project Path="Baton.Server/Baton.Server.csproj" />
+  <Project Path="Baton.TeamServer/Baton.TeamServer.csproj" />
   <Project Path="DataContainer/DataContainer.csproj" />
 </Solution>

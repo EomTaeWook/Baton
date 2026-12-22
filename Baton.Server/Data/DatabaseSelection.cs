@@ -84,7 +84,7 @@ namespace Baton.Server.Data
 
         internal static DatabaseSelection Load(string directory)
         {
-            const string unreadable = "이 Windows 계정에서 저장된 DB 설정을 열 수 없습니다. 연결 정보를 다시 입력하거나 로컬 SQLite를 선택하세요.";
+            const string unreadable = "이 Windows 계정에서 저장된 DB 설정을 열 수 없습니다. 팀 서버 창의 DB 변경이나 Baton.Server.exe의 --database로 DB를 다시 설정하세요.";
             byte[] bytes;
             try
             {

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Baton.Core;
 using Baton.Localization;
 using DataContainer.Generated;
 
@@ -43,7 +44,7 @@ namespace Baton
                 }
                 directory = directory.Parent;
             }
-            return Path.Combine(AppContext.BaseDirectory, "Workspace");
+            return DefaultWorkspace.DirectoryPath;
         }
     }
 }

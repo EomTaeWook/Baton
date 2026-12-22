@@ -9,7 +9,7 @@ namespace Baton.Core
     // 프레임은 4바이트 리틀 엔디언 길이와 UTF-8 JSON 본문으로 구성한다. 한 연결에서 요청 하나에 응답 하나를 순서대로 주고받는다.
     internal static class ServerProtocol
     {
-        internal const int Version = 3;
+        internal const int Version = 4;
         internal const int HeaderSize = sizeof(int);
         internal const int MaximumLength = 64 * 1024 * 1024;
         internal const int ConnectLength = 4096;
@@ -84,8 +84,6 @@ namespace Baton.Core
         SaveSchedule,
         DeleteSchedule,
         AddProject,
-        InspectDatabase,
-        SwitchDatabase,
         Shutdown
     }
 
@@ -115,7 +113,6 @@ namespace Baton.Core
         public long Offset { get; set; }
         public byte[] Content { get; set; } = [];
         public bool Completed { get; set; }
-        public DatabaseSettings Settings { get; set; }
     }
 
     internal class ServerResponse
@@ -141,18 +138,5 @@ namespace Baton.Core
         public string DatabaseLabel { get; set; } = string.Empty;
         public bool IsMySql { get; set; }
         public string SettingsError { get; set; } = string.Empty;
-        public DatabaseSettings Settings { get; set; }
-    }
-
-    internal class DatabaseSettings
-    {
-        public bool IsMySql { get; set; }
-        public string Server { get; set; } = string.Empty;
-        public uint Port { get; set; }
-        public string Database { get; set; } = string.Empty;
-        public string User { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
-        // 암호는 서버에서 클라이언트로 보내지 않는다. 저장된 암호가 있다는 사실과 그대로 쓰겠다는 선택만 전달한다.
-        public bool UseSavedPassword { get; set; }
     }
 }

@@ -6,32 +6,32 @@ Codex와 Claude Code에 바통 MCP 서버를 등록하면 대화에서 티켓과
 
 ## 등록하기
 
-[README](../README.md#실행)의 순서대로 빌드하고 앱을 한 번 실행해 작업 폴더를 만든 뒤 등록한다. 등록할 때 필요한 값은 두 가지다.
+[README](../README.md#설치와-시작)의 순서대로 릴리스의 압축을 풀고 앱을 한 번 실행해 작업 폴더를 만든 뒤 등록한다. 등록할 때 필요한 값은 두 가지다.
 
-- 실행 파일은 저장소의 `Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe`다.
-- 첫 번째 인수는 공용 작업 폴더 `Workspace`의 절대 경로다. 공백이 있어도 인수 하나로 전달한다.
+- 실행 파일은 압축을 푼 폴더의 `Baton.Mcp.exe`다. 로컬 서버를 켜야 하므로 `Baton.Server.exe`와 같은 폴더에 둔다.
+- 첫 번째 인수는 앱에서 여는 작업 폴더의 절대 경로다. 기본값은 사용자 폴더의 `Baton`이다. 공백이 있어도 인수 하나로 전달한다.
 
-아래 명령은 저장소 루트의 PowerShell에서 실행한다. `$PWD`가 현재 폴더의 전체 경로로 바뀌어 저장된다.
+아래 명령은 압축을 푼 폴더의 PowerShell에서 실행한다. `$PWD`는 현재 폴더, `$HOME`은 사용자 폴더의 전체 경로로 바뀌어 저장된다. 소스에서 빌드했다면 저장소 루트에서 실행하고 `$PWD\Baton.Mcp.exe`를 `$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe`로, `$HOME\Baton`을 `$PWD\Workspace`로 바꾼다.
 
 ### Codex
 
 ```powershell
-codex mcp add baton -- "$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe" "$PWD\Workspace"
+codex mcp add baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
 codex mcp get baton
 ```
 
-두 번째 명령에 방금 등록한 두 경로가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. 저장소가 `D:\Source\Workboard`에 있으면 다음 내용이 들어간다.
+두 번째 명령에 방금 등록한 두 경로가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. 압축을 `C:\Apps\Baton`에 풀었으면 다음 내용이 들어간다.
 
 ```toml
 [mcp_servers.baton]
-command = 'D:\Source\Workboard\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe'
-args = ['D:\Source\Workboard\Workspace']
+command = 'C:\Apps\Baton\Baton.Mcp.exe'
+args = ['C:\Users\사용자이름\Baton']
 ```
 
 ### Claude Code
 
 ```powershell
-claude mcp add --scope user baton -- "$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe" "$PWD\Workspace"
+claude mcp add --scope user baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
 claude mcp get baton
 ```
 
@@ -70,6 +70,6 @@ claude mcp get baton
 ## 연결 확인
 
 - [MCP 프로젝트](../Baton.Mcp/Baton.Mcp.csproj)는 Windows에서 .NET 10으로 실행한다. 앱, MCP, [서버](../Baton.Server/Baton.Server.csproj)는 `Baton/Core` 소스를 함께 사용한다. 공용 코드가 바뀌면 모두 Release로 빌드한다. DB 코드는 서버 프로젝트에만 있다.
-- 빌드 명령은 저장소 루트에서 `dotnet build Baton.slnx -c Release`다. 앱과 MCP의 출력 폴더에 서버 실행 파일이 함께 복사된다. 실행 중인 앱, MCP, 서버가 파일을 잠그므로 빌드하기 전에 닫는다. 프로젝트를 옮기면 설정의 실행 파일과 작업 폴더 경로도 함께 바꾼다.
+- 소스를 빌드하는 명령은 저장소 루트에서 `dotnet build Baton.slnx -c Release`다. 앱과 MCP의 출력 폴더에 서버 실행 파일이 함께 복사된다. 실행 중인 앱, MCP, 서버가 파일을 잠그므로 빌드하기 전에 닫는다. 프로젝트를 옮기면 설정의 실행 파일과 작업 폴더 경로도 함께 바꾼다.
 - 열린 세션에서 도구가 보이지 않으면 새 세션을 연다. Claude Code에서는 `/mcp`로 연결 상태를 볼 수 있다. 자세한 설정은 [Codex MCP 안내](https://developers.openai.com/codex/mcp/)와 [Claude Code MCP 안내](https://code.claude.com/docs/ko/mcp)에 있다.
 - MCP는 호출한 도구와 표준 입출력으로 연결되고 자료는 바통 서버를 통해서만 읽고 쓴다. 시작 인자로 받은 작업 폴더에 한정해 동작하며, 프로젝트 선택에 사용한 경로에서 소스 파일을 읽거나 임의의 SQL을 실행하지 않는다.

@@ -52,11 +52,59 @@
 - **목록·보드**: 검색, 상태·우선순위·빌드 필터, 번호순·우선순위순 정렬
 - **팀 일정**: 주간 배치·작업자별·목록형 보기, 티켓과 별개인 회의·점검·배포 일정
 - **프로젝트**: 여러 프로젝트를 한 보드에 등록하고 프로젝트나 팀으로 좁혀 보기
-- **저장소**: 따로 설치하지 않는 SQLite, 팀이 함께 쓰는 MySQL, 빈 DB로 자료 복사
+- **저장소**: 따로 설치하지 않고 팀이 함께 쓰는 SQLite, 필요할 때 연결하는 MySQL, 빈 DB로 자료 복사
 - **서버**: 필요할 때 켜지고 스스로 꺼지는 로컬 서버, 접속 키와 TLS를 쓰는 원격 서버
 - **AI 연결**: AI 작업 카드 복사, Codex와 Claude Code에서 쓰는 MCP 도구 10개
 
-## 실행
+## 설치와 시작
+
+Windows x64에서 실행합니다. .NET은 실행 파일에 들어 있어 따로 설치하지 않습니다.
+
+1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton-버전-win-x64.zip`을 내려받아 원하는 폴더에 풉니다. 앱, MCP, 로컬 서버가 들어 있으며 세 파일은 한 폴더에 둡니다.
+2. `Baton.exe`를 실행하고 **프로젝트 등록**에서 이름과 프로젝트 폴더를 등록합니다.
+3. **새 티켓**에 현상, 재현 순서, 기대 결과를 적고 수정 전 화면을 첨부합니다.
+4. 티켓 상세에서 **개발 시작 → 기획 확인 요청 → QA 검수 요청 → 검수 통과** 순서로 담당을 넘깁니다.
+5. **팀 일정 → 주간 배치**에서 티켓을 날짜 칸에 끌어 놓습니다.
+
+티켓과 캡처는 사용자 폴더의 `Baton`(`C:\Users\사용자이름\Baton`)에 저장합니다. 새 버전은 앱과 Codex, Claude Code를 닫고 같은 폴더에 덮어쓰면 되고, 저장한 자료는 그대로 남습니다. 다른 폴더를 쓰려면 `Baton.exe "D:\QA\Tickets"`처럼 실행 파일 뒤에 경로를 붙이세요.
+
+일정 배치, DB 전환과 백업 방법은 [사용법](Docs/Usage.md)에 정리했습니다.
+
+### 팀 서버 설치
+
+여러 PC에서 같은 보드를 쓰려면 한 PC에 서버를 켭니다. 자료는 서버 PC의 SQLite 파일에 저장하므로 DB를 설치하거나 설정하지 않아도 됩니다. 혼자 쓸 때는 서버를 설치할 필요가 없습니다.
+
+1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton.Server-버전-win-x64.zip`을 내려받아 서버 PC의 원하는 폴더에 풉니다.
+2. `Baton.TeamServer.exe`를 실행해 **서버 시작**을 누릅니다. 작업 폴더와 포트는 그대로 써도 됩니다. Windows 방화벽 창이 나오면 허용합니다.
+3. 각 PC의 앱에서 상단 **로컬 → 원격 서버**를 고르고 서버 창에 표시된 주소, 포트, 접속 키를 입력합니다.
+
+![작업 폴더와 접속 정보, 저장할 DB를 보여 주는 바통 팀 서버 창](Docs/images/team-server.png)
+
+창을 닫아도 서버는 작업 표시줄의 트레이에서 계속 실행됩니다. 업데이트와 방화벽 문제 해결은 [서버 설치](Docs/Usage.md#서버-설치)를, 이미 운영하는 MySQL에 저장하는 방법은 [저장할 DB 바꾸기](Docs/Usage.md#저장할-db-바꾸기)를 참고하세요.
+
+## MCP 연결
+
+Codex와 Claude Code에 `baton` 서버를 등록하면 티켓과 팀 일정을 읽고 고칠 수 있습니다. 앱을 한 번 실행해 작업 폴더를 만든 뒤, 압축을 푼 폴더의 PowerShell에서 사용하는 도구에 맞는 명령을 실행하세요.
+
+### Codex
+
+```powershell
+codex mcp add baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
+```
+
+### Claude Code
+
+```powershell
+claude mcp add --scope user baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
+```
+
+등록한 뒤 새 대화를 열고 이렇게 요청해 보세요.
+
+> 바통에 등록된 프로젝트 목록과 현재 프로젝트의 티켓 목록을 보여 줘
+
+화면 앱은 꺼 두어도 됩니다. AI가 저장한 내용은 앱에서 `F5`를 누르면 보입니다. 연결 확인 방법과 도구 목록, 프로젝트를 지정하는 방법은 [MCP 사용법](Docs/Mcp.md)을 참고하세요.
+
+## 소스 빌드
 
 Windows와 .NET 10 SDK(10.0.401 이상)가 필요합니다. 저장소 루트의 PowerShell에서 빌드한 뒤 앱을 실행하세요.
 
@@ -65,36 +113,11 @@ dotnet build Baton.slnx -c Release
 .\Baton\bin\Release\net10.0\Baton.exe
 ```
 
-1. **프로젝트 등록**에서 이름과 프로젝트 폴더를 등록합니다.
-2. **새 티켓**에 현상, 재현 순서, 기대 결과를 적고 수정 전 화면을 첨부합니다.
-3. 티켓 상세에서 **개발 시작 → 기획 확인 요청 → QA 검수 요청 → 검수 통과** 순서로 담당을 넘깁니다.
-4. **팀 일정 → 주간 배치**에서 티켓을 날짜 칸에 끌어 놓습니다.
-
-티켓과 캡처는 저장소의 `Workspace` 폴더에 저장하며, 폴더가 없으면 새로 만듭니다. 다른 폴더를 쓰려면 `Baton.exe "D:\QA\Tickets"`처럼 실행 파일 뒤에 경로를 붙이세요.
-
-다른 PC와 함께 쓰기, DB 전환, 일정 배치와 백업 방법은 [사용법](Docs/Usage.md)에 정리했습니다.
-
-## MCP 연결
-
-Codex와 Claude Code에 `baton` 서버를 등록하면 티켓과 팀 일정을 읽고 고칠 수 있습니다. 앱을 한 번 실행해 작업 폴더를 만든 뒤, 저장소 루트의 PowerShell에서 사용하는 도구에 맞는 명령을 실행하세요.
-
-### Codex
+이때 티켓과 캡처는 저장소의 `Workspace` 폴더에 저장합니다. MCP를 등록할 때도 `$HOME\Baton` 대신 이 폴더를 지정하세요. 릴리스에 올리는 파일은 PowerShell 7에서 다음 명령으로 만듭니다.
 
 ```powershell
-codex mcp add baton -- "$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe" "$PWD\Workspace"
+pwsh -File Tools/Packaging/Publish-Windows.ps1
 ```
-
-### Claude Code
-
-```powershell
-claude mcp add --scope user baton -- "$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe" "$PWD\Workspace"
-```
-
-등록한 뒤 새 대화를 열고 이렇게 요청해 보세요.
-
-> 바통에 등록된 프로젝트 목록과 현재 프로젝트의 티켓 목록을 보여 줘
-
-화면 앱은 꺼 두어도 됩니다. AI가 저장한 내용은 앱에서 `F5`를 누르면 보입니다. 연결 확인 방법과 도구 목록, 프로젝트를 지정하는 방법은 [MCP 사용법](Docs/Mcp.md)을 참고하세요.
 
 ## 기술 방향
 
@@ -105,3 +128,14 @@ claude mcp add --scope user baton -- "$PWD\Baton.Mcp\bin\Release\net10.0\Baton.M
 - **저장소**: Windows 내장 SQLite, MySQL(MySqlConnector)
 
 앱과 MCP는 DB를 직접 열지 않고 `Baton.Server`를 거쳐 읽고 저장합니다. 화면 문구의 원본은 `Design/Excel/String.xlsx`이며, 문구를 바꿔 빌드하는 절차는 [화면 문구 바꾸기](Docs/StringData.md)에 정리했습니다.
+
+## 라이선스
+
+바통은 [Baton Source License 1.0](LICENSE)을 적용하는 소스 공개형(source-available) 소프트웨어입니다.
+
+- 개인·교육·회사 내부 업무와 상업용 게임·제품 개발에 무료로 사용할 수 있습니다.
+- 소스 수정과 무료 재배포는 라이선스·저작권 고지를 유지하고 주요 변경 내용을 표시하는 조건으로 허용합니다.
+- 바통 자체와 이를 상당 부분 기반으로 한 수정·재포장·개명 앱의 판매·대여·유료 배포는 저작권자의 별도 서면 허가가 필요합니다.
+- 사용자가 등록하거나 내보낸 티켓·일정·캡처와 DB에는 판매 제한을 적용하지 않습니다. 자료의 권리 확인과 접근 관리, 백업은 사용자 책임입니다.
+
+정확한 조건은 [LICENSE](LICENSE)를 따릅니다. 함께 배포하는 외부 구성 요소에는 각각의 라이선스가 적용되며, 목록은 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)에 있습니다.

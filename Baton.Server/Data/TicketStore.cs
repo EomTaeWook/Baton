@@ -139,7 +139,7 @@ namespace Baton.Server.Data
         {
             if (DatabaseSelection.Load(DirectoryPath).ConnectionString != Selection.ConnectionString)
             {
-                throw new IOException("다른 창에서 저장 DB를 변경했습니다. F5로 새로 고친 뒤 다시 확인하세요.");
+                throw new IOException("서버의 저장 DB가 바뀌었습니다. F5로 새로 고친 뒤 다시 확인하세요.");
             }
         }
 
