@@ -9,11 +9,23 @@
 ## 시작하기
 
 1. [GitHub 릴리스](https://github.com/EomTaeWook/Baton/releases)에서 `Baton.exe`를 내려받아 원하는 폴더에 두고 실행한다. 프로그램은 이 파일 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있다. 왼쪽 위 **바통**을 누르면 버전과 라이선스를 볼 수 있다. 실행 파일에 서명이 없어 내려받거나 처음 실행할 때 브라우저와 Windows SmartScreen의 경고가 나올 수 있다. 위 릴리스에서 받은 파일이면 브라우저에서는 파일을 유지하고 SmartScreen에서는 **추가 정보 → 실행**을 누른다. 소스에서 빌드하는 방법은 [README](../README.md#소스-빌드)에 있다.
-2. 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 예를 들어 `C:\Users\사용자이름\Baton`이다. 소스에서 빌드한 앱은 저장소의 `Workspace`를 쓴다. 왼쪽 위 폴더 이름을 누르면 이번 실행에서 사용할 폴더를 바꿀 수 있다. 다른 폴더로 시작하려면 실행 파일 뒤에 경로를 붙인다. 예를 들어 `Baton.exe "D:\QA\Tickets"`처럼 실행한다.
+2. 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 예를 들어 `C:\Users\사용자이름\Baton`이다. 소스에서 빌드한 앱은 저장소의 `Workspace`를 쓴다. 다른 폴더를 쓰려면 [작업 폴더를 바꾼다](#작업-폴더-바꾸기).
 3. **목록**에서 티켓을 선택하면 재현 순서와 캡처를 볼 수 있다. 검색에는 번호, 제목, 담당자와 본문을 쓸 수 있다. **보드**에서는 상태별로 카드를 보고 클릭해 편집한다.
 4. **목록**과 **보드**에서 상단의 **번호순**을 눌러 **우선순위 높은 순** 또는 **우선순위 낮은 순**을 선택한다. 우선순위가 같으면 티켓 번호가 작은 순서로 표시한다. 보드에서는 각 상태 열 안에서 정렬한다.
 
-새 버전으로 바꿀 때는 앱, Codex, Claude Code를 닫고 새 `Baton.exe`를 기존 파일에 덮어쓴다. 다른 PC의 접속을 허용했으면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 눌러야 앱이 닫힌다. 자료는 작업 폴더에 따로 있으므로 그대로 남는다.
+### 업데이트
+
+앱은 창을 열 때 GitHub의 최신 릴리스를 확인하고, 새 버전이 있으면 상단에 **업데이트** 단추를 보인다. **새 티켓** 왼쪽의 설정 단추를 누르면 현재 버전과 최신 버전이 나오고 **업데이트 확인**으로 다시 확인할 수 있다. 확인할 때 사용자나 보드의 정보는 보내지 않는다.
+
+![현재 버전과 최신 버전을 보여 주고 업데이트를 확인하는 설정 창](images/settings.png)
+
+**업데이트 후 재시작**을 누르면 새 `Baton.exe`를 임시 폴더에 내려받는다. 크기와 SHA-256이 릴리스의 파일과 같을 때만 앱을 끄고 파일을 바꾼 뒤 다시 켠다. 내려받는 동안에는 **취소**할 수 있다. 자료는 작업 폴더에 따로 있으므로 그대로 남는다.
+
+- 바꾸지 못하거나 새 파일을 실행할 수 없으면 이전 버전을 다시 켜고 이유를 표시한다.
+- Codex나 Claude Code가 켜 둔 MCP는 업데이트하면 멈춘다. 도구를 부르면 다시 시작하라고 안내하므로 Codex나 Claude Code를 다시 시작한다. 이전 실행 파일은 `.baton-update-`로 시작하는 이름으로 남아 있다가 MCP가 끝난 뒤 앱을 켤 때 지워진다.
+- 소스에서 빌드한 앱은 새 버전을 확인만 할 수 있다. 소스를 새로 받아 빌드한다.
+
+1.0.1까지는 이 기능이 없다. `Baton.exe`가 있는 폴더에 쓸 권한이 없을 때도 업데이트할 수 없다. 이때는 앱, Codex, Claude Code를 닫고 새 `Baton.exe`를 기존 파일에 덮어쓴다. 다른 PC의 접속을 허용했으면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 눌러야 앱이 닫힌다.
 
 ## 프로젝트 등록과 통합 일정
 
@@ -31,6 +43,22 @@
 | 로컬 | 이 PC의 작업 폴더에 있는 보드를 연다. 서버는 앱이나 MCP 안에서 자동으로 켜진다. 같은 Windows 계정과 작업 폴더를 쓰는 앱과 MCP는 먼저 켠 쪽의 서버를 함께 쓰고, 그쪽이 끝나면 다음 요청 때 남은 쪽이 이어받는다. |
 | 원격 | 다른 PC나 리눅스에서 실행 중인 서버의 보드를 연다. 이 PC의 자료는 복사하지 않는다. DB는 서버에서만 바꿀 수 있다. |
 
+### 작업 폴더 바꾸기
+
+1. 상단 **로컬**을 누르고 **작업 폴더** 옆의 **폴더 선택**에서 폴더를 고른다.
+2. **서버 연결**을 눌러 그 폴더의 보드를 연다. 보드가 없으면 빈 보드를 만든다. 연결하기 전에 창을 닫으면 쓰던 폴더를 그대로 쓴다.
+
+앱을 다시 켜면 마지막으로 고른 폴더를 연다. 지금 연 폴더는 이 창에 나오며, 상단 **로컬** 단추에 마우스를 올려도 보인다. 이 설정은 `Baton.exe`를 둔 폴더별로 `%LOCALAPPDATA%\Workboard`에 저장하므로 실행 파일을 다른 폴더로 옮기면 다시 고른다.
+
+- 쓰던 자료는 옮기지 않는다. 함께 옮기려면 바꾸기 전에 바통과 MCP를 닫고 `tickets.sqlite3`와 `attachments/`를 새 폴더에 복사한다.
+- MCP는 등록한 작업 폴더를 계속 쓴다. 앱과 같은 보드를 쓰려면 [새 경로로 다시 등록한다](Mcp.md#등록한-경로-바꾸기).
+- 서버 종류와 원격 접속 정보, 저장할 DB는 작업 폴더마다 따로 저장한다. 고른 폴더에 원격 서버 설정이 있으면 불러온다. 이때 로컬 서버를 골라 연결하면 저장된 주소와 접속 키를 지운다.
+- 새로 고른 폴더의 접속 허용과 DB 변경은 **서버 연결**로 보드를 연 뒤에 할 수 있다.
+- 다른 PC의 접속을 허용한 채 작업 폴더를 바꿔도 공유하던 폴더의 접속은 계속 받는다. 새 폴더를 공유하려면 접속을 끈 뒤 다시 허용한다.
+- 저장한 작업 폴더를 읽지 못하면 다른 폴더를 연 이유와 그 위치를 표시한다. 상단 **로컬**에서 쓰던 폴더인지 확인하고 **서버 연결**을 누르면 다시 저장한다.
+- 고른 폴더가 없어졌으면 빈 보드를 만들지 않고 알린다. 드라이브를 연결하고 `F5`를 누르거나 다른 폴더를 고른다.
+- 실행 파일 뒤에 경로를 붙이면 그 폴더로 연다. 예를 들어 `Baton.exe "D:\QA\Tickets"`처럼 실행한다. 이렇게 켠 앱에서 바꾼 폴더는 저장하지 않는다.
+
 ### 다른 PC의 접속 허용
 
 여러 PC가 같은 보드를 쓸 때 보드를 둘 PC 한 대에서만 켠다. 혼자 쓰면 켜지 않는다. 자료는 그 PC의 작업 폴더에 SQLite로 저장한다. SQLite는 Windows에 들어 있어 DB를 설치하거나 설정하지 않는다.
@@ -46,7 +74,7 @@
 
 - **Windows에 로그인할 때 자동으로 시작**을 선택하면 로그인할 때 창을 띄우지 않고 접속만 받는다. 문제가 있으면 창을 열어 알린다. Windows의 **시작 앱** 설정에서 끈 항목은 거기서 다시 켠다.
 - **고급 설정**의 **저장할 DB**에 DB 종류와 티켓·팀 일정 건수가 나온다. 쓰던 보드를 옮겼다면 건수가 맞는지 확인한다. DB를 열지 못해도 접속은 받고 이유를 표시한다. 고친 뒤 **다시 확인**을 누른다.
-- 포트는 접속을 끈 뒤에 바꾼다. 접속 키는 같은 작업 폴더를 쓰는 동안 바뀌지 않는다. 새 버전은 바통 아이콘의 **종료**로 앱을 완전히 끝낸 뒤 덮어쓴다. 설정과 접속 키는 Windows 계정의 `%LOCALAPPDATA%\Workboard`에 있으므로 그대로 유지된다. `Baton.exe`를 다른 폴더로 옮기면 접속 허용과 자동 시작을 다시 설정한다.
+- 포트는 접속을 끈 뒤에 바꾼다. 접속 키는 같은 작업 폴더를 쓰는 동안 바뀌지 않는다. [업데이트](#업데이트)하면 앱이 다시 켜질 때까지 접속이 끊긴다. 설정과 접속 키는 Windows 계정의 `%LOCALAPPDATA%\Workboard`에 있으므로 그대로 유지된다. `Baton.exe`를 다른 폴더로 옮기면 접속 허용과 자동 시작을 다시 설정한다.
 
 방화벽 창을 허용하지 않고 닫으면 차단 규칙이 남는다. 이때 이 PC에서는 접속되지만 다른 PC에서는 접속되지 않는다. 접속을 끄고 관리자 PowerShell에서 아래 명령으로 차단 규칙만 지운 뒤, 다시 허용한다. 경로는 `Baton.exe`를 둔 폴더에 맞게 바꾼다.
 
@@ -56,17 +84,18 @@ Get-NetFirewallApplicationFilter -Program "C:\Apps\Baton\Baton.exe" | Get-NetFir
 
 ### 리눅스 서버
 
-앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 각 PC의 바통과 같은 버전의 저장소를 내려받아 실행한다. `v1.0.1`은 쓰는 버전으로 바꾼다. 통신 형식이 다른 버전의 서버에는 접속할 수 없다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
+앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 [docker-compose.yaml](../Baton.Server/docker-compose.yaml) 하나만 받아 실행한다. 이 파일이 Docker Hub에서 바통 서버([trim0917/baton-server](https://hub.docker.com/r/trim0917/baton-server))와 MySQL 8.4를 받는다. x64와 ARM64 서버에서 쓸 수 있다. 서버의 버전은 각 PC의 바통과 같아야 한다. 통신 형식이 다른 버전의 서버에는 접속할 수 없다.
 
 ```sh
-git clone https://github.com/EomTaeWook/Baton.git && cd Baton && git checkout v1.0.1
+mkdir baton && cd baton
+curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
 ```
 
-Windows에서 쓰던 보드를 옮기려면 서버를 켜기 전에 [쓰던 보드 옮기기](#쓰던-보드-옮기기)를 따른다. 새 보드로 시작하면 바로 켠다.
+Windows에서 쓰던 보드를 옮기려면 서버를 켜기 전에 [쓰던 보드 옮기기](#쓰던-보드-옮기기)를 따른다. 새 보드로 시작하면 바로 켠다. 아래의 모든 명령은 `docker-compose.yaml`이 있는 폴더에서 실행한다.
 
 ```sh
-docker compose -f Baton.Server/docker-compose.yaml up -d --build
-docker compose -f Baton.Server/docker-compose.yaml logs server
+docker compose up -d
+docker compose logs server
 ```
 
 처음 켤 때 MySQL의 암호를 무작위로 만들고 빈 보드를 준비하므로 입력할 것이 없다. MySQL의 메모리로 약 450MB를 쓴다. 로그에 접속 키와 저장할 DB의 상태가 나온다. 서버 주소에는 리눅스 서버의 주소를 입력한다. 포트는 7070이며 바꾸려면 [docker-compose.yaml](../Baton.Server/docker-compose.yaml)의 `ports`에서 앞쪽 숫자를 고친다. 서버의 방화벽에서도 그 포트를 연다. 접속 키가 로그에 남으므로 로그를 볼 수 있는 사람을 제한한다.
@@ -80,7 +109,7 @@ docker compose -f Baton.Server/docker-compose.yaml logs server
 
 MySQL은 바통 서버만 쓴다. 포트를 밖으로 열지 않고, 바통 서버는 네트워크 대신 두 컨테이너가 함께 쓰는 소켓 파일로 접속한다.
 
-- 새 버전은 `git fetch --tags`와 `git checkout v새버전`으로 받은 뒤 같은 `up -d --build` 명령을 실행한다. 볼륨에 있는 자료와 접속 키는 유지된다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾼다.
+- 새 버전은 `docker-compose.yaml`을 다시 받은 뒤 `docker compose up -d`를 실행한다. 받으면 고친 내용이 사라지므로 먼저 `cp docker-compose.yaml docker-compose.yaml.bak`으로 복사해 둔다. 포트나 `TZ`를 고쳐 썼으면 새 파일에도 똑같이 고친다. 볼륨에 있는 자료와 접속 키는 유지된다. 저장소를 받아 직접 빌드한 서버도 같은 볼륨을 쓰므로 이 방법으로 바꿀 수 있다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾼다.
 - 컨테이너를 멈추면 접수한 저장을 마치고 끝낸다. 강제로 끝나도 커밋한 자료는 남는다.
 - 티켓 이력의 시각은 `docker-compose.yaml`의 `TZ`를 따른다. 기본값은 `Asia/Seoul`이다.
 - 리눅스에는 DPAPI가 없어 인증서, 접속 키, MySQL 연결 정보를 암호화하지 않는다. 서버를 실행하는 계정만 읽을 수 있게 파일 권한을 제한한다. `settings` 볼륨의 백업도 같은 수준으로 관리한다.
@@ -90,11 +119,11 @@ MySQL은 바통 서버만 쓴다. 포트를 밖으로 열지 않고, 바통 서�
 Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 옮기는 동안 티켓이 바뀌지 않게 Codex와 Claude Code를 닫아 MCP를 끄고 바통도 닫는다. 다른 PC의 접속을 허용했으면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 눌러야 완전히 꺼진다. 그다음 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
 
 ```sh
-docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps --build -u root -v /path/to/board:/from:ro --entrypoint sh server -c 'cd /from && cp -r tickets.sqlite3 $(ls -d attachments 2>/dev/null) /workspace/ && chown -R $APP_UID:$APP_UID /workspace'
-docker compose -f Baton.Server/docker-compose.yaml up -d --build
+docker compose run --rm --no-deps -u root -v /path/to/board:/from:ro --entrypoint sh server -c 'cd /from && cp -r tickets.sqlite3 $(ls -d attachments 2>/dev/null) /workspace/ && chown -R $APP_UID:$APP_UID /workspace'
+docker compose up -d
 ```
 
-이미 켠 서버에는 MySQL에 보드가 있으므로 나중에 넣은 `tickets.sqlite3`를 복사하지 않는다. 그 보드에 남길 자료가 없으면 `docker compose -f Baton.Server/docker-compose.yaml down -v`로 볼륨을 모두 지우고 위 순서대로 다시 시작한다. 이 명령은 티켓과 접속 키를 되살릴 수 없게 지운다.
+이미 켠 서버에는 MySQL에 보드가 있으므로 나중에 넣은 `tickets.sqlite3`를 복사하지 않는다. 그 보드에 남길 자료가 없으면 `docker compose down -v`로 볼륨을 모두 지우고 위 순서대로 다시 시작한다. 이 명령은 티켓과 접속 키를 되살릴 수 없게 지운다.
 
 #### 백업과 복원
 
@@ -110,7 +139,7 @@ docker compose -p baton exec -T server tar -C /settings --exclude=./Workboard/At
 ```sh
 docker compose -p baton stop server
 docker compose -p baton exec -T mysql sh -c 'MYSQL_PWD=$(cat /var/run/mysqld/password) mysql --user=baton --max-allowed-packet=1G baton' < baton.sql
-docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps -T --entrypoint tar server -C /settings -xf - < settings.tar
+docker compose run --rm --no-deps -T --entrypoint tar server -C /settings -xf - < settings.tar
 docker compose -p baton start server
 ```
 
@@ -118,27 +147,27 @@ docker compose -p baton start server
 
 #### MySQL이 켜지지 않을 때
 
-`docker compose -f Baton.Server/docker-compose.yaml logs mysql`로 원인을 먼저 확인한다. 디스크 공간 부족처럼 고칠 수 있는 문제면 고친 뒤 `up`으로 다시 켠다. 자료가 깨져 켤 수 없으면 아래 방법 중 하나를 쓴다. 어느 쪽이든 고장 난 MySQL에만 있던 내용은 되살리지 못한다.
+`docker compose logs mysql`로 원인을 먼저 확인한다. 디스크 공간 부족처럼 고칠 수 있는 문제면 고친 뒤 `up`으로 다시 켠다. 자료가 깨져 켤 수 없으면 아래 방법 중 하나를 쓴다. 어느 쪽이든 고장 난 MySQL에만 있던 내용은 되살리지 못한다.
 
 **백업이 있으면** MySQL을 새로 만들어 되돌린다. 먼저 서버를 끄고 고장 난 자료를 `mysql-volume.tar`로 복사한다.
 
 ```sh
-docker compose -f Baton.Server/docker-compose.yaml down
-docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro baton-server -C /from -cf - . > mysql-volume.tar
+docker compose down
+docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro trim0917/baton-server:v1.0.2 -C /from -cf - . > mysql-volume.tar
 ```
 
 사본이 만들어졌는지 확인한 뒤 고장 난 자료를 지우고 새 MySQL을 켠다. 이어서 [백업과 복원](#백업과-복원)의 되돌리는 명령을 실행한다. 접속 키는 그대로 남아 있으므로 `settings.tar`를 넣는 줄은 뺀다.
 
 ```sh
 docker volume rm baton_mysql
-docker compose -f Baton.Server/docker-compose.yaml up -d
+docker compose up -d
 ```
 
 **이미 바통 보드가 있는 다른 DB가 있으면** 그 DB로 바꿀 수 있다. [DB를 바꾸는 명령](#저장할-db-바꾸기)은 함께 받은 MySQL이 준비될 때까지 기다리므로 `--no-deps`를 붙이고, 바꾼 뒤에는 서버만 켠다.
 
 ```sh
-docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps server --database
-docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server
+docker compose run --rm --no-deps server --database
+docker compose up -d --no-deps server
 ```
 
 빈 DB로는 바꿀 수 없다. 지금 보드를 복사해야 하는데 고장 난 MySQL을 읽을 수 없기 때문이다. 작업 폴더의 SQLite에 보드가 있어도 그 내용은 MySQL로 옮기기 전의 것이다. 바꾸기 전에 표시되는 티켓과 팀 일정의 건수를 확인한다.
@@ -191,10 +220,10 @@ dotnet Baton.Server.dll /srv/baton 7070
 리눅스 서버의 DB는 서버를 켜 둔 채 아래 명령으로 바꾼다. 번호와 연결 정보를 차례로 입력하고, 검사한 결과를 보고 `y`를 입력하면 전환한다. 함께 받은 MySQL은 3번이며 연결 정보를 묻지 않는다. 따로 운영하는 MySQL은 2번을 고르고 호스트 이름을 입력한다. 컨테이너에서 `127.0.0.1`은 컨테이너 자신이다. Docker를 쓰지 않으면 서버와 같은 계정으로 `dotnet Baton.Server.dll <작업 폴더> --database`를 실행한다.
 
 ```sh
-docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
+docker compose run --rm server --database
 ```
 
-서버를 켤 때는 함께 받은 MySQL이 준비될 때까지 기다린다. SQLite나 따로 운영하는 MySQL로 바꾼 뒤에는 `docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server`로 서버만 켤 수 있다. 함께 받은 MySQL이 고장 나 위 명령이 끝나지 않거나 실패하면 [MySQL이 켜지지 않을 때](#mysql이-켜지지-않을-때)를 따른다.
+서버를 켤 때는 함께 받은 MySQL이 준비될 때까지 기다린다. SQLite나 따로 운영하는 MySQL로 바꾼 뒤에는 `docker compose up -d --no-deps server`로 서버만 켤 수 있다. 함께 받은 MySQL이 고장 나 위 명령이 끝나지 않거나 실패하면 [MySQL이 켜지지 않을 때](#mysql이-켜지지-않을-때)를 따른다.
 
 사설 인증 기관을 쓰면 인증 기관의 인증서를 컨테이너에 연결하고 `docker-compose.yaml`의 `environment`에 `SSL_CERT_FILE`로 그 경로를 지정한다.
 
@@ -239,7 +268,6 @@ docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
 
 ![티켓 목록과 선택한 티켓의 상세를 나란히 보여 주는 화면](images/readme-list.png)
 
-- 오른쪽 위 **큰 글씨**를 누르면 목록, 보드, 티켓 본문과 편집창의 글자가 커진다. 한 번 더 누르면 기본 크기로 돌아간다. 설정은 현재 실행 중에만 적용된다.
 - 목록과 상세 사이의 구분선을 드래그해 폭을 조절한다. 상세가 넓으면 현상과 기대 결과 옆에 캡처가 보인다. 좁으면 아래로 이동한다. 수정 전후 캡처가 모두 있으면 두 장을 나란히 표시한다.
 - **크게 보기**나 이미지를 클릭하면 캡처가 확대된다. 여러 장일 때는 `←`, `→`로 넘기고 `Esc`로 닫는다. 상세 화면에도 마지막으로 본 캡처가 남는다.
 - 티켓의 발견 빌드가 전부 같으면 목록과 보드에서 반복 표시를 생략한다. 선택한 티켓의 제목 아래에서 빌드와 담당자를 확인할 수 있다.

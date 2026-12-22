@@ -5,15 +5,17 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using Baton.Core;
 using Baton.Localization;
+using Baton.Updates;
 
 namespace Baton
 {
     public partial class MainWindow : Window
     {
         private readonly ServerController _teamServer;
+        // 저장한 작업 폴더를 읽지 못한 이유다. 서버 선택 창에서 폴더를 확정해 다시 저장할 때까지 남는다.
+        private string _folderFailure = string.Empty;
         private BoardClient _store;
         private string _loadedSource = string.Empty;
         private List<Ticket> _tickets = new();
@@ -26,9 +28,10 @@ namespace Baton
             InitializeComponent();
         }
 
-        internal MainWindow(string directory, ServerController teamServer) : this()
+        internal MainWindow(string directory, ServerController teamServer, string folderFailure) : this()
         {
             _teamServer = teamServer;
+            _folderFailure = folderFailure;
             var screen = Screens.Primary;
             if (screen != null)
             {
@@ -52,6 +55,7 @@ namespace Baton
             Deactivated += (_, _) => CancelPlacement();
             _scrollTimer.Tick += ScrollWhileDragging;
             Opened += OpenBoard;
+            Opened += CheckForUpdate;
             Closing += KeepTeamServer;
             Closed += (_, _) => _store.Dispose();
             KeyDown += HandleKey;
@@ -78,11 +82,26 @@ namespace Baton
             // 먼저 읽으면 로컬 서버를 켰다가 팀 서버에 바로 넘기게 된다.
             await _teamServer.LastStart;
             await RefreshBoard();
-            if (_teamServer.Failure.Length > 0)
+            ShowFailure(_teamServer.Failure);
+            if (_folderFailure.Length > 0)
             {
-                NoticeText.Text = string.Join(Environment.NewLine, new[] { _teamServer.Failure, NoticeText.Text }.Where(text => string.IsNullOrEmpty(text) == false));
-                Notice.IsVisible = true;
+                ShowFailure(StringHelper.Format("Board.FolderLoadFailed", _store.WorkspacePath, _folderFailure));
             }
+            if (UpdateInstaller.Failure.Length > 0)
+            {
+                ShowFailure(StringHelper.Format("Update.Restored", UpdateInstaller.Failure));
+            }
+        }
+
+        // 보드를 읽으며 나온 안내를 지우지 않고 앞에 붙인다.
+        private void ShowFailure(string failure)
+        {
+            if (failure.Length == 0)
+            {
+                return;
+            }
+            NoticeText.Text = string.Join(Environment.NewLine, new[] { failure, NoticeText.Text }.Where(text => string.IsNullOrEmpty(text) == false));
+            Notice.IsVisible = true;
         }
 
         private async void RefreshBoard(object sender, RoutedEventArgs arguments)
@@ -96,6 +115,10 @@ namespace Baton
             {
                 var store = _store;
                 var connection = ConnectionSelection.Load(store.WorkspacePath);
+                if (connection.IsRemote == false)
+                {
+                    WorkspaceSelection.ThrowIfMissing(store.WorkspacePath);
+                }
                 if (connection.Matches(store.Connection) == false)
                 {
                     store = new(store.WorkspacePath, connection);
@@ -137,12 +160,11 @@ namespace Baton
             try
             {
                 ServerDialog dialog = new(_store, _teamServer);
-                dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var target = await dialog.ShowDialog<BoardClient>(this);
                 if (target != null)
                 {
-                    await LoadBoard(target);
+                    await LoadBoard(target, isChosen: true);
                     return;
                 }
                 if (dialog.DatabaseChanged == true)
@@ -160,7 +182,7 @@ namespace Baton
             }
         }
 
-        private async Task LoadBoard(BoardClient store, Ticket selected = null, string registeredProject = "")
+        private async Task LoadBoard(BoardClient store, Ticket selected = null, string registeredProject = "", bool isChosen = false)
         {
             if (_loading == true)
             {
@@ -182,7 +204,17 @@ namespace Baton
                     ResetFilters();
                     _loadedSource = store.Source;
                 }
+                var needsSave = store.WorkspacePath != _store.WorkspacePath;
+                if (isChosen == true)
+                {
+                    // 폴더가 그대로여도 읽지 못한 설정을 새로 저장해 다음에는 알리지 않는다.
+                    needsSave = needsSave || _folderFailure.Length > 0;
+                }
                 UseStore(store);
+                if (needsSave == true)
+                {
+                    SaveWorkspace(errors);
+                }
                 ShowServerName();
                 var selectedProject = SelectedProject;
                 if (registeredProject.Length > 0)
@@ -198,8 +230,6 @@ namespace Baton
                 _tickets = items.OrderBy(ticket => ticket.Number).ToList();
                 _schedules = schedules;
                 UpdateTeamChoices();
-                WorkspaceLabel.Text = new DirectoryInfo(store.WorkspacePath).Name;
-                ToolTip.SetTip(WorkspaceButton, $"{StringHelper.GetString("Board.ChangeDataFolder")} · {store.WorkspacePath}");
                 UpdateBuildChoices();
                 ShowTickets(selected?.Number ?? 0);
                 NoticeText.Text = string.Join(Environment.NewLine, errors);
@@ -226,6 +256,24 @@ namespace Baton
             }
         }
 
+        // 작업 폴더를 지정해 실행한 앱은 다음에도 지정한 폴더를 열므로 저장하지 않는다.
+        private void SaveWorkspace(List<string> errors)
+        {
+            if (Program.ShowRequest == null)
+            {
+                return;
+            }
+            try
+            {
+                WorkspaceSelection.Save(_store.WorkspacePath);
+                _folderFailure = string.Empty;
+            }
+            catch (Exception exception)
+            {
+                errors.Add(StringHelper.Format("Board.FolderSaveFailed", exception.Message));
+            }
+        }
+
         private void UseStore(BoardClient store)
         {
             if (store == _store)
@@ -239,6 +287,7 @@ namespace Baton
         private void ShowServerName()
         {
             ServerButton.Content = StringHelper.GetString("Server.LocalButton");
+            ToolTip.SetTip(ServerButton, $"{_store.Label}\n{_store.WorkspacePath}");
             if (_teamServer.IsSharing(_store.WorkspacePath) == true)
             {
                 ServerButton.Content = StringHelper.GetString("Server.SharedButton");
@@ -246,8 +295,8 @@ namespace Baton
             if (_store.Connection.IsRemote)
             {
                 ServerButton.Content = StringHelper.GetString("Server.RemoteButton");
+                ToolTip.SetTip(ServerButton, _store.Label);
             }
-            ToolTip.SetTip(ServerButton, _store.Label);
         }
 
         private string SelectedProject
@@ -312,7 +361,6 @@ namespace Baton
             try
             {
                 ProjectDialog dialog = new(_store, _tickets.Count(ticket => ticket.ProjectName.Length == 0), _schedules.Count(schedule => schedule.ProjectName.Length == 0));
-                dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 var project = await dialog.ShowDialog<BoardProject>(this);
                 if (project != null)
                 {
@@ -337,28 +385,6 @@ namespace Baton
             builds.Insert(0, StringHelper.GetString("Filter.AllBuilds"));
             BuildFilter.ItemsSource = builds;
             BuildFilter.SelectedIndex = Math.Max(0, builds.IndexOf(chosen));
-        }
-
-        private async void ChooseWorkspace(object sender, RoutedEventArgs arguments)
-        {
-            try
-            {
-                var folders = await StorageProvider.OpenFolderPickerAsync(new() { Title = StringHelper.GetString("Board.ChooseDataFolder") });
-                if (folders.Count == 0)
-                {
-                    return;
-                }
-                var directory = folders[0].TryGetLocalPath();
-                if (string.IsNullOrWhiteSpace(directory) == true)
-                {
-                    throw new InvalidOperationException(StringHelper.GetString("Board.LocalFolderRequired"));
-                }
-                await LoadBoard(new BoardClient(directory, ConnectionSelection.Load(directory)));
-            }
-            catch (Exception exception)
-            {
-                ShowError(exception);
-            }
         }
 
         private void ShowLicenses(object sender, RoutedEventArgs arguments)
@@ -491,12 +517,6 @@ namespace Baton
             SetMode(BoardMode);
         }
 
-        private void ToggleTextSize(object sender, RoutedEventArgs arguments)
-        {
-            Classes.Set("largeText", LargeText.IsChecked == true);
-            ArrangeOverview();
-        }
-
         private void ResizeOverview(object sender, SizeChangedEventArgs arguments)
         {
             if (arguments.WidthChanged == true)
@@ -509,10 +529,6 @@ namespace Baton
         {
             var width = Overview.Bounds.Width;
             var beside = width >= 740;
-            if (LargeText.IsChecked == true)
-            {
-                beside = width >= 900;
-            }
             // 캡처가 한쪽에만 있을 때 본문 옆에 놓고, 전후 비교에는 전체 폭을 쓴다.
             if (Before.IsVisible == After.IsVisible)
             {
@@ -806,7 +822,6 @@ namespace Baton
             try
             {
                 TicketEditor dialog = new(_store, draft, advance, _teams, _projects);
-                dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 dialog.Width = Math.Min(dialog.Width, Bounds.Width);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var result = await dialog.ShowDialog<Ticket>(this);

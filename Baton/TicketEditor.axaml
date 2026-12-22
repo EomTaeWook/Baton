@@ -16,12 +16,6 @@
       <Setter Property="PlaceholderText" Value="yyyy-MM-dd"/>
       <Setter Property="Padding" Value="6,4"/>
     </Style>
-    <Style Selector=".largeText TextBlock.role">
-      <Setter Property="FontSize" Value="17"/>
-    </Style>
-    <Style Selector=".largeText TextBox.roleDate, .largeText TextBox.worker">
-      <Setter Property="FontSize" Value="17"/>
-    </Style>
   </Window.Styles>
   <Grid RowDefinitions="Auto,*,Auto">
     <Border BorderThickness="0,0,0,1" BorderBrush="#DFE4ED" Padding="24,17">

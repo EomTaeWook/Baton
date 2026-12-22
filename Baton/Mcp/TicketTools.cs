@@ -674,7 +674,7 @@ namespace Baton.Mcp
             return new { content = new[] { new { type = "image", data = Convert.ToBase64String(bytes), mimeType } } };
         }
 
-        private static object Text(string text, bool isError = false)
+        internal static object Text(string text, bool isError = false)
         {
             return new { content = new[] { new { type = "text", text } }, isError };
         }

@@ -10,6 +10,8 @@ namespace Baton.Mcp
     {
         internal const string Option = "--mcp";
         private const string PreferredVersion = "2025-11-25";
+        private static readonly TimeSpan ReplacementCheckInterval = TimeSpan.FromSeconds(2);
+        private static DateTime _executableTime;
 
         internal static int Run(string[] arguments)
         {
@@ -31,6 +33,8 @@ namespace Baton.Mcp
                 return 2;
             }
 
+            _executableTime = File.GetLastWriteTimeUtc(Environment.ProcessPath);
+            using (Timer replacementCheck = new(_ => StopReplacedServer(), null, ReplacementCheckInterval, ReplacementCheckInterval))
             using (TicketTools tools = new(arguments[0]))
             {
                 HandleLines(tools);
@@ -38,6 +42,18 @@ namespace Baton.Mcp
             // 다른 앱과 MCP가 이 프로세스의 서버에 접속해 있으면 접수한 저장을 마치고 끝낸다. 그쪽은 다음 요청 때 서버를 새로 켠다.
             LocalServer.StopAll();
             return 0;
+        }
+
+        // 앱이 업데이트하면 실행 파일이 새 파일로 바뀐다. 단일 파일 앱은 실행 중에도 이 파일에서 코드를 읽으므로 이 프로세스는 보드를 더 다룰 수 없다.
+        private static bool IsReplaced => File.GetLastWriteTimeUtc(Environment.ProcessPath) != _executableTime;
+
+        // 업데이트한 앱이 이전 버전의 서버에 접속하지 않고 새 서버를 켜게 한다.
+        private static void StopReplacedServer()
+        {
+            if (IsReplaced == true)
+            {
+                LocalServer.StopAll();
+            }
         }
 
         private static void HandleLines(TicketTools tools)
@@ -161,6 +177,10 @@ namespace Baton.Mcp
                         if (parameters.ValueKind == JsonValueKind.Undefined)
                         {
                             return Error(identifier, -32602, "Missing tool parameters");
+                        }
+                        if (IsReplaced == true)
+                        {
+                            return Reply(identifier, "result", TicketTools.Text("바통이 업데이트되어 이 연결로는 티켓과 일정을 다룰 수 없습니다. 사용자에게 Codex 또는 Claude Code를 다시 시작하라고 안내하세요.", true));
                         }
                         return Reply(identifier, "result", tools.Call(parameters));
                     default:

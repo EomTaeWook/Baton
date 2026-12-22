@@ -14,12 +14,6 @@
       <Setter Property="Padding" Value="8,4"/>
       <Setter Property="MinHeight" Value="38"/>
     </Style>
-    <Style Selector=".largeText TextBox.date, .largeText ComboBox.team, .largeText Button.picker">
-      <Setter Property="FontSize" Value="17"/>
-    </Style>
-    <Style Selector=".largeText Button.clear">
-      <Setter Property="FontSize" Value="16"/>
-    </Style>
   </UserControl.Styles>
   <Grid ColumnDefinitions="*,*,1.12*,1.12*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="5">
     <TextBlock Classes="section" Text="{StaticResource Project.Required}" VerticalAlignment="Center"/>

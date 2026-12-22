@@ -1,14 +1,12 @@
-# 바통 서버와 MySQL을 함께 켠다. 저장소 폴더에서 실행한다.
-#   시작: docker compose -f Baton.Server/docker-compose.yaml up -d --build
-#   접속 키 확인: docker compose -f Baton.Server/docker-compose.yaml logs server
-#   저장할 DB 바꾸기: docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
+# 바통 서버와 MySQL을 함께 켠다. 이 파일만 있으면 되며, 파일이 있는 폴더에서 실행한다.
+#   시작: docker compose up -d
+#   접속 키 확인: docker compose logs server
+#   저장할 DB 바꾸기: docker compose run --rm server --database
 name: baton
 services:
   server:
-    build:
-      context: ..
-      dockerfile: Baton.Server/Dockerfile
-    image: baton-server
+    # 각 PC의 Baton.exe와 같은 버전을 쓴다.
+    image: trim0917/baton-server:v1.0.2
     restart: unless-stopped
     depends_on:
       mysql:

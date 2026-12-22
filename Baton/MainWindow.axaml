@@ -109,9 +109,6 @@
     <Style Selector="Border.timeBlock.selected Border.grip">
       <Setter Property="Background" Value="White"/>
     </Style>
-    <Style Selector=".largeText TextBlock.blockTitle">
-      <Setter Property="FontSize" Value="17"/>
-    </Style>
     <Style Selector="Button.step">
       <Setter Property="Padding" Value="9,4"/>
       <Setter Property="MinWidth" Value="32"/>
@@ -140,11 +137,6 @@
     </Style>
     <Style Selector="ListBoxItem:selected TextBlock.ticketName">
       <Setter Property="Foreground" Value="#302885"/>
-    </Style>
-    <Style Selector="ToggleButton#LargeText:checked /template/ ContentPresenter">
-      <Setter Property="Background" Value="#E9E9FF"/>
-      <Setter Property="Foreground" Value="#332897"/>
-      <Setter Property="BorderBrush" Value="#7B73D9"/>
     </Style>
     <Style Selector="TextBlock.build" x:DataType="core:Ticket">
       <Setter Property="IsVisible" Value="{Binding FoundBuild, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
@@ -176,15 +168,10 @@
             <TextBlock Text="{StaticResource App.Name}" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
-        <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-        <Button x:Name="WorkspaceButton" Click="ChooseWorkspace" AutomationProperties.Name="{StaticResource Board.ChangeDataFolder}" HorizontalAlignment="Left" Padding="6,5" Background="Transparent" BorderThickness="0" Foreground="#475467">
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
-            <PathIcon Width="17" Height="17" Data="M1 5A2 2 0 0 1 3 3H10L13 6H21A2 2 0 0 1 23 8V19A2 2 0 0 1 21 21H3A2 2 0 0 1 1 19ZM3 5V19H21V8H12L9 5Z"/>
-            <TextBlock Grid.Column="1" x:Name="WorkspaceLabel" MaxWidth="176" TextTrimming="CharacterEllipsis"/>
-          </Grid>
-        </Button>
-        <Button Grid.Column="1" x:Name="ServerButton" Click="ChooseServer" Content="{StaticResource Server.Title}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Server.Title}"/>
-        </Grid>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button x:Name="UpdateButton" Click="OpenSettings" IsVisible="False" Padding="12,5" Background="#F0EFFF" BorderBrush="#BFBBF2" Foreground="#4336B0"/>
+          <Button x:Name="ServerButton" Click="ChooseServer" Content="{StaticResource Server.Title}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Server.Title}"/>
+        </StackPanel>
         <ComboBox x:Name="ProjectFilter" Grid.Column="3" Width="162" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
         <Button x:Name="AddProjectButton" Grid.Column="4" Width="64" Height="38" Padding="0" Click="AddProject" AutomationProperties.Name="{StaticResource Project.Register}" ToolTip.Tip="{StaticResource Project.Register}" Foreground="#4336B0" BorderBrush="#BFBBF2">
           <StackPanel Orientation="Horizontal" Spacing="5">
@@ -193,15 +180,11 @@
           </StackPanel>
         </Button>
         <ComboBox x:Name="TeamFilter" Grid.Column="5" Width="138" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Team.Select}" ToolTip.Tip="{StaticResource Team.FilterTip}"/>
-        <ToggleButton Grid.Column="6" x:Name="LargeText" Click="ToggleTextSize" Padding="9,7" CornerRadius="7" Cursor="Hand"
-                      Foreground="#344054" Background="White" BorderBrush="#D9DFE9" ToolTip.Tip="{StaticResource Board.LargeTextTip}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <PathIcon Width="17" Height="15" Data="M1 1H14V4H9V19H6V4H1ZM13 8H22V10H19V19H16V10H13Z"/>
-            <TextBlock Text="{StaticResource Board.LargeText}"/>
-          </StackPanel>
-        </ToggleButton>
-        <Button Grid.Column="7" Click="RefreshBoard" ToolTip.Tip="{StaticResource Board.RefreshTip}" AutomationProperties.Name="{StaticResource Board.Refresh}" Width="39" Padding="0">
+        <Button Grid.Column="6" Click="RefreshBoard" ToolTip.Tip="{StaticResource Board.RefreshTip}" AutomationProperties.Name="{StaticResource Board.Refresh}" Width="39" Padding="0">
           <PathIcon Width="17" Height="17" Data="M18.4 5.6 A9 9 0 1 0 21 14H18.7A7 7 0 1 1 16.9 7L13 11H22V2Z"/>
+        </Button>
+        <Button Grid.Column="7" x:Name="SettingsButton" Click="OpenSettings" ToolTip.Tip="{StaticResource Settings.Title}" AutomationProperties.Name="{StaticResource Settings.Title}" Width="39" Padding="0">
+          <PathIcon Width="17" Height="15" Data="M0 2H9V0H13V2H18V4H13V6H9V4H0ZM0 12H4V10H8V12H18V14H8V16H4V14H0Z"/>
         </Button>
         <Button Grid.Column="8" x:Name="NewTicketButton" Classes="primary" Click="NewTicket" Padding="14,8" ToolTip.Tip="Ctrl+N">
           <StackPanel Orientation="Horizontal" Spacing="9">

@@ -263,7 +263,6 @@ namespace Baton
             try
             {
                 ScheduleEditor dialog = new(_store, schedule, _teams, _projects);
-                dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 dialog.Width = Math.Min(dialog.Width, Bounds.Width);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 if (await dialog.ShowDialog<bool>(this) == false)

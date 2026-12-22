@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Baton.Core;
 using Baton.Localization;
 using Baton.Server.Internals;
+using Baton.Updates;
 using DataContainer.Generated;
 
 namespace Baton
@@ -17,6 +18,9 @@ namespace Baton
         private ServerController _teamServer;
         private MainWindow _window;
         private TrayIcon _trayIcon;
+
+        // 앱이 끝난 뒤 설치할 새 버전이다.
+        internal PreparedUpdate Update { get; private set; }
 
         public override void Initialize()
         {
@@ -48,7 +52,8 @@ namespace Baton
             _desktop.Exit += (_, _) => StopServers();
             _teamServer = new();
             WindowIcon icon = new(AssetLoader.Open(new Uri("avares://Baton/Assets/Baton.ico")));
-            _window = new(GetWorkspace(directory), _teamServer) { Icon = icon };
+            var workspace = GetWorkspace(directory, out var folderFailure);
+            _window = new(workspace, _teamServer, folderFailure) { Icon = icon };
             // 창이 닫히는 도중이므로 그 처리가 끝난 뒤 종료한다.
             _window.Closed += (_, _) => Dispatcher.UIThread.Post(() => _desktop.Shutdown());
             CreateTrayIcon(icon);
@@ -83,6 +88,18 @@ namespace Baton
             {
                 arguments.Cancel = true;
             }
+        }
+
+        // 접속을 받는 동안에도 트레이에 남지 않고 끝낸다. 실행 파일은 서버까지 모두 닫힌 뒤에 바꾼다.
+        internal void ExitForUpdate(PreparedUpdate update)
+        {
+            Update = update;
+            if (_desktop.TryShutdown() == true)
+            {
+                return;
+            }
+            Update = null;
+            UpdateInstaller.DeleteDirectory(update.DirectoryPath);
         }
 
         private void StopServers()
@@ -126,11 +143,18 @@ namespace Baton
             _window.Activate();
         }
 
-        private string GetWorkspace(string directory)
+        // 저장한 작업 폴더를 읽지 못해 다른 폴더를 열면 그 이유를 failure에 담는다.
+        private string GetWorkspace(string directory, out string failure)
         {
+            failure = string.Empty;
             if (directory.Length > 0)
             {
                 return Path.GetFullPath(directory);
+            }
+            var selected = WorkspaceSelection.Load(out failure);
+            if (selected.Length > 0)
+            {
+                return selected;
             }
             if (_teamServer.Settings.IsEnabled == true)
             {

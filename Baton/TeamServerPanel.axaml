@@ -24,6 +24,7 @@
       <TextBox Grid.Column="1" x:Name="PortField" AutomationProperties.Name="{StaticResource Server.Port}"/>
       <Button Grid.Column="2" x:Name="ToggleButton" MinWidth="110" Click="ToggleServer"/>
     </Grid>
+    <TextBlock x:Name="FolderNotice" Text="{StaticResource TeamServer.OpenFolderFirst}" Foreground="#4134B0" TextWrapping="Wrap"/>
     <SelectableTextBlock x:Name="Notice" TextWrapping="Wrap"/>
     <TextBlock x:Name="SharedFolder" Classes="caption"/>
     <Border x:Name="ConnectionPanel" Classes="panel">

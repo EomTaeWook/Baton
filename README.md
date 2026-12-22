@@ -1,5 +1,7 @@
 # 바통 (Baton)
 
+**한국어** | [English](README.en.md)
+
 **바통은 기획·개발·QA가 티켓 하나로 작업을 넘기고 팀 일정을 함께 보는 Windows 데스크톱 앱입니다.**
 
 여러 프로젝트의 티켓과 일정을 한 보드에서 관리하고, 사람마다 하루에 맡은 일이 몇 건인지 확인합니다. Codex와 Claude Code도 MCP로 같은 티켓과 일정을 읽고 고칠 수 있습니다.
@@ -55,10 +57,23 @@
 - **저장소**: 따로 설치하지 않고 팀이 함께 쓰는 SQLite, 필요할 때 연결하는 MySQL, 리눅스 서버와 함께 켜는 MySQL, 빈 DB로 자료 복사
 - **서버**: 앱에 들어 있는 서버, 접속 키와 TLS로 다른 PC와 같은 보드 쓰기, 리눅스에서 따로 켜는 서버
 - **AI 연결**: AI 작업 카드 복사, Codex와 Claude Code에서 쓰는 MCP 도구 10개
+- **업데이트**: 켤 때 새 버전 확인, 앱에서 내려받아 바꾸고 다시 켜기
 
 ## 설치와 시작
 
 바통 앱은 Windows x64에서 실행합니다. 프로그램은 `Baton.exe` 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있어 .NET이나 DB를 따로 설치하지 않습니다. 쓰는 방법에 맞는 안내를 따라 하세요.
+
+**받는 곳** (현재 버전 `v1.0.2`)
+
+| 받을 것 | 받는 곳 |
+| --- | --- |
+| Windows 앱 `Baton.exe` | [GitHub 릴리스](https://github.com/EomTaeWook/Baton/releases/latest) |
+| 리눅스 서버 `trim0917/baton-server:v1.0.2` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
+| 서버 실행 파일 `docker-compose.yaml` | [GitHub 저장소](https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml) |
+
+앱과 서버는 같은 버전을 써야 합니다. 서버 이미지는 `docker-compose.yaml`이 자동으로 내려받으므로 따로 받지 않아도 됩니다.
+
+**쓰는 방법**
 
 | 쓰는 방법 | 설치할 곳 | 티켓을 저장하는 곳 |
 | --- | --- | --- |
@@ -71,15 +86,18 @@
 ### Windows에 설치하기
 
 1. [최신 릴리스](https://github.com/EomTaeWook/Baton/releases/latest)의 **Assets**에서 `Baton.exe`를 내려받습니다. 이 파일 하나만 있으면 됩니다. 함께 보이는 `Source code`는 앱을 실행하는 데 필요하지 않습니다.
-2. `Baton.exe`를 앱을 계속 둘 폴더로 옮깁니다. 예를 들어 `C:\Apps\Baton`입니다. 나중에 다른 폴더로 옮기면 MCP 등록과 팀 접속 설정을 다시 해야 합니다.
+2. `Baton.exe`를 앱을 계속 둘 폴더로 옮깁니다. 예를 들어 `C:\Apps\Baton`입니다. 나중에 다른 폴더로 옮기면 작업 폴더 선택과 MCP 등록, 팀 접속 설정을 다시 해야 합니다.
 3. 옮긴 `Baton.exe`를 실행합니다. 실행 파일에 서명이 없어 브라우저가 내려받을 때 확인을 요구하거나 Windows SmartScreen 경고가 나올 수 있습니다. 위 릴리스에서 받은 파일이면 브라우저에서는 파일을 유지하고, SmartScreen에서는 **추가 정보 → 실행**을 누르세요.
 4. 화면 가운데의 **프로젝트 등록**을 누릅니다. 프로젝트 이름과 작업할 소스가 있는 폴더를 지정하고 **등록**을 누르면 설치가 끝납니다. 프로젝트를 더 추가할 때는 상단의 **등록**을 누르세요. 팀의 보드에 접속만 할 PC에서는 이 단계를 건너뜁니다.
 
-티켓과 캡처는 **작업 폴더**인 `C:\Users\사용자이름\Baton`에 저장합니다. `Baton.exe`가 있는 폴더나 위에서 등록한 프로젝트 폴더와는 다른 곳입니다. 작업 폴더를 바꾸려면 PowerShell에서 실행 파일 뒤에 경로를 붙여 실행하세요. 바로 가기의 **대상**에 같은 경로를 붙여 두면 매번 입력하지 않아도 됩니다.
+티켓과 캡처는 **작업 폴더**인 `C:\Users\사용자이름\Baton`에 저장합니다. `Baton.exe`가 있는 폴더나 위에서 등록한 프로젝트 폴더와는 다른 곳입니다.
 
-```powershell
-C:\Apps\Baton\Baton.exe "D:\QA\Tickets"
-```
+작업 폴더를 바꾸려면 다음 순서를 따릅니다. 바꾼 폴더는 앱을 다시 켜도 그대로 열립니다.
+
+1. 상단 **로컬**을 누르고 **작업 폴더** 옆의 **폴더 선택**에서 새 폴더를 고릅니다.
+2. **서버 연결**을 누르면 그 폴더의 보드가 열립니다. 보드가 없는 폴더에는 빈 보드를 만듭니다.
+
+쓰던 티켓은 새 폴더로 옮겨지지 않습니다. 함께 옮기려면 바꾸기 전에 바통과 MCP를 닫고 기존 작업 폴더의 `tickets.sqlite3`와 `attachments` 폴더를 새 폴더에 복사하세요. MCP를 등록했다면 [새 폴더의 경로로 다시 등록](#mcp-연결)합니다.
 
 ### 첫 티켓 등록하기
 
@@ -118,62 +136,81 @@ C:\Apps\Baton\Baton.exe "D:\QA\Tickets"
 
 항상 켜 두는 리눅스 서버에 보드를 둘 수도 있습니다. Docker가 바통 서버와 MySQL을 함께 켜므로 MySQL을 따로 설치하거나 설정하지 않습니다.
 
-1. 서버에 Git과 [Docker Engine](https://docs.docker.com/engine/install/), Docker Compose가 있는지 확인합니다. 두 명령 모두 버전이 나와야 합니다.
+1. 서버에 [Docker Engine](https://docs.docker.com/engine/install/)과 Docker Compose가 있는지 확인합니다. 버전이 나오면 됩니다.
 
    ```sh
-   git --version
    docker compose version
    ```
 
-2. 각 PC에 설치할 바통과 같은 버전의 저장소를 내려받습니다. `v1.0.1`은 내려받은 릴리스의 버전으로 바꾸세요. 설치한 바통의 버전은 앱 왼쪽 위 **바통**을 누르면 나옵니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. `detached HEAD` 안내가 나와도 그대로 진행하면 됩니다.
+2. 새 폴더를 만들고 `docker-compose.yaml`을 내려받습니다.
 
    ```sh
-   git clone https://github.com/EomTaeWook/Baton.git
-   cd Baton
-   git checkout v1.0.1
+   mkdir baton && cd baton
+   curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
    ```
 
+   이 파일은 `v1.0.2` 서버를 받습니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. 설치한 바통의 버전은 앱 왼쪽 위 **바통**을 누르면 나옵니다.
+
 3. Windows에서 쓰던 보드를 이 서버로 옮기려면 **서버를 켜기 전에** [쓰던 보드 옮기기](Docs/Usage.md#쓰던-보드-옮기기)를 먼저 따라 하세요. 서버를 먼저 켜면 빈 보드가 만들어져 쓰던 티켓을 가져오지 않습니다. 새 보드로 시작하면 이 단계를 건너뜁니다.
-4. 서버를 켭니다. 처음에는 MySQL을 내려받고 바통 서버를 빌드하므로 시간이 걸립니다. Docker 권한 오류가 나오면 `docker` 앞에 `sudo`를 붙이세요.
+4. 서버를 켭니다. 처음에는 바통 서버와 MySQL을 내려받으므로 시간이 걸립니다. Docker 권한 오류가 나오면 `docker` 앞에 `sudo`를 붙이세요.
 
    ```sh
-   docker compose -f Baton.Server/docker-compose.yaml up -d --build
+   docker compose up -d
    ```
 
 5. 로그에서 `접속 키:` 다음 줄에 나온 값을 복사합니다. 줄 앞의 `server-1  |`은 빼고 복사하세요.
 
    ```sh
-   docker compose -f Baton.Server/docker-compose.yaml logs server
+   docker compose logs server
    ```
 
 6. 서버의 방화벽이나 클라우드의 보안 그룹에서 TCP `7070` 포트를 엽니다. 팀이 쓰는 네트워크에서만 접속할 수 있게 범위를 제한하세요.
 7. 각 PC에 [바통을 설치](#windows에-설치하기)하고 위의 **접속할 PC** 순서대로 연결합니다. 서버 주소에는 리눅스 서버의 IP 주소나 호스트 이름을 입력합니다.
 8. 새 보드라면 연결한 팀원 한 명이 화면 가운데의 **프로젝트 등록**을 눌러 첫 프로젝트를 등록합니다. 프로젝트가 있어야 티켓을 만들 수 있습니다. 다른 팀원은 `F5`를 누르면 등록한 프로젝트가 보입니다.
 
-서버를 켠 뒤에는 저장소 폴더에서 다음 명령으로 관리합니다.
+서버를 켠 뒤에는 `docker-compose.yaml`이 있는 폴더에서 다음 명령으로 관리합니다.
 
 | 할 일 | 명령 |
 | --- | --- |
-| 실행 상태 확인 | `docker compose -f Baton.Server/docker-compose.yaml ps` |
-| 멈추기 | `docker compose -f Baton.Server/docker-compose.yaml stop` |
-| 다시 켜기 | `docker compose -f Baton.Server/docker-compose.yaml start` |
+| 실행 상태 확인 | `docker compose ps` |
+| 멈추기 | `docker compose stop` |
+| 다시 켜기 | `docker compose start` |
 
-새 버전으로 바꿀 때는 새 버전의 태그를 받아 서버를 다시 켜고, 각 PC의 `Baton.exe`도 같은 버전으로 바꿉니다. `v새버전`은 `v1.0.1`처럼 바꿀 버전의 태그입니다.
+새 버전으로 바꿀 때는 지금 쓰는 `docker-compose.yaml`을 복사해 둔 뒤 새 파일을 받습니다. 새 파일을 받으면 직접 고친 내용은 사라집니다.
 
 ```sh
-git fetch --tags
-git checkout v새버전
-docker compose -f Baton.Server/docker-compose.yaml up -d --build
+cp docker-compose.yaml docker-compose.yaml.bak
+curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
+```
+
+포트처럼 직접 고친 내용이 있으면 `docker-compose.yaml.bak`을 보고 새 파일에도 똑같이 고친 뒤 켭니다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾸세요. 저장소를 받아 직접 빌드한 서버도 이 방법으로 바꿀 수 있습니다.
+
+```sh
+docker compose up -d
 ```
 
 티켓과 접속 키는 Docker 볼륨에 있어 멈추거나 업데이트해도 남습니다. `down -v`는 볼륨까지 지우므로 쓰지 마세요. 백업과 복원, Docker 없이 실행하는 방법은 [리눅스 서버](Docs/Usage.md#리눅스-서버)에 있습니다.
 
 ### 업데이트와 삭제
 
-새 버전으로 바꿀 때는 다음 순서를 따릅니다. 티켓과 설정, MCP 등록은 그대로 남습니다.
+바통은 켤 때 GitHub에서 새 버전을 확인합니다. 새 버전이 있으면 상단에 버전 번호가 적힌 **업데이트** 단추가 나타납니다.
+
+1. **업데이트** 단추를 누릅니다. **새 티켓** 왼쪽의 설정 단추를 눌러도 같은 창이 열리며, 여기서 **업데이트 확인**으로 언제든 다시 확인할 수 있습니다.
+2. **업데이트 후 재시작**을 누릅니다. 새 버전을 내려받아 릴리스의 파일과 같은지 확인한 뒤 바통을 끄고, 파일을 바꿔 다시 켭니다. 티켓과 설정, MCP 등록은 그대로 남습니다.
+3. Codex나 Claude Code에 연결해 쓰고 있었다면 다시 시작합니다. 업데이트 전에 켜진 MCP는 다시 시작하라고 안내만 하고 티켓을 다루지 않습니다.
+
+![현재 버전과 최신 버전을 보여 주고 업데이트를 확인하는 바통의 설정 창](Docs/images/settings.png)
+
+파일을 바꾸지 못하면 이전 버전을 다시 켜고 이유를 알려 줍니다. 다른 PC의 접속을 허용한 PC에서는 다시 켜질 때까지 팀원의 접속이 끊깁니다. 팀이 함께 쓴다면 서버와 모든 PC를 같은 버전으로 바꾸세요. 리눅스 서버는 [위의 명령](#리눅스에서-서버-켜기)으로 바꿉니다.
+
+**직접 바꾸기**
+
+1.0.1까지는 업데이트 기능이 없으므로 한 번은 직접 바꿔야 합니다. `Baton.exe`가 있는 폴더에 쓸 권한이 없을 때도 이 방법을 씁니다.
 
 1. 바통 창과 Codex, Claude Code를 닫습니다. 다른 PC의 접속을 허용했다면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 누릅니다.
-2. 새 `Baton.exe`를 기존 파일에 덮어쓰고 실행합니다. 내려받은 파일 이름이 `Baton (1).exe`처럼 다르면 `Baton.exe`로 바꾼 뒤 덮어쓰세요. 팀이 함께 쓴다면 서버와 모든 PC를 같은 버전으로 바꾸세요.
+2. 새 `Baton.exe`를 기존 파일에 덮어쓰고 실행합니다. 내려받은 파일 이름이 `Baton (1).exe`처럼 다르면 `Baton.exe`로 바꾼 뒤 덮어쓰세요.
+
+**백업과 삭제**
 
 내 PC에 저장한 보드를 백업하거나 다른 PC로 옮길 때는 앱과 MCP를 닫고 작업 폴더의 `tickets.sqlite3`와 `attachments` 폴더를 함께 복사합니다. 옮길 때는 새 PC에서 바통을 처음 실행하기 전에 작업 폴더에 넣으세요.
 
@@ -188,8 +225,10 @@ docker compose -f Baton.Server/docker-compose.yaml up -d --build
 
 | 증상 | 확인할 것 |
 | --- | --- |
+| 새 버전이 있는데 **업데이트** 단추가 없습니다. | 인터넷 연결을 확인하고 설정에서 **업데이트 확인**을 누릅니다. 1.0.1까지는 직접 바꿉니다. |
 | 덮어쓸 때 파일이 사용 중이라고 나옵니다. | 작업 표시줄의 바통 아이콘에서 **종료**를 누르고 Codex와 Claude Code도 닫습니다. |
-| 쓰던 티켓이 보이지 않습니다. | 왼쪽 위 폴더 이름이 쓰던 작업 폴더인지, 그 옆 단추가 **로컬**인지 **원격**인지 확인합니다. |
+| 작업 폴더를 찾을 수 없다고 나옵니다. | 작업 폴더가 있는 드라이브를 연결하고 `F5`를 누릅니다. 폴더를 옮겼다면 상단 **서버 선택**이나 **로컬**을 눌러 새 위치를 고릅니다. |
+| 쓰던 티켓이 보이지 않습니다. | 상단 단추가 **로컬**인지 **원격**인지 확인합니다. **로컬**이면 단추를 눌러 **작업 폴더**가 쓰던 폴더인지도 확인합니다. |
 | 보드를 둔 PC에서는 되지만 다른 PC에서는 접속되지 않습니다. | 두 PC가 같은 네트워크에 있는지 확인합니다. 방화벽 창을 허용하지 않고 닫았다면 [차단 규칙을 지웁니다](Docs/Usage.md#다른-pc의-접속-허용). |
 | 리눅스 서버에 접속되지 않습니다. | `ps`에서 `server`와 `mysql`이 실행 중인지, 방화벽에서 TCP `7070` 포트를 열었는지 확인합니다. |
 | MCP를 쓰려는데 바통 창이 열립니다. | 등록한 명령에서 작업 폴더 앞에 `--mcp`가 있는지 확인합니다. |
@@ -201,6 +240,8 @@ Codex와 Claude Code에 `baton` 서버를 등록하면 티켓과 팀 일정을 �
 
 작업 폴더를 바꿔 쓴다면 `$HOME\Baton` 대신 그 폴더의 전체 경로를 넣으세요. 앱에서 원격 서버에 연결했다면 MCP도 같은 서버를 씁니다.
 
+이미 등록한 경로를 바꿀 때 Codex는 등록 명령을 새 경로로 다시 실행하면 됩니다. Claude Code는 같은 이름이 있으면 등록하지 않으므로 `claude mcp remove baton --scope user`로 먼저 지운 뒤 등록하세요.
+
 ### Codex
 
 ```powershell
@@ -208,7 +249,7 @@ codex mcp add baton -- "$PWD\Baton.exe" --mcp "$HOME\Baton"
 codex mcp get baton
 ```
 
-두 번째 명령에 방금 등록한 실행 파일과 작업 폴더가 나오면 됩니다.
+두 번째 명령에 방금 등록한 실행 파일과 작업 폴더가 나오면 등록된 것입니다. 실제로 연결되는지는 [아래의 요청](#사용해-보기)으로 확인하세요.
 
 ### Claude Code
 
@@ -225,6 +266,8 @@ claude mcp get baton
 
 > 바통에 등록된 프로젝트 목록과 현재 프로젝트의 티켓 목록을 보여 줘
 
+바통에 등록한 프로젝트가 나오면 연결된 것입니다.
+
 화면 앱은 꺼 두어도 됩니다. AI가 저장한 내용은 앱에서 `F5`를 누르면 보입니다. 도구 목록과 프로젝트를 지정하는 방법, 등록한 경로를 바꾸는 방법은 [MCP 사용법](Docs/Mcp.md)을 참고하세요.
 
 ## 소스 빌드
@@ -240,6 +283,12 @@ dotnet build Baton.slnx -c Release
 
 ```powershell
 pwsh -File Tools/Packaging/Publish-Windows.ps1
+```
+
+서버 이미지는 저장소 루트에서 만듭니다. 만든 뒤 `docker compose -f Baton.Server/docker-compose.yaml up -d`를 실행하면 Docker Hub의 이미지 대신 이 이미지로 켭니다.
+
+```sh
+docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.2 .
 ```
 
 ## 기술 방향

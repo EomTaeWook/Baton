@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# DLL은 CPU 종류와 관계없으므로 이미지를 만드는 PC에서 한 번만 빌드한다.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 COPY Directory.Build.props global.json ./
 COPY Baton.Server/Baton.Server.csproj Baton.Server/

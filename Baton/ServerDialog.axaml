@@ -18,7 +18,10 @@
         <StackPanel x:Name="LocalSettings" Spacing="18">
           <StackPanel Spacing="6">
             <TextBlock Text="{StaticResource Server.Workspace}" Classes="section"/>
-            <SelectableTextBlock x:Name="WorkspacePath" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <SelectableTextBlock x:Name="WorkspacePath" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              <Button Grid.Column="1" VerticalAlignment="Top" Content="{StaticResource Project.ChooseFolder}" Click="ChooseWorkspace"/>
+            </Grid>
             <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Server.LocalGuide}"/>
           </StackPanel>
           <local:TeamServerPanel x:Name="TeamServer"/>

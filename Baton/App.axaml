@@ -112,23 +112,6 @@
       <Setter Property="FontSize" Value="23"/>
       <Setter Property="FontWeight" Value="Bold"/>
     </Style>
-    <Style Selector=".largeText SelectableTextBlock.body, .largeText TextBlock.ticketName">
-      <Setter Property="FontSize" Value="19"/>
-      <Setter Property="LineHeight" Value="31"/>
-    </Style>
-    <Style Selector=".largeText TextBox.notes">
-      <Setter Property="FontSize" Value="19"/>
-      <Setter Property="LineHeight" Value="31"/>
-    </Style>
-    <Style Selector=".largeText TextBlock.section">
-      <Setter Property="FontSize" Value="19"/>
-    </Style>
-    <Style Selector=".largeText TextBlock.caption">
-      <Setter Property="FontSize" Value="16"/>
-    </Style>
-    <Style Selector=".largeText SelectableTextBlock.ticketHeading">
-      <Setter Property="FontSize" Value="26"/>
-    </Style>
     <Style Selector="TextBlock.number">
       <Setter Property="Foreground" Value="#5145CD"/>
       <Setter Property="FontWeight" Value="Bold"/>
@@ -170,9 +153,6 @@
     <Style Selector="TextBlock.pill[Text=종료]">
       <Setter Property="Foreground" Value="#10745B"/>
       <Setter Property="Background" Value="#DDF7F0"/>
-    </Style>
-    <Style Selector=".largeText TextBlock.number, .largeText TextBlock.pill">
-      <Setter Property="FontSize" Value="15"/>
     </Style>
   </Application.Styles>
 </Application>

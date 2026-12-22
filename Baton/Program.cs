@@ -4,6 +4,7 @@ using System.Text;
 using Avalonia;
 using Baton.Mcp;
 using Baton.Server.Internals;
+using Baton.Updates;
 
 namespace Baton
 {
@@ -25,6 +26,11 @@ namespace Baton
             {
                 return McpServer.Run(arguments[1..]);
             }
+            if (arguments.FirstOrDefault() == UpdateInstaller.InstallOption)
+            {
+                return UpdateInstaller.Install(arguments[1..]);
+            }
+            arguments = UpdateInstaller.Finish(arguments);
             var background = arguments.Contains(BackgroundOption);
             if (background == true)
             {
@@ -57,7 +63,12 @@ namespace Baton
 
         private static int Run(string[] arguments)
         {
-            return AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(arguments);
+            var exitCode = AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(arguments);
+            if (Application.Current is App { Update: not null } app)
+            {
+                UpdateInstaller.Start(app.Update, arguments);
+            }
+            return exitCode;
         }
 
         private static string CreateInstanceName()

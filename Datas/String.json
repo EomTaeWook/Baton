@@ -162,18 +162,6 @@
     "Eng": "Board"
   },
   {
-    "Id": 28,
-    "Name": "Board.LargeText",
-    "Kor": "\uD070 \uAE00\uC528",
-    "Eng": "Large text"
-  },
-  {
-    "Id": 29,
-    "Name": "Board.LargeTextTip",
-    "Kor": "\uBAA9\uB85D\u00B7\uBCF8\uBB38\u00B7\uD3B8\uC9D1\uCC3D \uAE00\uC790 \uD06C\uAE30 \uC804\uD658",
-    "Eng": "Change the text size in lists, details and editors"
-  },
-  {
     "Id": 30,
     "Name": "Board.Refresh",
     "Kor": "\uC0C8\uB85C \uACE0\uCE68",
@@ -184,12 +172,6 @@
     "Name": "Board.RefreshTip",
     "Kor": "\uD2F0\uCF13\uACFC \uC77C\uC815 \uB2E4\uC2DC \uC77D\uAE30 (F5)",
     "Eng": "Reload tickets and schedules (F5)"
-  },
-  {
-    "Id": 32,
-    "Name": "Board.ChangeDataFolder",
-    "Kor": "\uB370\uC774\uD130 \uD3F4\uB354 \uBCC0\uACBD",
-    "Eng": "Change data folder"
   },
   {
     "Id": 33,
@@ -2050,5 +2032,179 @@
     "Name": "App.Licenses",
     "Kor": "\uB77C\uC774\uC120\uC2A4 \uBCF4\uAE30",
     "Eng": "View licenses"
+  },
+  {
+    "Id": 366,
+    "Name": "Server.WorkspaceChanged",
+    "Kor": "\uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uBA74 \uC774 \uD3F4\uB354\uC758 \uBCF4\uB4DC\uB97C \uC5FD\uB2C8\uB2E4. \uBCF4\uB4DC\uAC00 \uC5C6\uC73C\uBA74 \uC0C8\uB85C \uB9CC\uB4E4\uBA70, \uC9C0\uAE08 \uBCF4\uB4DC\uC758 \uC790\uB8CC\uB294 \uC62E\uAE30\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. MCP\uB97C \uC4F0\uBA74 MCP\uC5D0 \uB4F1\uB85D\uD55C \uC791\uC5C5 \uD3F4\uB354\uB3C4 \uBC14\uAFB8\uC138\uC694.",
+    "Eng": "Choose Connect to open the board in this folder. If there is no board, a new one is created. Data on the current board is not moved. If you use MCP, also change the data folder registered there."
+  },
+  {
+    "Id": 367,
+    "Name": "Board.FolderSaveFailed",
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354\uB97C \uC5F4\uC5C8\uC9C0\uB9CC \uC124\uC815\uC744 \uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC571\uC744 \uB2E4\uC2DC \uCF1C\uBA74 \uC774 \uD3F4\uB354\uB97C \uB2E4\uC2DC \uACE0\uB974\uC138\uC694. {0}",
+    "Eng": "The data folder was opened, but the setting could not be saved. Choose this folder again after restarting the app. {0}"
+  },
+  {
+    "Id": 368,
+    "Name": "Update.Title",
+    "Kor": "\uC571 \uC5C5\uB370\uC774\uD2B8",
+    "Eng": "App updates"
+  },
+  {
+    "Id": 369,
+    "Name": "Update.Check",
+    "Kor": "\uC5C5\uB370\uC774\uD2B8 \uD655\uC778",
+    "Eng": "Check for updates"
+  },
+  {
+    "Id": 370,
+    "Name": "Update.Available",
+    "Kor": "{0} \uC5C5\uB370\uC774\uD2B8",
+    "Eng": "Update to {0}"
+  },
+  {
+    "Id": 371,
+    "Name": "Update.CurrentVersion",
+    "Kor": "\uD604\uC7AC \uBC84\uC804",
+    "Eng": "Current version"
+  },
+  {
+    "Id": 372,
+    "Name": "Update.LatestVersion",
+    "Kor": "\uCD5C\uC2E0 \uBC84\uC804",
+    "Eng": "Latest version"
+  },
+  {
+    "Id": 373,
+    "Name": "Update.Checking",
+    "Kor": "\uCD5C\uC2E0 \uBC84\uC804\uC744 \uD655\uC778\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Checking for the latest version."
+  },
+  {
+    "Id": 374,
+    "Name": "Update.UpToDate",
+    "Kor": "\uCD5C\uC2E0 \uBC84\uC804\uC744 \uC4F0\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "You have the latest version."
+  },
+  {
+    "Id": 375,
+    "Name": "Update.Guide",
+    "Kor": "\uC0C8 \uBC84\uC804\uC744 \uB0B4\uB824\uBC1B\uC740 \uB4A4 \uBC14\uD1B5\uC744 \uB044\uACE0 \uB2E4\uC2DC \uCF2D\uB2C8\uB2E4. \uD2F0\uCF13\uACFC \uC124\uC815\uC740 \uADF8\uB300\uB85C \uB0A8\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Baton downloads the new version, closes and starts again. Your tickets and settings are kept."
+  },
+  {
+    "Id": 376,
+    "Name": "Update.ConnectionGuide",
+    "Kor": "\uD300\uC774 \uD568\uAED8 \uC4F4\uB2E4\uBA74 \uC11C\uBC84\uC640 \uB2E4\uB978 PC\uB3C4 \uAC19\uC740 \uBC84\uC804\uC73C\uB85C \uBC14\uAFB8\uC138\uC694. Codex\uB098 Claude Code\uC5D0 \uC5F0\uACB0\uD588\uB2E4\uBA74 \uC5C5\uB370\uC774\uD2B8\uD55C \uB4A4 \uB2E4\uC2DC \uC2DC\uC791\uD558\uC138\uC694.",
+    "Eng": "If your team shares a board, update the server and the other PCs to the same version. If Codex or Claude Code is connected, restart it after the update."
+  },
+  {
+    "Id": 377,
+    "Name": "Update.Install",
+    "Kor": "\uC5C5\uB370\uC774\uD2B8 \uD6C4 \uC7AC\uC2DC\uC791",
+    "Eng": "Update and restart"
+  },
+  {
+    "Id": 378,
+    "Name": "Update.Notes",
+    "Kor": "\uB9B4\uB9AC\uC2A4 \uB0B4\uC6A9",
+    "Eng": "Release notes"
+  },
+  {
+    "Id": 379,
+    "Name": "Update.Downloading",
+    "Kor": "\uB0B4\uB824\uBC1B\uB294 \uC911 {0}%",
+    "Eng": "Downloading {0}%"
+  },
+  {
+    "Id": 380,
+    "Name": "Update.CheckFailed",
+    "Kor": "\uCD5C\uC2E0 \uBC84\uC804\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not check for the latest version. {0}"
+  },
+  {
+    "Id": 381,
+    "Name": "Update.Failed",
+    "Kor": "\uC5C5\uB370\uC774\uD2B8\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not update. {0}"
+  },
+  {
+    "Id": 382,
+    "Name": "Update.Restored",
+    "Kor": "\uC5C5\uB370\uC774\uD2B8\uD558\uC9C0 \uBABB\uD574 \uC774\uC804 \uBC84\uC804\uC744 \uB2E4\uC2DC \uCF30\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "The update failed, so the previous version was started again. {0}"
+  },
+  {
+    "Id": 383,
+    "Name": "Update.FileMismatch",
+    "Kor": "\uBC1B\uC740 \uD30C\uC77C\uC774 \uB9B4\uB9AC\uC2A4\uC758 \uD30C\uC77C\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uB2E4\uC2DC \uC2DC\uB3C4\uD558\uC138\uC694.",
+    "Eng": "The downloaded file does not match the release. Try again."
+  },
+  {
+    "Id": 384,
+    "Name": "Update.ReleaseInvalid",
+    "Kor": "\uCD5C\uC2E0 \uB9B4\uB9AC\uC2A4\uC5D0\uC11C \uD655\uC778\uD560 \uC218 \uC788\uB294 Baton.exe\uB97C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB9B4\uB9AC\uC2A4 \uB0B4\uC6A9\uC744 \uC5F4\uC5B4 \uD655\uC778\uD558\uC138\uC694.",
+    "Eng": "The latest release has no Baton.exe that can be verified. Open the release notes to check."
+  },
+  {
+    "Id": 385,
+    "Name": "Update.FolderReadOnly",
+    "Kor": "Baton.exe\uAC00 \uC788\uB294 \uD3F4\uB354\uC5D0 \uD30C\uC77C\uC744 \uC4F8 \uAD8C\uD55C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uB9B4\uB9AC\uC2A4\uC5D0\uC11C \uC9C1\uC811 \uBC1B\uC544 \uBC14\uAFB8\uC138\uC694.",
+    "Eng": "You do not have permission to write to the folder that contains Baton.exe. Download the release and replace the file yourself."
+  },
+  {
+    "Id": 386,
+    "Name": "Update.SourceBuild",
+    "Kor": "\uC18C\uC2A4\uC5D0\uC11C \uBE4C\uB4DC\uD55C \uC571\uC740 \uC5EC\uAE30\uC11C \uC5C5\uB370\uC774\uD2B8\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uC18C\uC2A4\uB97C \uC0C8\uB85C \uBC1B\uC544 \uBE4C\uB4DC\uD558\uC138\uC694.",
+    "Eng": "An app built from source cannot be updated here. Get the latest source and build it again."
+  },
+  {
+    "Id": 387,
+    "Name": "Settings.Title",
+    "Kor": "\uC124\uC815",
+    "Eng": "Settings"
+  },
+  {
+    "Id": 388,
+    "Name": "Common.Close",
+    "Kor": "\uB2EB\uAE30",
+    "Eng": "Close"
+  },
+  {
+    "Id": 389,
+    "Name": "Server.SavedServerLoaded",
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354 {0}\uC5D0 \uC800\uC7A5\uB41C \uC6D0\uACA9 \uC11C\uBC84 \uC124\uC815\uC744 \uBD88\uB7EC\uC654\uC2B5\uB2C8\uB2E4. \uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uBA74 \uC774 \uC11C\uBC84\uC758 \uBCF4\uB4DC\uB97C \uC5FD\uB2C8\uB2E4. \uC774 PC\uC758 \uBCF4\uB4DC\uB97C \uC5F4\uB824\uBA74 \uB85C\uCEEC \uC11C\uBC84\uB97C \uACE0\uB974\uC138\uC694.",
+    "Eng": "The remote server settings saved for the data folder {0} were loaded. Choose Connect to open the board on this server. To open the board on this PC, choose Local server."
+  },
+  {
+    "Id": 390,
+    "Name": "Server.SavedServerRemoved",
+    "Kor": "\uB85C\uCEEC \uC11C\uBC84\uB85C \uC5F0\uACB0\uD558\uBA74 \uC774 \uD3F4\uB354\uC5D0 \uC800\uC7A5\uB41C \uC6D0\uACA9 \uC11C\uBC84 \uC8FC\uC18C\uC640 \uC811\uC18D \uD0A4\uB97C \uC9C0\uC6C1\uB2C8\uB2E4.",
+    "Eng": "Connecting to the local server deletes the remote server address and access key saved for this folder."
+  },
+  {
+    "Id": 391,
+    "Name": "Server.RemoteWorkspaceChanged",
+    "Kor": "\uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uBA74 \uC791\uC5C5 \uD3F4\uB354\uB97C {0}(\uC73C)\uB85C \uBC14\uAFB8\uACE0 \uC774 \uC11C\uBC84\uC758 \uBCF4\uB4DC\uB97C \uC5FD\uB2C8\uB2E4. \uC811\uC18D \uC815\uBCF4\uB294 \uADF8 \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD569\uB2C8\uB2E4.",
+    "Eng": "Choose Connect to change the data folder to {0} and open the board on this server. The connection details are saved for that folder."
+  },
+  {
+    "Id": 392,
+    "Name": "TeamServer.OpenFolderFirst",
+    "Kor": "\uC11C\uBC84 \uC5F0\uACB0\uC744 \uB20C\uB7EC \uC774 \uD3F4\uB354\uC758 \uBCF4\uB4DC\uB97C \uC5F0 \uB4A4\uC5D0 \uC811\uC18D\uC744 \uD5C8\uC6A9\uD558\uAC70\uB098 DB\uB97C \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Choose Connect to open the board in this folder before you allow access or change the database."
+  },
+  {
+    "Id": 393,
+    "Name": "Board.FolderLoadFailed",
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354 \uC124\uC815\uC744 \uC77D\uC9C0 \uBABB\uD574 {0} \uD3F4\uB354\uB97C \uC5F4\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C1\uB2E8\uC758 \uB85C\uCEEC\uC744 \uB20C\uB7EC \uC4F0\uB358 \uC791\uC5C5 \uD3F4\uB354\uC778\uC9C0 \uD655\uC778\uD558\uACE0 \uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uC138\uC694. {1}",
+    "Eng": "The data folder setting could not be read, so {0} was opened. Click Local at the top, check that this is the folder you used, and choose Connect. {1}"
+  },
+  {
+    "Id": 394,
+    "Name": "Board.FolderSettingsDamaged",
+    "Kor": "\uC124\uC815 \uD30C\uC77C\uC774 \uC190\uC0C1\uB410\uAC70\uB098 \uB2E4\uB978 Windows \uACC4\uC815\uC5D0\uC11C \uC800\uC7A5\uD55C \uD30C\uC77C\uC785\uB2C8\uB2E4.",
+    "Eng": "The settings file is damaged or was saved by another Windows account."
   }
 ]

@@ -15,6 +15,8 @@ namespace Baton
         private ServerController _controller;
         // 접속을 허용하지 않았을 때 다룰 작업 폴더다. 이미 허용했으면 허용한 폴더를 다룬다.
         private string _directory = string.Empty;
+        // 앱이 이 폴더의 보드를 열고 있다. 서버 연결로 확정하지 않은 폴더는 공유하거나 DB를 바꾸지 않는다. 창을 취소해도 되돌릴 수 없기 때문이다.
+        private bool _isFolderOpened;
         private string _message = string.Empty;
         private bool _messageIsError;
         private bool _changingAutoStart;
@@ -26,10 +28,11 @@ namespace Baton
             InitializeComponent();
         }
 
-        internal void Open(ServerController controller, string directory)
+        internal void Open(ServerController controller, string directory, bool isFolderOpened)
         {
             _controller = controller;
             _directory = directory;
+            _isFolderOpened = isFolderOpened;
             PortField.Text = controller.Settings.Port.ToString(CultureInfo.InvariantCulture);
             PortField.TextChanging += (_, _) => ForgetMessage();
             ShowAutoStart();
@@ -37,6 +40,15 @@ namespace Baton
             // 펼친 내용은 배치가 끝난 뒤에 크기가 정해진다.
             AdvancedSettings.Expanded += (_, _) => Dispatcher.UIThread.Post(AdvancedSettings.BringIntoView, DispatcherPriority.Background);
             controller.Changed += ShowServer;
+            ShowServer();
+        }
+
+        // 서버 선택 창에서 고른 작업 폴더의 DB를 보여 준다.
+        internal void ChangeDirectory(string directory, bool isFolderOpened)
+        {
+            _directory = directory;
+            _isFolderOpened = isFolderOpened;
+            ForgetMessage();
             ShowServer();
         }
 
@@ -58,6 +70,19 @@ namespace Baton
             }
         }
 
+        // 접속을 꺼 둔 상태에서 이 폴더의 접속을 허용하거나 DB를 바꿀 수 있다.
+        private bool CanChange
+        {
+            get
+            {
+                if (_controller.Status != ServerStatus.Stopped)
+                {
+                    return false;
+                }
+                return _isFolderOpened;
+            }
+        }
+
         private void ShowServer()
         {
             var running = _controller.Status == ServerStatus.Running;
@@ -68,15 +93,16 @@ namespace Baton
             {
                 StatusMark.Fill = Brush.Parse("#12A17A");
             }
-            PortField.IsEnabled = stopped;
-            ToggleButton.IsEnabled = running || stopped;
+            PortField.IsEnabled = CanChange;
+            ToggleButton.IsEnabled = running || CanChange;
             ToggleButton.Classes.Set("primary", running == false);
             ToggleButton.Content = StringHelper.GetString("TeamServer.Start");
             ConnectionPanel.IsVisible = running;
             RunningOptions.IsVisible = running;
             KeySettings.IsVisible = running;
             SharedFolder.IsVisible = false;
-            DatabaseButton.IsEnabled = running || stopped;
+            DatabaseButton.IsEnabled = running || CanChange;
+            FolderNotice.IsVisible = stopped && CanChange == false;
             if (running == true)
             {
                 ToggleButton.Content = StringHelper.GetString("TeamServer.Stop");

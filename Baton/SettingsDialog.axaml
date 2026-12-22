@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Baton.SettingsDialog" Title="{StaticResource Settings.Title}" Width="540" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
+  <StackPanel>
+    <StackPanel Margin="24,20,24,20" Spacing="16">
+      <TextBlock Text="{StaticResource Settings.Title}" FontSize="20" FontWeight="Bold"/>
+      <StackPanel Spacing="8">
+        <TextBlock Text="{StaticResource Update.Title}" Classes="section"/>
+        <Border Classes="surface" Padding="16,14">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+              <TextBlock Text="{StaticResource Update.CurrentVersion}" Classes="caption"/>
+              <TextBlock Grid.Column="1" x:Name="CurrentVersion" FontWeight="SemiBold"/>
+              <TextBlock Grid.Row="1" Text="{StaticResource Update.LatestVersion}" Classes="caption"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LatestVersion" FontWeight="SemiBold"/>
+            </Grid>
+            <StackPanel x:Name="Guide" Spacing="8" IsVisible="False">
+              <TextBlock Text="{StaticResource Update.Guide}" TextWrapping="Wrap"/>
+              <TextBlock Text="{StaticResource Update.ConnectionGuide}" Classes="caption" TextWrapping="Wrap"/>
+            </StackPanel>
+            <TextBlock x:Name="Notice" TextWrapping="Wrap"/>
+            <ProgressBar x:Name="Progress" IsVisible="False" Maximum="100"/>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button x:Name="ProceedButton" Click="Proceed"/>
+              <Button Content="{StaticResource Update.Notes}" Click="OpenNotes"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+    <Border BorderThickness="0,1,0,0" BorderBrush="#DFE4ED" Padding="24,14">
+      <Button x:Name="CloseButton" Content="{StaticResource Common.Close}" HorizontalAlignment="Right" MinWidth="86" IsCancel="True" Click="CloseSettings"/>
+    </Border>
+  </StackPanel>
+</Window>
