@@ -6,7 +6,7 @@ name: baton
 services:
   server:
     # 각 PC의 Baton.exe와 같은 버전을 쓴다.
-    image: trim0917/baton-server:v1.0.2
+    image: trim0917/baton-server:v1.0.3
     restart: unless-stopped
     depends_on:
       mysql:

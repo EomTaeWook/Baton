@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Interactivity;
+using Baton.Core;
 using Baton.Localization;
 using Baton.Updates;
 
@@ -37,7 +38,22 @@ namespace Baton
             UpdateButton.IsVisible = release.Version > ReleaseClient.CurrentVersion;
         }
 
-        private async void OpenSettings(object sender, RoutedEventArgs arguments)
+        private void OpenServerSettings(object sender, RoutedEventArgs arguments)
+        {
+            OpenSettings(SettingsPage.Server);
+        }
+
+        private void OpenStageSettings(object sender, RoutedEventArgs arguments)
+        {
+            OpenSettings(SettingsPage.Stages);
+        }
+
+        private void OpenUpdateSettings(object sender, RoutedEventArgs arguments)
+        {
+            OpenSettings(SettingsPage.Update);
+        }
+
+        private async void OpenSettings(SettingsPage page)
         {
             if (_editing == true)
             {
@@ -46,12 +62,33 @@ namespace Baton
             _editing = true;
             try
             {
-                SettingsDialog dialog = new(_release);
-                var update = await dialog.ShowDialog<PreparedUpdate>(this);
-                ShowUpdate(dialog.Release);
-                if (update != null)
+                BoardStages stages = null;
+                if (_isBoardLoaded == true)
                 {
-                    ((App)Application.Current).ExitForUpdate(update);
+                    stages = _stages;
+                }
+                SettingsDialog dialog = new(_store, _teamServer, stages, _release, page);
+                dialog.Height = Math.Min(dialog.Height, Bounds.Height);
+                await dialog.ShowDialog(this);
+                ShowUpdate(dialog.Release);
+                if (dialog.Update != null)
+                {
+                    ((App)Application.Current).ExitForUpdate(dialog.Update);
+                    return;
+                }
+                if (dialog.Target != null)
+                {
+                    await LoadBoard(dialog.Target, isChosen: true);
+                    return;
+                }
+                if (dialog.DatabaseChanged == true)
+                {
+                    await LoadBoard(_store);
+                    return;
+                }
+                if (dialog.StagesChanged == true)
+                {
+                    await LoadBoard(_store, Tickets.SelectedItem as Ticket);
                 }
             }
             catch (Exception exception)

@@ -22,7 +22,7 @@ Select a ticket to see the problem, the expected result, before-and-after screen
 
 ![Baton's board screen with cards grouped by stage, from waiting for development to closed](Docs/images/readme-board.png)
 
-See which stage each ticket is in. Click a card to edit it.
+See which stage each ticket is in. Click a card to edit it. Click a column title to change [the names, colors and order of the stages](Docs/Usage.md#보드-단계-바꾸기) to suit your team.
 
 ### Weekly plan
 
@@ -54,6 +54,7 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 
 - **Tickets**: priority, team, found and fixed builds, steps to reproduce, multiple PNG and JPG screenshots, history
 - **List and board**: search, filters for status, priority and build, sorting by number or priority
+- **Board stages**: change names, colors and order, and hide stages you do not use
 - **Team schedule**: weekly plan, view by person and list view, plus meetings, maintenance and releases that are separate from tickets
 - **Projects**: register several projects on one board and narrow the view by project or team
 - **Storage**: SQLite that a team can share with nothing to install, MySQL when you need it, MySQL that starts with the Linux server, and copying data to an empty database
@@ -65,12 +66,12 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 
 The Baton app runs on Windows x64. It is a single `Baton.exe` that contains the app, the server, MCP and .NET, so you do not need to install .NET or a database. Follow the guide for the way you want to use it.
 
-**Downloads** (current version `v1.0.2`)
+**Downloads** (current version `v1.0.3`)
 
 | What | Where |
 | --- | --- |
 | Windows app `Baton.exe` | [GitHub Releases](https://github.com/EomTaeWook/Baton/releases/latest) |
-| Linux server `trim0917/baton-server:v1.0.2` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
+| Linux server `trim0917/baton-server:v1.0.3` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
 | Server setup file `docker-compose.yaml` | [GitHub repository](https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml) |
 
 The app and the server must be the same version. `docker-compose.yaml` downloads the server image for you, so you do not need to get it separately.
@@ -90,13 +91,13 @@ You can share a board you started on your own with your team later. To use Baton
 1. Download `Baton.exe` from **Assets** in the [latest release](https://github.com/EomTaeWook/Baton/releases/latest). This one file is all you need. You do not need `Source code` to run the app.
 2. Move `Baton.exe` to the folder where you will keep it, for example `C:\Apps\Baton`. If you move it to another folder later, you have to choose the data folder, register MCP and set up team access again.
 3. Run `Baton.exe`. The file is not signed, so your browser may ask you to confirm the download and Windows SmartScreen may show a warning. If the file came from the release above, keep it in the browser and choose **More info → Run anyway** in SmartScreen.
-4. Click **프로젝트 등록** (Register project) in the middle of the screen. Enter the project name, choose the folder that contains its source and click **등록** (Register). Setup is done. To add more projects, click **등록** at the top. Skip this step on PCs that will only connect to a team board.
+4. Click **프로젝트 등록** (Register project) in the middle of the screen. Enter the project name, choose the folder that contains its source and click **등록** (Register). Setup is done. To add more projects, open the **전체 프로젝트** (All projects) list at the top and click **프로젝트 등록** at the bottom of it. Skip this step on PCs that will only connect to a team board.
 
 Tickets and screenshots are stored in the **data folder**, `C:\Users\YourName\Baton`. This is not the folder that contains `Baton.exe` or the project folder you registered above.
 
 To change the data folder, follow these steps. The app opens the same folder the next time you start it.
 
-1. Click **로컬** (Local) at the top, then choose a new folder with **폴더 선택** (Choose folder) next to **작업 폴더** (Data folder).
+1. Click the **설정** (Settings) button to the left of **새 티켓** (New ticket), then choose a new folder with **폴더 선택** (Choose folder) next to **작업 폴더** (Data folder).
 2. Click **서버 연결** (Connect) to open the board in that folder. If the folder has no board, Baton creates an empty one.
 
 Your existing tickets are not moved to the new folder. To take them with you, close Baton and MCP before you change the folder, then copy `tickets.sqlite3` and the `attachments` folder from the old data folder to the new one. If you registered MCP, [register it again with the path of the new folder](#connect-mcp).
@@ -115,24 +116,24 @@ When one PC accepts connections from other PCs, the whole team uses the same boa
 
 **On the PC that keeps the board**
 
-1. Click **로컬** (Local) at the top of Baton.
+1. In Baton, click the **설정** (Settings) button to the left of **새 티켓** (New ticket).
 2. Under **다른 PC의 접속** (Access from other PCs), click **접속 허용** (Allow access). You can keep the default port, `7070`.
 3. If a Windows Firewall window appears, allow access. This needs administrator rights.
 4. Give your team the **서버 주소** (server address), **포트** (port) and **접속 키** (access key) shown there. Anyone with the access key can read and change every ticket, so do not share it outside the team.
 
-![Baton's server window with access from other PCs allowed, showing the server address, port and access key](Docs/images/team-server.png)
+![Baton's settings window with access from other PCs allowed, showing the server address, port and access key](Docs/images/team-server.png)
 
 While access is allowed, Baton keeps running as an icon in the taskbar even after you close its window. To avoid starting it yourself each time, select **Windows에 로그인할 때 자동으로 시작** (Start automatically when I sign in to Windows) in the same window. Baton closes when you sign out of Windows.
 
 **On the PCs that connect**
 
-1. Click **로컬** (Local) at the top of Baton and select **원격 서버** (Remote server).
+1. In Baton, click the **설정** (Settings) button to the left of **새 티켓** (New ticket) and select **원격 서버** (Remote server).
 2. Enter the server address, port and access key you received, then click **연결 검사** (Test connection).
-3. If the test succeeds, click **서버 연결** (Connect). The button at the top changes to **원격** (Remote) and the team board opens.
+3. If the test succeeds, click **서버 연결** (Connect). The settings window closes and the team board opens.
 
-![Baton's server window with the remote server selected and fields for the address, port and access key](Docs/images/remote-server.png)
+![Baton's settings window with the remote server selected and fields for the address, port and access key](Docs/images/remote-server.png)
 
-The board you used on this PC stays as it is and is not merged into the team board. To open it again, choose **원격** (Remote) → **로컬 서버** (Local server) → **서버 연결** (Connect). For more, see [access from other PCs](Docs/Usage.md#다른-pc의-접속-허용) and, to store the board in a MySQL server you already run, [changing the database](Docs/Usage.md#저장할-db-바꾸기) (both in Korean).
+The board you used on this PC stays as it is and is not merged into the team board. To open it again, choose **설정** (Settings) → **로컬 서버** (Local server) → **서버 연결** (Connect). For more, see [access from other PCs](Docs/Usage.md#다른-pc의-접속-허용) and, to store the board in a MySQL server you already run, [changing the database](Docs/Usage.md#저장할-db-바꾸기) (both in Korean).
 
 ### Run the server on Linux
 
@@ -151,7 +152,7 @@ You can also keep the board on a Linux server that is always on. Docker starts t
    curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
    ```
 
-   This file downloads the `v1.0.2` server. If the server and app versions differ, the app may not be able to connect. To see the version of an installed app, click **바통** (Baton) at the top left.
+   This file downloads the `v1.0.3` server. If the server and app versions differ, the app may not be able to connect. To see the version of an installed app, click **바통** (Baton) at the top left.
 
 3. To move a board you used on Windows to this server, follow [moving your board](Docs/Usage.md#쓰던-보드-옮기기) (Korean) **before you start the server**. If you start the server first, it creates an empty board and does not bring in your tickets. Skip this step for a new board.
 4. Start the server. The first start takes a while because it downloads the Baton server and MySQL. If you get a Docker permission error, put `sudo` before `docker`.
@@ -197,7 +198,7 @@ Tickets and the access key are in Docker volumes, so they stay when you stop or 
 
 Baton checks GitHub for a new version when it starts. If there is one, an **업데이트** (Update) button with the version number appears at the top.
 
-1. Click the **업데이트** button. The settings button to the left of **새 티켓** (New ticket) opens the same window, where you can check again at any time with **업데이트 확인** (Check for updates).
+1. Click the **업데이트** button. **설정** (Settings) → **앱 업데이트** (App updates) opens the same page, where you can check again at any time with **업데이트 확인** (Check for updates).
 2. Click **업데이트 후 재시작** (Update and restart). Baton downloads the new version, checks that it matches the file in the release, closes, replaces the file and starts again. Your tickets, settings and MCP registration are kept.
 3. If Codex or Claude Code was connected, restart it. An MCP server that was started before the update no longer handles tickets and only asks you to restart.
 
@@ -227,10 +228,10 @@ Baton has no installer, so it does not appear in the Windows list of apps. To re
 
 | Problem | What to check |
 | --- | --- |
-| There is a new version but no **업데이트** (Update) button. | Check your internet connection and click **업데이트 확인** (Check for updates) in the settings. Update version 1.0.1 and earlier by hand. |
+| There is a new version but no **업데이트** (Update) button. | Check your internet connection and click **업데이트 확인** (Check for updates) in **설정** (Settings) → **앱 업데이트** (App updates). Update version 1.0.1 and earlier by hand. |
 | Windows says the file is in use when you overwrite it. | Choose **종료** (Exit) from the Baton icon in the taskbar, and close Codex and Claude Code. |
-| Baton cannot find the data folder. | Connect the drive that contains the data folder and press `F5`. If you moved the folder, click **서버 선택** (Choose server) or **로컬** (Local) at the top and choose the new location. |
-| Your tickets are missing. | Check whether the button at the top says **로컬** (Local) or **원격** (Remote). If it says **로컬**, click it and check that **작업 폴더** (Data folder) is the folder you used. |
+| Baton cannot find the data folder. | Connect the drive that contains the data folder and press `F5`. If you moved the folder, choose the new location in **설정** (Settings). |
+| Your tickets are missing. | In **설정** (Settings), check whether **로컬 서버** (Local server) or **원격 서버** (Remote server) is selected. If it is the local server, also check that **작업 폴더** (Data folder) is the folder you used. |
 | The board works on the PC that keeps it but not on other PCs. | Check that both PCs are on the same network. If you closed the firewall window without allowing access, [delete the blocking rule](Docs/Usage.md#다른-pc의-접속-허용) (Korean). |
 | You cannot connect to the Linux server. | Check with `ps` that `server` and `mysql` are running, and that TCP port `7070` is open in the firewall. |
 | The Baton window opens when you try to use MCP. | Check that the registered command has `--mcp` before the data folder. |
@@ -290,7 +291,7 @@ pwsh -File Tools/Packaging/Publish-Windows.ps1
 Build the server image at the root of the repository. If you then run `docker compose -f Baton.Server/docker-compose.yaml up -d`, it uses this image instead of the one on Docker Hub.
 
 ```sh
-docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.2 .
+docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.3 .
 ```
 
 ## Technology

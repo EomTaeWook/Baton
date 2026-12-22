@@ -54,16 +54,16 @@ namespace Baton
             Opened += FocusEntry;
         }
 
-        internal static string ActionLabel(string status)
+        internal static string ActionLabel(Ticket ticket)
         {
-            return status switch
+            return ticket.Status switch
             {
                 "미처리" => StringHelper.GetString("Stage.StartDevelopment"),
-                "작업 중" => StringHelper.GetString("Stage.RequestReview"),
-                "수정 완료" => StringHelper.GetString("Stage.RequestQa"),
+                "작업 중" => StringHelper.Format("Stage.Request", ticket.Stages.NameOf("수정 완료")),
+                "수정 완료" => StringHelper.Format("Stage.Request", ticket.Stages.NameOf("재검수")),
                 "재검수" => StringHelper.GetString("Stage.PassQa"),
                 "종료" => StringHelper.GetString("Stage.Reopen"),
-                _ => throw new ArgumentException(StringHelper.Format("Stage.Unknown", status))
+                _ => throw new ArgumentException(StringHelper.Format("Stage.Unknown", ticket.Status))
             };
         }
 
@@ -78,22 +78,23 @@ namespace Baton
                 foreach (var next in _draft.NextStatuses())
                 {
                     _choices.Add(next);
+                    var nextLabel = _draft.Stages.NameOf(next);
                     if (next == Ticket.Statuses[0])
                     {
                         labels.Add(current switch
                         {
-                            "작업 중" => StringHelper.GetString("Stage.ReturnToWaiting"),
-                            "종료" => StringHelper.GetString("Stage.ReopenToWaiting"),
-                            _ => StringHelper.GetString("Stage.RejectToWaiting")
+                            "작업 중" => StringHelper.Format("Stage.ReturnToWaiting", nextLabel),
+                            "종료" => StringHelper.Format("Stage.ReopenToWaiting", nextLabel),
+                            _ => StringHelper.Format("Stage.RejectToWaiting", nextLabel)
                         });
                         continue;
                     }
                     labels.Add(current switch
                     {
-                        "작업 중" => StringHelper.GetString("Stage.FixedToReview"),
-                        "수정 완료" => StringHelper.GetString("Stage.ReviewedToQa"),
-                        "재검수" => StringHelper.GetString("Stage.PassedToClosed"),
-                        _ => ActionLabel(current)
+                        "작업 중" => StringHelper.Format("Stage.FixedToReview", nextLabel),
+                        "수정 완료" => StringHelper.Format("Stage.ReviewedToQa", _draft.StageLabel, nextLabel),
+                        "재검수" => StringHelper.Format("Stage.PassedToClosed", nextLabel),
+                        _ => ActionLabel(_draft)
                     });
                 }
             }
@@ -167,7 +168,7 @@ namespace Baton
             NextOwner.Text = StringHelper.Format("Stage.NextOwner", owner);
             if (owner.Length == 0)
             {
-                NextOwner.Text = StringHelper.GetString("Stage.NoNextOwner");
+                NextOwner.Text = StringHelper.Format("Stage.NoNextOwner", _draft.Stages.NameOf(_choices[Status.SelectedIndex]));
             }
             ToolTip.SetTip(NextOwner, NextOwner.Text);
         }

@@ -87,6 +87,7 @@ namespace Baton.Server.Data
             {
                 using var transaction = connection.BeginTransaction();
                 saved.ProjectDirectory = CheckProject(Query(transaction, ServerProjects), saved.ProjectName, saved.OriginalValues);
+                saved.Stages = ReadStages(transaction);
                 Ticket previous = null;
                 if (saved.Number > 0)
                 {

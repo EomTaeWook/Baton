@@ -34,6 +34,8 @@ namespace Baton.Server.Clients.State
                     return _boardPacketHandler.DeleteScheduleAsync(_clientActor, request);
                 case ServerOperation.AddProject:
                     return _boardPacketHandler.AddProjectAsync(_clientActor, request);
+                case ServerOperation.SaveStages:
+                    return _boardPacketHandler.SaveStagesAsync(_clientActor, request);
                 case ServerOperation.Shutdown:
                     _administrationPacketHandler.Shutdown(_clientActor);
                     return ValueTask.CompletedTask;

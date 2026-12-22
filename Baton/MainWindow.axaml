@@ -4,6 +4,12 @@
         x:Class="Baton.MainWindow" Title="{StaticResource App.Name}" Width="1320" Height="860"
         MinWidth="940" MinHeight="510" WindowStartupLocation="CenterScreen">
   <Window.Resources>
+    <DataTemplate x:Key="RegisterItem" x:DataType="x:String">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <PathIcon Width="11" Height="11" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
+        <TextBlock Text="{Binding}"/>
+      </StackPanel>
+    </DataTemplate>
     <DataTemplate x:Key="BoardCard" x:DataType="core:Ticket">
       <Button Classes="issue" Margin="1,0,1,9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
               VerticalContentAlignment="Top" Padding="13" CornerRadius="9" Click="OpenCard">
@@ -144,6 +150,11 @@
     <Style Selector=".sameBuild TextBlock.build">
       <Setter Property="IsVisible" Value="False"/>
     </Style>
+    <Style Selector="ComboBoxItem.register">
+      <Setter Property="Foreground" Value="#4336B0"/>
+      <Setter Property="BorderBrush" Value="#DFE4ED"/>
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+    </Style>
     <Style Selector="GridSplitter">
       <Setter Property="Background" Value="Transparent"/>
     </Style>
@@ -153,8 +164,8 @@
   </Window.Styles>
   <Grid RowDefinitions="Auto,Auto,Auto,*">
     <Border Background="White" Padding="20,11" BorderBrush="#DFE4ED" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-        <Button x:Name="AboutButton" Grid.ColumnSpan="2" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#192239" AutomationProperties.Name="{StaticResource App.About}" ToolTip.Tip="{StaticResource App.About}">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <Button x:Name="AboutButton" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#192239" AutomationProperties.Name="{StaticResource App.About}" ToolTip.Tip="{StaticResource App.About}">
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedLeft">
               <MenuItem x:Name="VersionItem" IsEnabled="False"/>
@@ -168,25 +179,36 @@
             <TextBlock Text="{StaticResource App.Name}" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-          <Button x:Name="UpdateButton" Click="OpenSettings" IsVisible="False" Padding="12,5" Background="#F0EFFF" BorderBrush="#BFBBF2" Foreground="#4336B0"/>
-          <Button x:Name="ServerButton" Click="ChooseServer" Content="{StaticResource Server.Title}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Server.Title}"/>
-        </StackPanel>
-        <ComboBox x:Name="ProjectFilter" Grid.Column="3" Width="162" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
-        <Button x:Name="AddProjectButton" Grid.Column="4" Width="64" Height="38" Padding="0" Click="AddProject" AutomationProperties.Name="{StaticResource Project.Register}" ToolTip.Tip="{StaticResource Project.Register}" Foreground="#4336B0" BorderBrush="#BFBBF2">
-          <StackPanel Orientation="Horizontal" Spacing="5">
-            <PathIcon Width="11" Height="11" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
-            <TextBlock Text="{StaticResource Common.Register}"/>
+        <Border Grid.Column="1" x:Name="ModeBar" Background="#E5E9F1" CornerRadius="9" Padding="3" Margin="16,0,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="mode chosen" x:Name="ListMode" Click="ShowList">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Width="15" Height="14" Data="M0 1H3V4H0ZM5 1H17V4H5ZM0 7H3V10H0ZM5 7H17V10H5ZM0 13H3V16H0ZM5 13H17V16H5Z"/>
+                <TextBlock Text="{StaticResource Board.List}"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="mode" x:Name="BoardMode" Click="ShowBoard">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Width="15" Height="14" Data="M0 1H4V14H0ZM6 1H10V10H6ZM12 1H16V16H12Z"/>
+                <TextBlock Text="{StaticResource Board.Board}"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="mode" x:Name="ScheduleMode" Click="ShowSchedules">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Width="16" Height="16" Data="M4 0H6V2H12V0H14V2H18V18H0V2H4ZM2 7V16H16V7ZM4 9H8V13H4Z"/>
+                <TextBlock Text="{StaticResource Common.TeamSchedule}"/>
+              </StackPanel>
+            </Button>
           </StackPanel>
-        </Button>
-        <ComboBox x:Name="TeamFilter" Grid.Column="5" Width="138" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Team.Select}" ToolTip.Tip="{StaticResource Team.FilterTip}"/>
-        <Button Grid.Column="6" Click="RefreshBoard" ToolTip.Tip="{StaticResource Board.RefreshTip}" AutomationProperties.Name="{StaticResource Board.Refresh}" Width="39" Padding="0">
+        </Border>
+        <Button Grid.Column="2" x:Name="UpdateButton" Click="OpenUpdateSettings" IsVisible="False" HorizontalAlignment="Right" Padding="12,5" Background="#F0EFFF" BorderBrush="#BFBBF2" Foreground="#4336B0"/>
+        <Button Grid.Column="3" Classes="mode" Click="RefreshBoard" ToolTip.Tip="{StaticResource Board.RefreshTip}" AutomationProperties.Name="{StaticResource Board.Refresh}" Width="39" Padding="0">
           <PathIcon Width="17" Height="17" Data="M18.4 5.6 A9 9 0 1 0 21 14H18.7A7 7 0 1 1 16.9 7L13 11H22V2Z"/>
         </Button>
-        <Button Grid.Column="7" x:Name="SettingsButton" Click="OpenSettings" ToolTip.Tip="{StaticResource Settings.Title}" AutomationProperties.Name="{StaticResource Settings.Title}" Width="39" Padding="0">
+        <Button Grid.Column="4" Classes="mode" x:Name="SettingsButton" Click="OpenServerSettings" ToolTip.Tip="{StaticResource Settings.Title}" AutomationProperties.Name="{StaticResource Settings.Title}" Width="39" Padding="0">
           <PathIcon Width="17" Height="15" Data="M0 2H9V0H13V2H18V4H13V6H9V4H0ZM0 12H4V10H8V12H18V14H8V16H4V14H0Z"/>
         </Button>
-        <Button Grid.Column="8" x:Name="NewTicketButton" Classes="primary" Click="NewTicket" Padding="14,8" ToolTip.Tip="Ctrl+N">
+        <Button Grid.Column="5" x:Name="NewTicketButton" Classes="primary" Click="NewTicket" Padding="14,8" ToolTip.Tip="Ctrl+N">
           <StackPanel Orientation="Horizontal" Spacing="9">
             <PathIcon Width="13" Height="13" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
             <TextBlock Text="{StaticResource Ticket.New}"/>
@@ -194,51 +216,25 @@
         </Button>
       </Grid>
     </Border>
-    <Grid Grid.Row="1" x:Name="FilterBar" Margin="20,12,20,13" ColumnSpacing="8">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*" MaxWidth="188"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-      <Border Background="#E5E9F1" CornerRadius="9" Padding="3" Margin="0,0,6,0">
-        <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Classes="mode chosen" x:Name="ListMode" Click="ShowList">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <PathIcon Width="15" Height="14" Data="M0 1H3V4H0ZM5 1H17V4H5ZM0 7H3V10H0ZM5 7H17V10H5ZM0 13H3V16H0ZM5 13H17V16H5Z"/>
-              <TextBlock Text="{StaticResource Board.List}"/>
-            </StackPanel>
-          </Button>
-          <Button Classes="mode" x:Name="BoardMode" Click="ShowBoard">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <PathIcon Width="15" Height="14" Data="M0 1H4V14H0ZM6 1H10V10H6ZM12 1H16V16H12Z"/>
-              <TextBlock Text="{StaticResource Board.Board}"/>
-            </StackPanel>
-          </Button>
-          <Button Classes="mode" x:Name="ScheduleMode" Click="ShowSchedules">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <PathIcon Width="16" Height="16" Data="M4 0H6V2H12V0H14V2H18V18H0V2H4ZM2 7V16H16V7ZM4 9H8V13H4Z"/>
-              <TextBlock Text="{StaticResource Common.TeamSchedule}"/>
-            </StackPanel>
-          </Button>
-        </StackPanel>
-      </Border>
-      <TextBox Grid.Column="1" x:Name="SearchBox" PlaceholderText="{StaticResource Search.Placeholder}" ToolTip.Tip="{StaticResource Search.Tip}" VerticalAlignment="Center">
+    <Grid Grid.Row="1" x:Name="FilterBar" Margin="20,12,20,13" ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" SizeChanged="ResizeFilters">
+      <ComboBox x:Name="ProjectFilter" Width="150" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
+      <ComboBox Grid.Column="1" x:Name="TeamFilter" Width="114" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Team.Select}" ToolTip.Tip="{StaticResource Team.FilterTip}"/>
+      <TextBox Grid.Column="2" x:Name="SearchBox" PlaceholderText="{StaticResource Search.Placeholder}" ToolTip.Tip="{StaticResource Search.Tip}" VerticalAlignment="Center">
         <TextBox.InnerLeftContent>
           <PathIcon Width="16" Height="16" Margin="12,0,2,0" Foreground="#818DA1" Data="M10 2A8 8 0 1 0 14.9 16.35L20.6 22L22 20.6L16.35 14.9A8 8 0 0 0 10 2ZM10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4Z"/>
         </TextBox.InnerLeftContent>
       </TextBox>
-      <ComboBox Grid.Column="2" x:Name="StatusFilter" Width="128" VerticalAlignment="Center"/>
-      <ComboBox Grid.Column="3" x:Name="PriorityFilter" Width="140" VerticalAlignment="Center"/>
-      <ComboBox Grid.Column="4" x:Name="BuildFilter" VerticalAlignment="Center"/>
-      <ComboBox Grid.Column="5" x:Name="TicketSort" Width="160" SelectedIndex="0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Sort.Label}">
-        <ComboBoxItem Content="{StaticResource Sort.Number}"/>
-        <ComboBoxItem Content="{StaticResource Sort.PriorityDescending}"/>
-        <ComboBoxItem Content="{StaticResource Sort.PriorityAscending}"/>
-      </ComboBox>
-      <StackPanel Grid.Column="5" x:Name="ScheduleActions" Orientation="Horizontal" Spacing="10" IsVisible="False">
+      <Grid Grid.Column="3" x:Name="TicketFilters" ColumnDefinitions="Auto,Auto,*,Auto">
+        <ComboBox x:Name="StatusFilter" Width="128" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="1" x:Name="PriorityFilter" Width="140" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="2" x:Name="BuildFilter" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="3" x:Name="TicketSort" Width="160" SelectedIndex="0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Sort.Label}">
+          <ComboBoxItem Content="{StaticResource Sort.Number}"/>
+          <ComboBoxItem Content="{StaticResource Sort.PriorityDescending}"/>
+          <ComboBoxItem Content="{StaticResource Sort.PriorityAscending}"/>
+        </ComboBox>
+      </Grid>
+      <StackPanel Grid.Column="3" x:Name="ScheduleActions" Orientation="Horizontal" Spacing="10" IsVisible="False">
         <Border Background="#E5E9F1" CornerRadius="9" Padding="3">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button x:Name="TimelineMode" Classes="mode chosen" Content="{StaticResource Timeline.Weekly}" Click="ChangeScheduleView" Padding="11,5"/>
@@ -261,7 +257,7 @@
         <TextBlock x:Name="NoticeText" Foreground="#824605" TextWrapping="Wrap"/>
       </ScrollViewer>
     </Border>
-    <Border Grid.Row="3" x:Name="EmptyProjects" Classes="surface" Margin="20,0,20,16" IsVisible="False">
+    <Border Grid.Row="3" x:Name="EmptyProjects" Classes="surface" Margin="20,16" IsVisible="False">
       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
         <TextBlock Text="{StaticResource Project.FirstTitle}" FontSize="21" FontWeight="Bold" HorizontalAlignment="Center"/>
         <TextBlock Text="{StaticResource Project.FirstGuide}" Classes="caption"/>
@@ -384,7 +380,7 @@
           </Grid>
         </Border>
       </Grid>
-      <Grid x:Name="BoardPanel" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="12" IsVisible="False"/>
+      <Grid x:Name="BoardPanel" ColumnSpacing="12" IsVisible="False"/>
       <Grid x:Name="SchedulePanel" RowDefinitions="Auto,*" IsVisible="False">
         <Grid ColumnDefinitions="*,Auto" Margin="4,0,0,10">
           <TextBlock x:Name="ScheduleSummary" Classes="section" VerticalAlignment="Center" IsVisible="False"/>

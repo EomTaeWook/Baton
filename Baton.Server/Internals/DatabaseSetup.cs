@@ -5,7 +5,7 @@ using MySqlConnector;
 
 namespace Baton.Server.Internals
 {
-    // 저장할 DB는 서버를 실행하는 PC에서만 고른다. 앱에서는 서버 선택의 고급 설정에서, 콘솔 서버는 이 명령에서 바꾼다.
+    // 저장할 DB는 서버를 실행하는 PC에서만 고른다. 앱에서는 설정의 고급 설정에서, 콘솔 서버는 이 명령에서 바꾼다.
     // 같은 작업 폴더의 서버가 실행 중이어도 된다. 저장과 이관은 .workboard.lock으로 겹치지 않고, 이전 DB를 읽은 화면의 저장은 서버가 거부한다.
     internal static class DatabaseSetup
     {

@@ -93,7 +93,7 @@ namespace Baton.Core
             return $"{Connection.Label} · MySQL";
         }
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages) LoadBoardData(List<string> errors)
         {
             // DB를 읽지 못해도 화면에 현재 저장소를 표시할 수 있도록 상태를 먼저 확인한다.
             ApplyState(ReadStatus());
@@ -102,13 +102,15 @@ namespace Baton.Core
             ApplyState(response.State);
             errors.AddRange(response.Warnings);
             var projects = response.Projects.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            var stages = BoardStages.Read(response.Stages);
             var tickets = response.Tickets.Select(row => BoardRows.ReadTicket(row, GetImagePath)).ToList();
             foreach (var ticket in tickets)
             {
+                ticket.Stages = stages;
                 ticket.ProjectDirectory = projects.Find(project => project.Name == ticket.ProjectName)?.DirectoryPath ?? string.Empty;
                 DownloadAttachments(ticket, response.Digests, true, errors);
             }
-            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects);
+            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages);
         }
 
         internal void Save(Ticket ticket)
@@ -165,6 +167,13 @@ namespace Baton.Core
             }
             VerifyConnection();
             Write(new() { Operation = ServerOperation.AddProject, Name = project.Name, DirectoryPath = project.DirectoryPath });
+        }
+
+        // original은 화면에 표시하던 설정이다. 그사이 다른 곳에서 바꿨으면 서버가 저장하지 않는다.
+        internal void SaveStages(BoardStages stages, BoardStages original)
+        {
+            VerifyConnection();
+            Write(new() { Operation = ServerOperation.SaveStages, Values = stages.Values, OriginalValues = original.Values });
         }
 
         // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다.

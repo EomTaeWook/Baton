@@ -1,35 +1,111 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Baton.SettingsDialog" Title="{StaticResource Settings.Title}" Width="540" SizeToContent="Height" CanResize="False"
+        xmlns:local="using:Baton" x:Class="Baton.SettingsDialog" Title="{StaticResource Settings.Title}"
+        Width="650" Height="640" MinWidth="510" MinHeight="400"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
-  <StackPanel>
-    <StackPanel Margin="24,20,24,20" Spacing="16">
-      <TextBlock Text="{StaticResource Settings.Title}" FontSize="20" FontWeight="Bold"/>
-      <StackPanel Spacing="8">
-        <TextBlock Text="{StaticResource Update.Title}" Classes="section"/>
-        <Border Classes="surface" Padding="16,14">
-          <StackPanel Spacing="14">
-            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto" RowSpacing="6">
-              <TextBlock Text="{StaticResource Update.CurrentVersion}" Classes="caption"/>
-              <TextBlock Grid.Column="1" x:Name="CurrentVersion" FontWeight="SemiBold"/>
-              <TextBlock Grid.Row="1" Text="{StaticResource Update.LatestVersion}" Classes="caption"/>
-              <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LatestVersion" FontWeight="SemiBold"/>
-            </Grid>
-            <StackPanel x:Name="Guide" Spacing="8" IsVisible="False">
-              <TextBlock Text="{StaticResource Update.Guide}" TextWrapping="Wrap"/>
-              <TextBlock Text="{StaticResource Update.ConnectionGuide}" Classes="caption" TextWrapping="Wrap"/>
-            </StackPanel>
-            <TextBlock x:Name="Notice" TextWrapping="Wrap"/>
-            <ProgressBar x:Name="Progress" IsVisible="False" Maximum="100"/>
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <Button x:Name="ProceedButton" Click="Proceed"/>
-              <Button Content="{StaticResource Update.Notes}" Click="OpenNotes"/>
-            </StackPanel>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border BorderThickness="0,0,0,1" BorderBrush="#DFE4ED" Padding="24,13">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{StaticResource Settings.Title}" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+        <Border Grid.Column="1" Background="#E5E9F1" CornerRadius="9" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="ServerTab" Classes="mode" MinWidth="86" Content="{StaticResource Server.Title}" Click="ShowServerPage"/>
+            <Button x:Name="StageTab" Classes="mode" MinWidth="86" Content="{StaticResource Stage.Title}" Click="ShowStagePage"/>
+            <Button x:Name="UpdateTab" Classes="mode" MinWidth="86" Content="{StaticResource Update.Title}" Click="ShowUpdatePage"/>
           </StackPanel>
         </Border>
-      </StackPanel>
-    </StackPanel>
-    <Border BorderThickness="0,1,0,0" BorderBrush="#DFE4ED" Padding="24,14">
-      <Button x:Name="CloseButton" Content="{StaticResource Common.Close}" HorizontalAlignment="Right" MinWidth="86" IsCancel="True" Click="CloseSettings"/>
+      </Grid>
     </Border>
-  </StackPanel>
+    <ScrollViewer Grid.Row="1" x:Name="ServerPage" Padding="24,16,24,20">
+      <StackPanel Spacing="16">
+        <TextBlock x:Name="CurrentServer" Classes="caption" TextTrimming="CharacterEllipsis"/>
+        <StackPanel Orientation="Horizontal" Spacing="30">
+          <RadioButton x:Name="LocalOption" GroupName="Server" Content="{StaticResource Server.LocalOption}" IsChecked="True"/>
+          <RadioButton x:Name="RemoteOption" GroupName="Server" Content="{StaticResource Server.RemoteOption}"/>
+        </StackPanel>
+        <StackPanel x:Name="LocalSettings" Spacing="18">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{StaticResource Server.Workspace}" Classes="section"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <SelectableTextBlock x:Name="WorkspacePath" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              <Button Grid.Column="1" VerticalAlignment="Top" Content="{StaticResource Project.ChooseFolder}" Click="ChooseWorkspace"/>
+            </Grid>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Server.LocalGuide}"/>
+          </StackPanel>
+          <local:TeamServerPanel x:Name="TeamServer"/>
+        </StackPanel>
+        <StackPanel x:Name="RemoteSettings" Spacing="12" IsVisible="False">
+          <Grid ColumnDefinitions="*,120" ColumnSpacing="14">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{StaticResource Server.RemoteAddress}" Classes="section"/>
+              <TextBox x:Name="RemoteHost" PlaceholderText="{StaticResource Server.HostPlaceholder}" AutomationProperties.Name="{StaticResource Server.RemoteAddressLabel}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="5">
+              <TextBlock Text="{StaticResource Server.Port}" Classes="section"/>
+              <TextBox x:Name="RemotePort" AutomationProperties.Name="{StaticResource Server.RemotePortLabel}"/>
+            </StackPanel>
+          </Grid>
+          <StackPanel Spacing="5">
+            <TextBlock Text="{StaticResource Server.AccessKey}" Classes="section"/>
+            <TextBox x:Name="RemoteKey" PlaceholderText="{StaticResource Server.AccessKeyPlaceholder}" PasswordChar="●" IsUndoEnabled="False" AutomationProperties.Name="{StaticResource Server.AccessKey}"/>
+          </StackPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Server.RemoteGuide}"/>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Server.RemoteSaveGuide}"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer Grid.Row="1" x:Name="StagePage" Padding="24,16,24,20" IsVisible="False">
+      <StackPanel Spacing="14">
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Stage.Guide}"/>
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="38,*,92,38,76" ColumnSpacing="12">
+            <TextBlock Classes="caption" Text="{StaticResource Stage.ColorColumn}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Classes="caption" Text="{StaticResource Stage.NameColumn}"/>
+            <TextBlock Grid.Column="2" Classes="caption" Text="{StaticResource Stage.DefaultColumn}"/>
+            <TextBlock Grid.Column="3" Classes="caption" Text="{StaticResource Stage.ShownColumn}" HorizontalAlignment="Center"/>
+            <TextBlock Grid.Column="4" Classes="caption" Text="{StaticResource Stage.OrderColumn}" HorizontalAlignment="Center"/>
+          </Grid>
+          <StackPanel x:Name="StageRows" Spacing="8"/>
+        </StackPanel>
+        <TextBlock x:Name="StageNotice" TextWrapping="Wrap" Foreground="#AF3140"/>
+      </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer Grid.Row="1" x:Name="UpdatePage" Padding="24,20" IsVisible="False">
+      <Border Classes="surface" Padding="16,14" VerticalAlignment="Top">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto" RowSpacing="6">
+            <TextBlock Text="{StaticResource Update.CurrentVersion}" Classes="caption"/>
+            <TextBlock Grid.Column="1" x:Name="CurrentVersion" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Text="{StaticResource Update.LatestVersion}" Classes="caption"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LatestVersion" FontWeight="SemiBold"/>
+          </Grid>
+          <StackPanel x:Name="UpdateGuide" Spacing="8" IsVisible="False">
+            <TextBlock Text="{StaticResource Update.Guide}" TextWrapping="Wrap"/>
+            <TextBlock Text="{StaticResource Update.ConnectionGuide}" Classes="caption" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBlock x:Name="UpdateNotice" TextWrapping="Wrap"/>
+          <ProgressBar x:Name="Progress" IsVisible="False" Maximum="100"/>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button x:Name="ProceedButton" Click="Proceed"/>
+            <Button Content="{StaticResource Update.Notes}" Click="OpenNotes"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="#DFE4ED" BorderThickness="0,1,0,0" Padding="24,14">
+      <StackPanel Spacing="10">
+        <ScrollViewer x:Name="ServerNoticeArea" MaxHeight="84" HorizontalScrollBarVisibility="Disabled">
+          <TextBlock x:Name="ServerNotice" TextWrapping="Wrap" Foreground="#4134B0"/>
+        </ScrollViewer>
+        <Grid ColumnDefinitions="Auto,*">
+          <Button x:Name="InspectButton" Content="{StaticResource Server.Inspect}" Click="InspectServer"/>
+          <Button x:Name="ResetButton" Content="{StaticResource Stage.Reset}" Click="ResetStages"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button x:Name="CloseButton" Content="{StaticResource Common.Close}" MinWidth="86" IsCancel="True" Click="CloseSettings" ToolTip.Tip="Esc"/>
+            <Button x:Name="ConnectButton" Content="{StaticResource Server.Connect}" Classes="primary" MinWidth="100" Click="ConnectServer"/>
+            <Button x:Name="SaveButton" Content="{StaticResource Common.Save}" Classes="primary" MinWidth="86" Click="SaveStages"/>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>

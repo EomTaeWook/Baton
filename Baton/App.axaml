@@ -60,6 +60,10 @@
       <Setter Property="Background" Value="White"/>
       <Setter Property="Foreground" Value="#4134B0"/>
     </Style>
+    <Style Selector="Button.mode:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B4BCCB"/>
+    </Style>
     <Style Selector="TextBox, ComboBox">
       <Setter Property="CornerRadius" Value="7"/>
       <Setter Property="BorderBrush" Value="#D9DFE9"/>

@@ -100,7 +100,7 @@ namespace Baton.Server
         private static int ShowUsage()
         {
             Console.Error.WriteLine("바통 앱을 켜지 않는 PC나 리눅스에서 팀 서버를 실행하는 프로그램입니다.");
-            Console.Error.WriteLine("바통 앱에는 서버가 들어 있습니다. 앱을 쓰는 PC에서는 앱의 서버 선택에서 다른 PC의 접속을 허용하세요.");
+            Console.Error.WriteLine("바통 앱에는 서버가 들어 있습니다. 앱을 쓰는 PC에서는 앱의 설정에서 다른 PC의 접속을 허용하세요.");
             Console.Error.WriteLine();
             Console.Error.WriteLine("팀 서버 시작: dotnet Baton.Server.dll <작업 폴더 절대경로> <포트>");
             Console.Error.WriteLine($"저장할 DB 바꾸기: dotnet Baton.Server.dll <작업 폴더 절대경로> {DatabaseSetup.Option}");
@@ -116,7 +116,7 @@ namespace Baton.Server
             using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
             using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
             Console.WriteLine($"바통 서버를 시작했습니다. 작업 폴더 {options.DirectoryPath}");
-            Console.WriteLine("앱의 서버 선택에서 원격 서버를 고르고 아래 값을 입력하세요. 접속 키가 있으면 모든 티켓을 읽고 바꿀 수 있습니다.");
+            Console.WriteLine("앱의 설정에서 원격 서버를 고르고 아래 값을 입력하세요. 접속 키가 있으면 모든 티켓을 읽고 바꿀 수 있습니다.");
             Console.WriteLine();
             Console.WriteLine($"서버 주소: {DescribeAddress()}");
             Console.WriteLine($"포트: {options.Port}");

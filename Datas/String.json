@@ -524,8 +524,8 @@
   {
     "Id": 91,
     "Name": "Stage.NoNextOwner",
-    "Kor": "\uC885\uB8CC \uD6C4 \uB2F4\uB2F9 \uC5C6\uC74C",
-    "Eng": "No assignee after closing"
+    "Kor": "{0} \uD6C4 \uB2F4\uB2F9 \uC5C6\uC74C",
+    "Eng": "No assignee after {0}"
   },
   {
     "Id": 92,
@@ -541,15 +541,9 @@
   },
   {
     "Id": 94,
-    "Name": "Stage.RequestReview",
-    "Kor": "\uAE30\uD68D \uD655\uC778 \uC694\uCCAD",
-    "Eng": "Request planning review"
-  },
-  {
-    "Id": 95,
-    "Name": "Stage.RequestQa",
-    "Kor": "QA \uAC80\uC218 \uC694\uCCAD",
-    "Eng": "Request QA"
+    "Name": "Stage.Request",
+    "Kor": "{0} \uC694\uCCAD",
+    "Eng": "Request {0}"
   },
   {
     "Id": 96,
@@ -566,38 +560,38 @@
   {
     "Id": 98,
     "Name": "Stage.ReturnToWaiting",
-    "Kor": "\uAC1C\uBC1C \uB300\uAE30\uB85C \uB418\uB3CC\uB9AC\uAE30",
-    "Eng": "Return to waiting for development"
+    "Kor": "\uB418\uB3CC\uB9AC\uAE30  \u2192  {0}",
+    "Eng": "Return  \u2192  {0}"
   },
   {
     "Id": 99,
     "Name": "Stage.ReopenToWaiting",
-    "Kor": "\uC7AC\uC624\uD508  \u2192  \uAC1C\uBC1C \uB300\uAE30",
-    "Eng": "Reopen  \u2192  Waiting for development"
+    "Kor": "\uC7AC\uC624\uD508  \u2192  {0}",
+    "Eng": "Reopen  \u2192  {0}"
   },
   {
     "Id": 100,
     "Name": "Stage.RejectToWaiting",
-    "Kor": "\uBC18\uB824  \u2192  \uAC1C\uBC1C \uB300\uAE30",
-    "Eng": "Reject  \u2192  Waiting for development"
+    "Kor": "\uBC18\uB824  \u2192  {0}",
+    "Eng": "Reject  \u2192  {0}"
   },
   {
     "Id": 101,
     "Name": "Stage.FixedToReview",
-    "Kor": "\uC218\uC815 \uC644\uB8CC  \u2192  \uAE30\uD68D \uD655\uC778",
-    "Eng": "Fixed  \u2192  Planning review"
+    "Kor": "\uC218\uC815 \uC644\uB8CC  \u2192  {0}",
+    "Eng": "Fixed  \u2192  {0}"
   },
   {
     "Id": 102,
     "Name": "Stage.ReviewedToQa",
-    "Kor": "\uAE30\uD68D \uD655\uC778 \uC644\uB8CC  \u2192  QA \uAC80\uC218",
-    "Eng": "Planning review done  \u2192  QA"
+    "Kor": "{0} \uC644\uB8CC  \u2192  {1}",
+    "Eng": "{0} done  \u2192  {1}"
   },
   {
     "Id": 103,
     "Name": "Stage.PassedToClosed",
-    "Kor": "\uAC80\uC218 \uD1B5\uACFC  \u2192  \uC885\uB8CC",
-    "Eng": "QA passed  \u2192  Closed"
+    "Kor": "\uAC80\uC218 \uD1B5\uACFC  \u2192  {0}",
+    "Eng": "QA passed  \u2192  {0}"
   },
   {
     "Id": 104,
@@ -1536,28 +1530,16 @@
     "Eng": "Choose a project."
   },
   {
-    "Id": 262,
-    "Name": "Server.LocalButton",
-    "Kor": "\uB85C\uCEEC  \u25BE",
-    "Eng": "Local  \u25BE"
-  },
-  {
-    "Id": 264,
-    "Name": "Server.RemoteButton",
-    "Kor": "\uC6D0\uACA9  \u25BE",
-    "Eng": "Remote  \u25BE"
-  },
-  {
     "Id": 265,
     "Name": "Server.Title",
-    "Kor": "\uC11C\uBC84 \uC120\uD0DD",
-    "Eng": "Choose server"
+    "Kor": "\uC11C\uBC84",
+    "Eng": "Server"
   },
   {
     "Id": 266,
     "Name": "Server.Current",
-    "Kor": "\uD604\uC7AC \uC124\uC815    {0}",
-    "Eng": "Current    {0}"
+    "Kor": "\uD604\uC7AC \uC11C\uBC84    {0}",
+    "Eng": "Current server    {0}"
   },
   {
     "Id": 267,
@@ -1724,8 +1706,8 @@
   {
     "Id": 314,
     "Name": "TeamServer.DirectoryMissing",
-    "Kor": "\uC791\uC5C5 \uD3F4\uB354\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB4DC\uB77C\uC774\uBE0C \uC5F0\uACB0\uC744 \uD655\uC778\uD558\uC138\uC694. {0}",
-    "Eng": "The workspace folder was not found. Check the drive connection. {0}"
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354\uB97C \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uB4DC\uB77C\uC774\uBE0C \uC5F0\uACB0\uC744 \uD655\uC778\uD558\uAC70\uB098 \uC124\uC815\uC5D0\uC11C \uB2E4\uB978 \uD3F4\uB354\uB97C \uACE0\uB974\uC138\uC694. {0}",
+    "Eng": "The data folder was not found. Check the drive connection or choose another folder in Settings. {0}"
   },
   {
     "Id": 315,
@@ -1760,8 +1742,8 @@
   {
     "Id": 320,
     "Name": "TeamServer.ConnectionGuide",
-    "Kor": "\uB2E4\uB978 PC\uC758 \uBC14\uD1B5\uC5D0\uC11C \uC11C\uBC84 \uC120\uD0DD\uC758 \uC6D0\uACA9 \uC11C\uBC84\uB97C \uACE0\uB974\uACE0 \uC544\uB798 \uAC12\uC744 \uC785\uB825\uD558\uC138\uC694. \uC811\uC18D \uD0A4\uAC00 \uC788\uC73C\uBA74 \uBAA8\uB4E0 \uD2F0\uCF13\uC744 \uC77D\uACE0 \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
-    "Eng": "In Baton on another PC, choose Remote server and enter these values. Anyone with the access key can read and change every ticket."
+    "Kor": "\uB2E4\uB978 PC\uC758 \uBC14\uD1B5\uC5D0\uC11C \uC124\uC815\uC758 \uC6D0\uACA9 \uC11C\uBC84\uB97C \uACE0\uB974\uACE0 \uC544\uB798 \uAC12\uC744 \uC785\uB825\uD558\uC138\uC694. \uC811\uC18D \uD0A4\uAC00 \uC788\uC73C\uBA74 \uBAA8\uB4E0 \uD2F0\uCF13\uC744 \uC77D\uACE0 \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "In Baton on another PC, choose Remote server in Settings and enter these values. Anyone with the access key can read and change every ticket."
   },
   {
     "Id": 321,
@@ -2010,12 +1992,6 @@
     "Eng": "Folder being shared    {0}"
   },
   {
-    "Id": 362,
-    "Name": "Server.SharedButton",
-    "Kor": "\uACF5\uC720 \uC911  \u25BE",
-    "Eng": "Shared  \u25BE"
-  },
-  {
     "Id": 363,
     "Name": "App.About",
     "Kor": "\uBC14\uD1B5 \uC815\uBCF4",
@@ -2198,13 +2174,163 @@
   {
     "Id": 393,
     "Name": "Board.FolderLoadFailed",
-    "Kor": "\uC791\uC5C5 \uD3F4\uB354 \uC124\uC815\uC744 \uC77D\uC9C0 \uBABB\uD574 {0} \uD3F4\uB354\uB97C \uC5F4\uC5C8\uC2B5\uB2C8\uB2E4. \uC0C1\uB2E8\uC758 \uB85C\uCEEC\uC744 \uB20C\uB7EC \uC4F0\uB358 \uC791\uC5C5 \uD3F4\uB354\uC778\uC9C0 \uD655\uC778\uD558\uACE0 \uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uC138\uC694. {1}",
-    "Eng": "The data folder setting could not be read, so {0} was opened. Click Local at the top, check that this is the folder you used, and choose Connect. {1}"
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354 \uC124\uC815\uC744 \uC77D\uC9C0 \uBABB\uD574 {0} \uD3F4\uB354\uB97C \uC5F4\uC5C8\uC2B5\uB2C8\uB2E4. \uC124\uC815\uC5D0\uC11C \uC4F0\uB358 \uC791\uC5C5 \uD3F4\uB354\uC778\uC9C0 \uD655\uC778\uD558\uACE0 \uC11C\uBC84 \uC5F0\uACB0\uC744 \uB204\uB974\uC138\uC694. {1}",
+    "Eng": "The data folder setting could not be read, so {0} was opened. In Settings, check that this is the folder you used, and choose Connect. {1}"
   },
   {
     "Id": 394,
     "Name": "Board.FolderSettingsDamaged",
     "Kor": "\uC124\uC815 \uD30C\uC77C\uC774 \uC190\uC0C1\uB410\uAC70\uB098 \uB2E4\uB978 Windows \uACC4\uC815\uC5D0\uC11C \uC800\uC7A5\uD55C \uD30C\uC77C\uC785\uB2C8\uB2E4.",
     "Eng": "The settings file is damaged or was saved by another Windows account."
+  },
+  {
+    "Id": 395,
+    "Name": "Stage.Title",
+    "Kor": "\uBCF4\uB4DC \uB2E8\uACC4",
+    "Eng": "Board stages"
+  },
+  {
+    "Id": 396,
+    "Name": "Stage.Guide",
+    "Kor": "\uBCF4\uB4DC\uC5D0 \uBCF4\uC774\uB294 \uB2E8\uACC4\uC758 \uC774\uB984, \uC0C9, \uC21C\uC11C\uB97C \uC815\uD569\uB2C8\uB2E4. \uAC19\uC740 \uBCF4\uB4DC\uB97C \uC4F0\uB294 \uBAA8\uB450\uC5D0\uAC8C \uC801\uC6A9\uB429\uB2C8\uB2E4. \uB2F4\uB2F9\uC744 \uB118\uAE30\uB294 \uC21C\uC11C\uB294 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uD45C\uC2DC\uB97C \uB048 \uB2E8\uACC4\uC758 \uD2F0\uCF13\uC740 \uBAA9\uB85D\uACFC \uD300 \uC77C\uC815\uC5D0\uC11C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Set the name, color and order of the stages on the board. They apply to everyone who uses this board. The handoff order does not change. Tickets in hidden stages still appear in the list and the team schedule."
+  },
+  {
+    "Id": 397,
+    "Name": "Stage.ColorColumn",
+    "Kor": "\uC0C9",
+    "Eng": "Color"
+  },
+  {
+    "Id": 398,
+    "Name": "Stage.NameColumn",
+    "Kor": "\uC774\uB984",
+    "Eng": "Name"
+  },
+  {
+    "Id": 399,
+    "Name": "Stage.DefaultColumn",
+    "Kor": "\uAE30\uBCF8 \uC774\uB984",
+    "Eng": "Default name"
+  },
+  {
+    "Id": 400,
+    "Name": "Stage.ShownColumn",
+    "Kor": "\uD45C\uC2DC",
+    "Eng": "Show"
+  },
+  {
+    "Id": 401,
+    "Name": "Stage.OrderColumn",
+    "Kor": "\uC21C\uC11C",
+    "Eng": "Order"
+  },
+  {
+    "Id": 402,
+    "Name": "Stage.ColorLabel",
+    "Kor": "{0} \uC0C9 \uBC14\uAFB8\uAE30",
+    "Eng": "Change the color of {0}"
+  },
+  {
+    "Id": 403,
+    "Name": "Stage.NameLabel",
+    "Kor": "{0} \uB2E8\uACC4\uC758 \uC774\uB984",
+    "Eng": "Name of the {0} stage"
+  },
+  {
+    "Id": 404,
+    "Name": "Stage.ShownLabel",
+    "Kor": "{0} \uB2E8\uACC4\uB97C \uBCF4\uB4DC\uC5D0 \uD45C\uC2DC",
+    "Eng": "Show the {0} stage on the board"
+  },
+  {
+    "Id": 405,
+    "Name": "Stage.MoveForward",
+    "Kor": "{0} \uB2E8\uACC4\uB97C \uC55E\uC73C\uB85C \uC62E\uAE30\uAE30",
+    "Eng": "Move the {0} stage forward"
+  },
+  {
+    "Id": 406,
+    "Name": "Stage.MoveBack",
+    "Kor": "{0} \uB2E8\uACC4\uB97C \uB4A4\uB85C \uC62E\uAE30\uAE30",
+    "Eng": "Move the {0} stage back"
+  },
+  {
+    "Id": 407,
+    "Name": "Stage.Reset",
+    "Kor": "\uAE30\uBCF8\uAC12\uC73C\uB85C",
+    "Eng": "Use defaults"
+  },
+  {
+    "Id": 408,
+    "Name": "Stage.Edit",
+    "Kor": "\uB2E8\uACC4\uC758 \uC774\uB984, \uC0C9, \uC21C\uC11C \uBC14\uAFB8\uAE30",
+    "Eng": "Change stage names, colors and order"
+  },
+  {
+    "Id": 409,
+    "Name": "Color.Gray",
+    "Kor": "\uD68C\uC0C9",
+    "Eng": "Gray"
+  },
+  {
+    "Id": 410,
+    "Name": "Color.Blue",
+    "Kor": "\uD30C\uB791",
+    "Eng": "Blue"
+  },
+  {
+    "Id": 411,
+    "Name": "Color.Purple",
+    "Kor": "\uBCF4\uB77C",
+    "Eng": "Purple"
+  },
+  {
+    "Id": 412,
+    "Name": "Color.Orange",
+    "Kor": "\uC8FC\uD669",
+    "Eng": "Orange"
+  },
+  {
+    "Id": 413,
+    "Name": "Color.Green",
+    "Kor": "\uCD08\uB85D",
+    "Eng": "Green"
+  },
+  {
+    "Id": 414,
+    "Name": "Color.Red",
+    "Kor": "\uBE68\uAC15",
+    "Eng": "Red"
+  },
+  {
+    "Id": 415,
+    "Name": "Color.Pink",
+    "Kor": "\uBD84\uD64D",
+    "Eng": "Pink"
+  },
+  {
+    "Id": 416,
+    "Name": "Color.Cyan",
+    "Kor": "\uCCAD\uB85D",
+    "Eng": "Cyan"
+  },
+  {
+    "Id": 417,
+    "Name": "Color.Olive",
+    "Kor": "\uC62C\uB9AC\uBE0C",
+    "Eng": "Olive"
+  },
+  {
+    "Id": 418,
+    "Name": "Color.Black",
+    "Kor": "\uBA39\uC0C9",
+    "Eng": "Charcoal"
+  },
+  {
+    "Id": 419,
+    "Name": "Stage.ReservedName",
+    "Kor": "\uC0C1\uD0DC \uD544\uD130\uC758 \u0027{0}\u0027\uC640 \uAC19\uC740 \uC774\uB984\uC740 \uC4F8 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "A stage cannot have the same name as \u0027{0}\u0027 in the status filter."
   }
 ]

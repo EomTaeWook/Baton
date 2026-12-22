@@ -66,7 +66,7 @@ namespace Baton.Mcp
             var reviewEnd = new { type = "string", description = "기획 확인 종료일 yyyy-MM-dd. 빈 문자열은 미정" };
             var qaStart = new { type = "string", description = "QA 시작일 yyyy-MM-dd. 빈 문자열은 미정" };
             var qaEnd = new { type = "string", description = "QA 종료일 yyyy-MM-dd. 빈 문자열은 미정" };
-            var status = new { type = "string", @enum = Ticket.Statuses, description = "미처리는 개발 대기, 작업 중은 개발 중, 수정 완료는 기획 확인, 재검수는 QA 검수 단계다." };
+            var status = new { type = "string", @enum = Ticket.Statuses, description = "단계의 기본 이름은 미처리가 개발 대기, 작업 중이 개발 중, 수정 완료가 기획 확인, 재검수가 QA 검수다. 보드에서 이름을 바꿨으면 list_tickets 결과의 단계 이름에서 상태값을 찾는다." };
             var foundBuild = new { type = "string", description = "발견한 빌드" };
             var fixedBuild = new { type = "string", description = "수정이 반영된 빌드" };
             var actual = new { type = "string", description = "관찰한 현상이나 작업 배경. 미확인은 구분해 작성" };
@@ -146,7 +146,7 @@ namespace Baton.Mcp
                 ValidateArguments(arguments, definition.GetProperty("inputSchema"));
                 List<string> errors = new();
                 var store = OpenStore();
-                var (tickets, schedules, projects) = store.LoadBoardData(errors);
+                var (tickets, schedules, projects, stages) = store.LoadBoardData(errors);
                 if (name == "list_projects")
                 {
                     return ListProjects(projects);
@@ -161,7 +161,7 @@ namespace Baton.Mcp
                 }
                 if (name == "list_tickets")
                 {
-                    return ListTickets(tickets, arguments, errors);
+                    return ListTickets(tickets, stages, arguments, errors);
                 }
                 if (name == "list_schedules")
                 {
@@ -177,7 +177,7 @@ namespace Baton.Mcp
                 }
                 if (name == "create_ticket")
                 {
-                    Ticket created = new() { ProjectName = projectName };
+                    Ticket created = new() { ProjectName = projectName, Stages = stages };
                     ApplyValues(created, arguments);
                     store.Save(created);
                     return DescribeTicket(store, created);
@@ -354,7 +354,7 @@ namespace Baton.Mcp
             }
         }
 
-        private static object ListTickets(List<Ticket> tickets, JsonElement arguments, List<string> errors)
+        private static object ListTickets(List<Ticket> tickets, BoardStages stages, JsonElement arguments, List<string> errors)
         {
             var query = Value(arguments, "query", string.Empty);
             var filtered = tickets.Where(ticket => ticket.MatchesText(query));
@@ -403,6 +403,10 @@ namespace Baton.Mcp
             }
 
             StringBuilder lines = new();
+            if (stages.IsDefault == false)
+            {
+                lines.AppendLine($"단계 이름 · {string.Join(", ", stages.Items.Select(stage => $"{stage.Status}={stage.Name}"))}");
+            }
             var count = 0;
             foreach (var ticket in filtered.OrderBy(ticket => ticket.Number))
             {
@@ -439,6 +443,10 @@ namespace Baton.Mcp
             if (ticket.CurrentAssignee.Length > 0)
             {
                 lines.Append($" · {ticket.StageLabel} 담당 {ticket.CurrentAssignee}");
+            }
+            else if (ticket.StageLabel != ticket.Status)
+            {
+                lines.Append($" · {ticket.StageLabel}");
             }
             if (ticket.ScheduleText.Length > 0)
             {

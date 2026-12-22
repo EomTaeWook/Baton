@@ -73,6 +73,7 @@ namespace Baton.Core
         }
     }
 
+    // 값은 번호로 주고받는다. 이전 버전의 앱도 접속할 수 있게 새 요청은 맨 뒤에 더한다.
     internal enum ServerOperation
     {
         Connect,
@@ -84,7 +85,8 @@ namespace Baton.Core
         SaveSchedule,
         DeleteSchedule,
         AddProject,
-        Shutdown
+        Shutdown,
+        SaveStages
     }
 
     internal enum ServerError
@@ -123,6 +125,7 @@ namespace Baton.Core
         public List<string[]> Tickets { get; set; } = new();
         public List<string[]> Schedules { get; set; } = new();
         public List<string[]> Projects { get; set; } = new();
+        public string[] Stages { get; set; } = [];
         public List<string> Warnings { get; set; } = new();
         public Dictionary<string, string> Digests { get; set; } = new();
         public string[] Values { get; set; } = [];

@@ -55,7 +55,7 @@ claude mcp get baton
 | 도구 | 사용 방법 |
 | --- | --- |
 | `list_projects` | 등록된 이름과 프로젝트 폴더를 조회한다. 등록은 화면 앱에서 한다. |
-| `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. |
+| `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. [보드 단계](Usage.md#보드-단계-바꾸기)를 바꾼 보드에서는 상태값마다 화면에 보이는 이름도 받는다. |
 | `get_ticket` | `id`에 `QA-002` 같은 번호를 전달한다. 작업 카드 전문, 캡처 수, 다음 상태와 현재 `revision`을 받는다. |
 | `get_screenshot` | `id`, `stage`(수정 전 `before`, 수정 후 `after`), `index`(첫 장은 1)로 해당 티켓의 캡처 한 장을 읽는다. |
 | `create_ticket` | `title`과 함께 `actual`, `steps`, `expected`, `workNotes`, `foundBuild`, `priority`, `team`, `assignee`, `startDate`, `dueDate`를 지정할 수 있다. 새 티켓은 미처리로 등록한다. |
@@ -66,6 +66,8 @@ claude mcp get baton
 | `update_schedule` | 독립 일정의 `number`, `revision`과 바꿀 항목을 지정한다. `endDate`에 빈 문자열을 주면 당일 일정이 된다. 삭제는 앱에서만 지원한다. |
 
 `create_ticket`과 `update_ticket`에서 `planner`, `assignee`, `reviewer`, `tester`로 역할을 지정한다. 각 단계의 날짜는 `planningStart`·`planningEnd`, `developmentStart`·`developmentEnd`, `reviewStart`·`reviewEnd`, `qaStart`·`qaEnd`로 기록한다. 날짜는 `yyyy-MM-dd` 형식이며 빈 문자열로 비울 수 있다.
+
+`status`에는 화면의 단계 이름이 아니라 상태값 `미처리`, `작업 중`, `수정 완료`, `재검수`, `종료`를 쓴다. 보드에서 단계 이름을 바꿔도 상태값은 그대로다. 단계는 앱의 설정에서만 바꾼다.
 
 **작업 예시**로 “현재 작업 폴더를 project로 지정해 QA-002 카드와 수정 전 첫 캡처를 읽고 재현 조건을 요약해 줘”라고 요청할 수 있다. 변경 요청에는 직전 조회나 저장 결과의 `revision`을 사용한다. 작업 폴더나 DB가 바뀌었거나 도중에 다른 사람이 편집했다면 다시 읽고 변경 내용을 대조한다. 재오픈하려면 상태를 미처리로 변경한다.
 

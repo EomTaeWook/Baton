@@ -123,18 +123,18 @@ namespace Baton.Server.Data
                         throw new IOException("이관할 SQLite 원본이 없습니다. 작업 폴더와 DB 설정을 확인하세요.");
                     }
                 }
-                var (tickets, schedules, projects) = LoadBoardData(errors);
+                var (tickets, schedules, projects, stages) = LoadBoardData(errors);
                 if (errors.Count > 0)
                 {
                     throw new IOException("이관을 중단했습니다. " + errors[0]);
                 }
                 if (target.Selection.IsMySql)
                 {
-                    target.ImportMySql(tickets, schedules, projects);
+                    target.ImportMySql(tickets, schedules, projects, stages);
                 }
                 else
                 {
-                    target.ImportLocal(tickets, schedules, projects);
+                    target.ImportLocal(tickets, schedules, projects, stages);
                 }
                 try
                 {
@@ -142,6 +142,7 @@ namespace Baton.Server.Data
                     VerifyRows(ProjectRows(projects), ProjectRows(copied.Projects));
                     VerifyRows(tickets.Select(ticket => ticket.OriginalValues), copied.Tickets.Select(ticket => ticket.OriginalValues));
                     VerifyRows(schedules.Select(schedule => schedule.OriginalValues), copied.Schedules.Select(schedule => schedule.OriginalValues));
+                    VerifyRows(StageRows(stages), StageRows(copied.Stages));
                     if (errors.Count > 0)
                     {
                         throw new IOException("대상 첨부를 확인하지 못했습니다. " + errors[0]);
@@ -178,7 +179,7 @@ namespace Baton.Server.Data
             using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
             if (hasBoard == false)
             {
-                target.ImportMySql(new(), new(), new());
+                target.ImportMySql(new(), new(), new(), BoardStages.Default);
             }
             target.Selection.Save(DirectoryPath);
         }
@@ -203,7 +204,7 @@ namespace Baton.Server.Data
             }
         }
 
-        private void ImportLocal(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects)
+        private void ImportLocal(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages)
         {
             WithDatabase(false, database =>
             {
@@ -232,6 +233,7 @@ namespace Baton.Server.Data
                 {
                     Execute(database, $"INSERT INTO TeamSchedules ({ScheduleColumns}) VALUES (?, ?, ?, ?, ?, ?, ?)", schedule.OriginalValues);
                 }
+                WriteStages(database, stages);
                 Directory.CreateDirectory(_attachments);
                 BoardRows.RejectLink(_attachments);
                 foreach (var path in tickets.SelectMany(ticket => ticket.Before.Concat(ticket.After)).Distinct())
@@ -251,16 +253,17 @@ namespace Baton.Server.Data
             });
         }
 
-        private void ImportMySql(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects)
+        private void ImportMySql(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages)
         {
             UseMySql(connection =>
             {
-                // MySQL DDL은 트랜잭션과 분리된다. 데이터 검증을 끝낸 뒤 네 테이블을 한 번에 공개한다.
+                // MySQL DDL은 트랜잭션과 분리된다. 데이터 검증을 끝낸 뒤 모든 테이블을 한 번에 공개한다.
                 var suffix = Guid.NewGuid().ToString("N");
                 var projectTable = "WorkboardProjects_" + suffix;
                 var ticketTable = "WorkboardTickets_" + suffix;
                 var scheduleTable = "WorkboardSchedules_" + suffix;
                 var attachmentTable = "WorkboardAttachments_" + suffix;
+                var stageTable = "WorkboardStages_" + suffix;
                 var textFields = string.Join(", ", TicketColumns.Skip(1).Select(column => column + " LONGTEXT NOT NULL"));
                 List<string> created = new();
                 try
@@ -269,6 +272,7 @@ namespace Baton.Server.Data
                     CreateTable(ticketTable, $"Number INT PRIMARY KEY AUTO_INCREMENT, {textFields}");
                     CreateTable(scheduleTable, "Number INT PRIMARY KEY AUTO_INCREMENT, Team LONGTEXT NOT NULL, Title LONGTEXT NOT NULL, StartDate VARCHAR(10) NOT NULL, EndDate VARCHAR(10) NOT NULL, Notes LONGTEXT NOT NULL, ProjectName VARCHAR(128) NOT NULL");
                     CreateTable(attachmentTable, "FileName VARCHAR(255) PRIMARY KEY, Digest CHAR(64) NOT NULL, Content LONGBLOB NOT NULL");
+                    CreateTable(stageTable, MySqlStageFields);
                     using (var transaction = connection.BeginTransaction())
                     {
                         foreach (var row in ProjectRows(projects))
@@ -288,11 +292,15 @@ namespace Baton.Server.Data
                         {
                             UploadAttachment(transaction, attachmentTable, path);
                         }
+                        foreach (var row in StageRows(stages))
+                        {
+                            InsertRow(transaction, stageTable, $"{StageColumns}, Position", row);
+                        }
                         VerifyRows(tickets.Select(ticket => ticket.OriginalValues), Query(transaction, $"SELECT {Columns} FROM {ticketTable} ORDER BY Number DESC"));
                         VerifyRows(schedules.Select(schedule => schedule.OriginalValues), Query(transaction, $"SELECT {ScheduleColumns} FROM {scheduleTable} ORDER BY StartDate, Number"));
                         transaction.Commit();
                     }
-                    using MySqlCommand publish = new($"RENAME TABLE {projectTable} TO WorkboardProjects, {ticketTable} TO WorkboardTickets, {scheduleTable} TO WorkboardSchedules, {attachmentTable} TO WorkboardAttachments", connection);
+                    using MySqlCommand publish = new($"RENAME TABLE {projectTable} TO WorkboardProjects, {ticketTable} TO WorkboardTickets, {scheduleTable} TO WorkboardSchedules, {attachmentTable} TO WorkboardAttachments, {stageTable} TO WorkboardStages", connection);
                     publish.ExecuteNonQuery();
                 }
                 catch (Exception failure)
@@ -323,7 +331,7 @@ namespace Baton.Server.Data
 
                 void CreateTable(string table, string fields)
                 {
-                    using MySqlCommand command = new($"CREATE TABLE {table} ({fields}) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin", connection);
+                    using MySqlCommand command = new($"CREATE TABLE {table} ({fields}) {MySqlTableOptions}", connection);
                     command.ExecuteNonQuery();
                     created.Add(table);
                 }

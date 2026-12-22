@@ -9,7 +9,7 @@ using Baton.Server.Internals;
 
 namespace Baton
 {
-    // 서버 선택 창에서 다른 PC의 접속과 저장할 DB를 정한다. 누르면 바로 적용하며 창을 닫아도 유지된다.
+    // 설정 창에서 다른 PC의 접속과 저장할 DB를 정한다. 누르면 바로 적용하며 창을 닫아도 유지된다.
     public partial class TeamServerPanel : UserControl
     {
         private ServerController _controller;
@@ -43,7 +43,7 @@ namespace Baton
             ShowServer();
         }
 
-        // 서버 선택 창에서 고른 작업 폴더의 DB를 보여 준다.
+        // 설정 창에서 고른 작업 폴더의 DB를 보여 준다.
         internal void ChangeDirectory(string directory, bool isFolderOpened)
         {
             _directory = directory;

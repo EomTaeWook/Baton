@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Baton.StageRow">
+  <Grid ColumnDefinitions="38,*,92,38,76" ColumnSpacing="12">
+    <Button x:Name="ColorButton" Width="38" Height="38" Padding="0">
+      <Border x:Name="Swatch" Width="16" Height="16" CornerRadius="8"/>
+      <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft">
+          <WrapPanel x:Name="Palette" MaxWidth="190"/>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+    <TextBox Grid.Column="1" x:Name="StageName"/>
+    <TextBlock Grid.Column="2" x:Name="DefaultName" Classes="caption" VerticalAlignment="Center"/>
+    <CheckBox Grid.Column="3" x:Name="Shown" MinWidth="0" HorizontalAlignment="Center"/>
+    <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+      <Button x:Name="ForwardButton" Classes="mode" Width="36" Height="36" Padding="0" Click="MoveForward">
+        <PathIcon Width="12" Height="13" Data="M6 0L12 7H8V14H4V7H0Z"/>
+      </Button>
+      <Button x:Name="BackButton" Classes="mode" Width="36" Height="36" Padding="0" Click="MoveBack">
+        <PathIcon Width="12" Height="13" Data="M4 0H8V7H12L6 14L0 7H4Z"/>
+      </Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

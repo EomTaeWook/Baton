@@ -53,18 +53,10 @@ namespace Baton.Core
         internal List<string> Before { get; set; } = new();
         internal List<string> After { get; set; } = new();
         internal string[] OriginalValues { get; set; } = [];
+        // 이 티켓을 읽은 보드의 단계 이름이다. 한 앱이 서로 다른 보드를 열 수 있어 티켓마다 가지고 있는다.
+        internal BoardStages Stages { get; set; } = BoardStages.Default;
 
-        public string StageLabel => StageLabelFor(Status);
-
-        internal static string StageLabelFor(string status) => status switch
-        {
-            "미처리" => "개발 대기",
-            "작업 중" => "개발 중",
-            "수정 완료" => "기획 확인",
-            "재검수" => "QA 검수",
-            "종료" => "종료",
-            _ => throw new ArgumentException($"알 수 없는 상태입니다. {status}")
-        };
+        public string StageLabel => Stages.NameOf(Status);
 
         public string CurrentAssignee => AssigneeFor(Status);
         public string HandoffText => string.Join(" › ", Assignments().Select(assignment => $"{assignment.Role} {DisplayName(assignment.Name)}"));
@@ -210,6 +202,11 @@ namespace Baton.Core
             if (Status != "종료")
             {
                 card.AppendLine($"- 현재 단계 {StageLabel} · 담당자 {CurrentAssignee}");
+            }
+            else if (StageLabel != Status)
+            {
+                // 보드에서 종료 단계의 이름을 바꿨다.
+                card.AppendLine($"- 현재 단계 {StageLabel}");
             }
             AddField("프로젝트", ProjectName);
             AddField("팀", GroupName);

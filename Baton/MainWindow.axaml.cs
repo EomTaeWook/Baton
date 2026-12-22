@@ -1,10 +1,13 @@
+using System.Collections;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Baton.Core;
 using Baton.Localization;
 using Baton.Updates;
@@ -14,12 +17,14 @@ namespace Baton
     public partial class MainWindow : Window
     {
         private readonly ServerController _teamServer;
-        // 저장한 작업 폴더를 읽지 못한 이유다. 서버 선택 창에서 폴더를 확정해 다시 저장할 때까지 남는다.
+        // 저장한 작업 폴더를 읽지 못한 이유다. 설정 창에서 폴더를 확정해 다시 저장할 때까지 남는다.
         private string _folderFailure = string.Empty;
         private BoardClient _store;
         private string _loadedSource = string.Empty;
         private List<Ticket> _tickets = new();
         private List<BoardProject> _projects = new();
+        private BoardStages _stages = BoardStages.Default;
+        private bool _isBoardLoaded;
         private bool _loading;
         private bool _editing;
 
@@ -40,9 +45,8 @@ namespace Baton
             }
             VersionItem.Header = StringHelper.Format("App.Version", typeof(MainWindow).Assembly.GetName().Version.ToString(3));
             _store = new(directory, new ConnectionSelection());
-            StatusFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllStages") }.Concat(Ticket.Statuses.Select(Ticket.StageLabelFor)).ToArray();
+            ShowStages(BoardStages.Default);
             PriorityFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllPriorities") }.Concat(Ticket.Priorities).ToArray();
-            StatusFilter.SelectedIndex = 0;
             PriorityFilter.SelectedIndex = 0;
             SearchBox.TextChanged += FilterChanged;
             StatusFilter.SelectionChanged += FilterChanged;
@@ -134,52 +138,22 @@ namespace Baton
 
         private void SetDataAvailable(bool available)
         {
-            AddProjectButton.IsEnabled = available;
+            _isBoardLoaded = available;
             EmptyProjects.IsVisible = false;
             if (_projects.Count == 0)
             {
                 EmptyProjects.IsVisible = available;
                 available = false;
             }
-            ProjectFilter.IsEnabled = available;
-            TeamFilter.IsEnabled = available;
+            // 등록한 프로젝트가 없으면 고를 것이 없으므로 화면 전환과 필터를 비워 둔다.
+            ModeBar.IsVisible = EmptyProjects.IsVisible == false;
+            FilterBar.IsVisible = EmptyProjects.IsVisible == false;
+            ModeBar.IsEnabled = available;
             FilterBar.IsEnabled = available;
             ContentArea.IsVisible = available;
             ContentArea.IsEnabled = available;
             NewTicketButton.IsEnabled = available;
             NewScheduleButton.IsEnabled = available;
-        }
-
-        private async void ChooseServer(object sender, RoutedEventArgs arguments)
-        {
-            if (_editing)
-            {
-                return;
-            }
-            _editing = true;
-            try
-            {
-                ServerDialog dialog = new(_store, _teamServer);
-                dialog.Height = Math.Min(dialog.Height, Bounds.Height);
-                var target = await dialog.ShowDialog<BoardClient>(this);
-                if (target != null)
-                {
-                    await LoadBoard(target, isChosen: true);
-                    return;
-                }
-                if (dialog.DatabaseChanged == true)
-                {
-                    await LoadBoard(_store);
-                }
-            }
-            catch (Exception exception)
-            {
-                ShowError(exception);
-            }
-            finally
-            {
-                _editing = false;
-            }
         }
 
         private async Task LoadBoard(BoardClient store, Ticket selected = null, string registeredProject = "", bool isChosen = false)
@@ -196,7 +170,7 @@ namespace Baton
             List<string> errors = new();
             try
             {
-                var (items, schedules, projects) = await store.RunAsync(() => store.LoadBoardData(errors));
+                var (items, schedules, projects, stages) = await store.RunAsync(() => store.LoadBoardData(errors));
                 if (store.Source != _loadedSource)
                 {
                     _firstDay = Monday();
@@ -223,7 +197,13 @@ namespace Baton
                     ResetWorkerSelection();
                 }
                 _projects = projects;
-                ProjectFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllProjects") }.Concat(_projects.Select(project => project.Name)).ToArray();
+                ShowStages(stages);
+                List<object> choices = new() { StringHelper.GetString("Filter.AllProjects") };
+                choices.AddRange(_projects.Select(project => project.Name));
+                ComboBoxItem register = new() { Content = StringHelper.GetString("Project.Register"), ContentTemplate = (IDataTemplate)Resources["RegisterItem"] };
+                register.Classes.Add("register");
+                choices.Add(register);
+                ProjectFilter.ItemsSource = choices;
                 ProjectFilter.SelectedIndex = _projects.FindIndex(project => string.Equals(project.Name, selectedProject, StringComparison.OrdinalIgnoreCase)) + 1;
                 ShowProjectPath();
                 SetDataAvailable(true);
@@ -284,18 +264,56 @@ namespace Baton
             _store = store;
         }
 
+        // 설정을 열지 않아도 어느 서버와 폴더의 보드인지 설정 단추의 도움말로 알 수 있게 한다.
         private void ShowServerName()
         {
-            ServerButton.Content = StringHelper.GetString("Server.LocalButton");
-            ToolTip.SetTip(ServerButton, $"{_store.Label}\n{_store.WorkspacePath}");
-            if (_teamServer.IsSharing(_store.WorkspacePath) == true)
+            List<string> lines = new() { StringHelper.GetString("Settings.Title"), _store.Label };
+            if (_store.Connection.IsRemote == false)
             {
-                ServerButton.Content = StringHelper.GetString("Server.SharedButton");
+                lines.Add(_store.WorkspacePath);
             }
-            if (_store.Connection.IsRemote)
+            if (_teamServer.Status == ServerStatus.Running)
             {
-                ServerButton.Content = StringHelper.GetString("Server.RemoteButton");
-                ToolTip.SetTip(ServerButton, _store.Label);
+                lines.Add($"{StringHelper.GetString("TeamServer.Title")} {StringHelper.GetString("TeamServer.Running")}");
+                if (IsSharingOtherFolder == true)
+                {
+                    lines.Add(StringHelper.Format("TeamServer.SharedFolder", _teamServer.Settings.DirectoryPath));
+                }
+            }
+            ToolTip.SetTip(SettingsButton, string.Join(Environment.NewLine, lines));
+        }
+
+        // 다른 PC가 접속하는 폴더가 지금 연 보드의 폴더가 아니다. 원격 서버의 보드를 열었으면 이 PC의 폴더는 화면에 없다.
+        private bool IsSharingOtherFolder
+        {
+            get
+            {
+                if (_store.Connection.IsRemote == true)
+                {
+                    return true;
+                }
+                return _teamServer.IsSharing(_store.WorkspacePath) == false;
+            }
+        }
+
+        // 이름이나 순서가 바뀌어도 골라 둔 단계는 그대로 둔다.
+        private void ShowStages(BoardStages stages)
+        {
+            var status = SelectedStatus;
+            _stages = stages;
+            StatusFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllStages") }.Concat(stages.Items.Select(stage => stage.Name)).ToArray();
+            StatusFilter.SelectedIndex = stages.Items.ToList().FindIndex(stage => stage.Status == status) + 1;
+        }
+
+        private string SelectedStatus
+        {
+            get
+            {
+                if (StatusFilter.SelectedIndex <= 0)
+                {
+                    return string.Empty;
+                }
+                return _stages.Items[StatusFilter.SelectedIndex - 1].Status;
             }
         }
 
@@ -340,11 +358,35 @@ namespace Baton
             {
                 return;
             }
+            if (ProjectFilter.SelectedItem is ComboBoxItem)
+            {
+                OpenProjectRegistration(arguments.RemovedItems);
+                return;
+            }
             CancelPlacement();
             ResetWorkerSelection();
             ShowProjectPath();
             UpdateUndoButton();
             FilterChanged(sender, arguments);
+        }
+
+        // 목록의 마지막 항목은 고르는 프로젝트가 아니라 등록 창을 여는 자리이므로 앞의 선택으로 되돌린다.
+        private void OpenProjectRegistration(IList previous)
+        {
+            // 목록을 펼치지 않고 방향키나 휠로 지나갈 때는 창을 열지 않는다.
+            var isOpen = ProjectFilter.IsDropDownOpen;
+            _loading = true;
+            ProjectFilter.SelectedIndex = 0;
+            if (previous.Count > 0)
+            {
+                ProjectFilter.SelectedItem = previous[0];
+            }
+            _loading = false;
+            if (isOpen == true)
+            {
+                ProjectFilter.IsDropDownOpen = false;
+                Dispatcher.UIThread.Post(() => AddProject(ProjectFilter, new RoutedEventArgs()));
+            }
         }
 
         private async void AddProject(object sender, RoutedEventArgs arguments)
@@ -447,7 +489,7 @@ namespace Baton
             }
             if (StatusFilter.SelectedIndex > 0)
             {
-                if (ticket.StageLabel != StatusFilter.SelectedItem as string)
+                if (ticket.Status != SelectedStatus)
                 {
                     return false;
                 }
@@ -576,11 +618,9 @@ namespace Baton
             ListMode.Classes.Set("chosen", ListPanel.IsVisible);
             ScheduleMode.Classes.Set("chosen", SchedulePanel.IsVisible);
             StatusFilter.IsVisible = ListPanel.IsVisible;
-            PriorityFilter.IsVisible = mode != ScheduleMode;
-            BuildFilter.IsVisible = mode != ScheduleMode;
-            TicketSort.IsVisible = mode != ScheduleMode;
+            TicketFilters.IsVisible = mode != ScheduleMode;
             ScheduleActions.IsVisible = SchedulePanel.IsVisible;
-            Grid.SetColumnSpan(SearchBox, SchedulePanel.IsVisible ? 4 : 1);
+            ArrangeFilters();
             if (mode == BoardMode)
             {
                 StatusFilter.SelectedIndex = 0;
@@ -592,25 +632,57 @@ namespace Baton
             ShowTickets(selectedNumber);
         }
 
+        private void ResizeFilters(object sender, SizeChangedEventArgs arguments)
+        {
+            if (arguments.WidthChanged == true)
+            {
+                ArrangeFilters();
+            }
+        }
+
+        // 창이 좁으면 검색어와 빌드가 잘리지 않도록 티켓 필터를 둘째 줄에 놓는다.
+        private void ArrangeFilters()
+        {
+            const double singleRowWidth = 1100;
+            const double buildWidth = 188;
+            var isNarrow = FilterBar.Bounds.Width < singleRowWidth;
+            if (TicketFilters.IsVisible == false)
+            {
+                isNarrow = false;
+            }
+            if (isNarrow == true)
+            {
+                Grid.SetColumnSpan(SearchBox, 2);
+                Grid.SetRow(TicketFilters, 1);
+                Grid.SetColumn(TicketFilters, 0);
+                Grid.SetColumnSpan(TicketFilters, 4);
+                TicketFilters.Margin = new Thickness(0, 8, 0, 0);
+                BuildFilter.Width = double.NaN;
+                return;
+            }
+            Grid.SetColumnSpan(SearchBox, 1);
+            Grid.SetRow(TicketFilters, 0);
+            Grid.SetColumn(TicketFilters, 3);
+            Grid.SetColumnSpan(TicketFilters, 1);
+            TicketFilters.Margin = default;
+            BuildFilter.Width = buildWidth;
+        }
+
         private void FillBoard(List<Ticket> filtered)
         {
             BoardPanel.Children.Clear();
-            string[] colors = ["#8995AB", "#3574D4", "#7054C8", "#D98C14", "#199C79"];
-            for (var index = 0; index < Ticket.Statuses.Length; index++)
+            BoardPanel.ColumnDefinitions.Clear();
+            foreach (var stage in _stages.Items.Where(stage => stage.IsHidden == false))
             {
-                var status = Ticket.Statuses[index];
-                var items = filtered.Where(ticket => ticket.Status == status).ToList();
-                BoardPanel.ColumnDefinitions[index].MinWidth = 134;
-                Grid column = new() { RowDefinitions = new("Auto,*"), RowSpacing = 12 };
-                Grid.SetColumn(column, index);
-                StackPanel heading = new() { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, Margin = new(5, 6, 0, 2) };
-                heading.Children.Add(new Border { Background = Brush.Parse(colors[index]), CornerRadius = new(5), Width = 10, Height = 10 });
-                heading.Children.Add(new TextBlock { Text = Ticket.StageLabelFor(status), Classes = { "section" } });
-                heading.Children.Add(new TextBlock { Text = items.Count.ToString(), Classes = { "caption" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
-                column.Children.Add(heading);
+                var items = filtered.Where(ticket => ticket.Status == stage.Status).ToList();
+                Grid column = new() { RowDefinitions = new("Auto,*"), RowSpacing = 8 };
+                Grid.SetColumn(column, BoardPanel.ColumnDefinitions.Count);
+                ColumnDefinition definition = new() { MinWidth = 134 };
+                BoardPanel.ColumnDefinitions.Add(definition);
+                column.Children.Add(CreateHeading(stage, items.Count));
                 if (items.Count == 0)
                 {
-                    BoardPanel.ColumnDefinitions[index].Width = new GridLength(1, GridUnitType.Star);
+                    definition.Width = new GridLength(1, GridUnitType.Star);
                     Border empty = new() { Background = Brush.Parse("#EBEEF4"), CornerRadius = new(9), Padding = new(8, 22), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top };
                     empty.Child = new TextBlock { Text = StringHelper.GetString("Ticket.EmptyStage"), Foreground = Brushes.SlateGray, TextAlignment = TextAlignment.Center };
                     Grid.SetRow(empty, 1);
@@ -618,7 +690,7 @@ namespace Baton
                 }
                 else
                 {
-                    BoardPanel.ColumnDefinitions[index].Width = new GridLength(2, GridUnitType.Star);
+                    definition.Width = new GridLength(2, GridUnitType.Star);
                     ItemsControl cards = new() { ItemsSource = items, ItemTemplate = (IDataTemplate)Resources["BoardCard"] };
                     ScrollViewer scroll = new() { Content = cards };
                     Grid.SetRow(scroll, 1);
@@ -626,6 +698,24 @@ namespace Baton
                 }
                 BoardPanel.Children.Add(column);
             }
+        }
+
+        // 열 이름을 누르면 단계를 바꾸는 설정이 열린다.
+        private Button CreateHeading(BoardStage stage, int count)
+        {
+            Grid content = new() { ColumnDefinitions = new("Auto,*,Auto"), ColumnSpacing = 8 };
+            content.Children.Add(new Border { Background = Brush.Parse(stage.Color), CornerRadius = new(5), Width = 10, Height = 10 });
+            TextBlock name = new() { Text = stage.Name, Classes = { "section" }, TextTrimming = TextTrimming.CharacterEllipsis };
+            Grid.SetColumn(name, 1);
+            content.Children.Add(name);
+            TextBlock number = new() { Text = count.ToString(), Classes = { "caption" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+            Grid.SetColumn(number, 2);
+            content.Children.Add(number);
+            Button heading = new() { Content = content, Classes = { "mode" }, Padding = new(5, 4), MinHeight = 0, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+            AutomationProperties.SetName(heading, $"{stage.Name} {count}");
+            ToolTip.SetTip(heading, $"{stage.Name}\n{StringHelper.GetString("Stage.Edit")}");
+            heading.Click += OpenStageSettings;
+            return heading;
         }
 
         private void SelectTicket(object sender, SelectionChangedEventArgs arguments)
@@ -670,7 +760,7 @@ namespace Baton
             summary = $"{ticket.ProjectName}     ·     {summary}";
             Summary.Text = summary;
             ToolTip.SetTip(Summary, summary);
-            Advance.Content = TicketEditor.ActionLabel(ticket.Status);
+            Advance.Content = TicketEditor.ActionLabel(ticket);
             Actual.Text = Display(ticket.Actual);
             Steps.Text = Display(ticket.Steps);
             Expected.Text = Display(ticket.Expected);
@@ -775,7 +865,7 @@ namespace Baton
                 AddProject(sender, arguments);
                 return;
             }
-            OpenEditor(new Ticket { ProjectName = SelectedProject, GroupName = SelectedTeam }, false);
+            OpenEditor(new Ticket { ProjectName = SelectedProject, GroupName = SelectedTeam, Stages = _stages }, false);
         }
 
         private void OpenCard(object sender, RoutedEventArgs arguments)
