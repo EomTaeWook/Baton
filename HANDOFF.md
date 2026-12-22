@@ -37,7 +37,7 @@
 | MCP | [McpServer.cs](Baton/Mcp/McpServer.cs). `Baton.exe --mcp <작업 폴더>`로 실행하면 화면을 만들지 않고 표준 입출력으로 응답한다. |
 | 서버 시작·종료 | [BoardServer.cs](Baton.Server/Internals/BoardServer.cs)가 서비스를 등록하고 호스트를 시작·종료한다. 내장 서버와 콘솔 서버([Program.cs](Baton.Server/Program.cs))가 함께 쓴다. [ServerOwnership.cs](Baton.Server/Internals/ServerOwnership.cs)가 작업 폴더마다 서버 하나만 실행하게 한다. 실행 중인 서버는 `.lock` 파일을, 다음 차례인 서버는 `.turn` 파일을 연다. 원격 서버는 자리를 잡거나 포기할 때까지 `.turn`을 계속 열어 두므로, 기다리던 로컬 서버와 새 로컬 서버가 먼저 이어받지 못한다. 원격 서버가 시작하지 못하고 끝나면 운영체제가 파일을 닫아 로컬 서버가 다시 시작할 수 있다. |
 | 리눅스 지원 | 콘솔 서버는 `UseAppHost=false`로 만들어 Windows와 리눅스에서 같은 DLL을 쓴다. SQLite는 [TicketStore.Sqlite.cs](Baton.Server/Data/TicketStore.Sqlite.cs)가 `winsqlite3.dll`이나 `libsqlite3.so.0`을 연다. 설정 파일은 [ProtectedFile.cs](Baton/Core/ProtectedFile.cs)가 Windows에서는 DPAPI로, 리눅스에서는 파일 권한(0600)으로 보호한다. 잠금은 [LockFile.cs](Baton.Server/Internals/LockFile.cs)가 맡으며 리눅스에서는 잠금 파일을 지우지 않는다. 프로젝트 경로는 등록하는 PC에서 다듬고 서버는 형식만 본다. `SIGTERM`을 받으면 접수한 저장을 마치고 끝난다. [Dockerfile](Baton.Server/Dockerfile)과 [docker-compose.yaml](Baton.Server/docker-compose.yaml)은 작업 폴더와 설정을 볼륨에 둔다. |
-| 함께 받은 MySQL | [docker-compose.yaml](Baton.Server/docker-compose.yaml)이 `mysql:8.4`를 함께 켜고, 처음 켤 때 암호를 만들어 `mysql-access` 볼륨에 둔다. MySQL의 시작 스크립트가 이 폴더의 소유자를 `mysql`로 바꾸므로 바통 서버는 그룹(1654) 권한으로 암호를 읽는다. [BundledDatabase.cs](Baton.Server/Internals/BundledDatabase.cs)는 `BATON_MYSQL_FOLDER`가 있을 때만 동작하며, 저장된 DB 설정이 없으면 이 MySQL로 바꾼다. 작업 폴더에 SQLite 보드가 있으면 복사하고, 양쪽에 보드가 있으면 서버를 켜지 않고 `--database`로 고르게 한다. `--database`에서 SQLite를 고르면 `.local` 파일을 남겨 다음에 켤 때 되돌리지 않는다. 저장된 설정이 이 MySQL이면 켤 때마다 암호를 지금의 암호 파일에 맞추므로, 다른 서버의 `settings` 백업을 가져와도 접속된다. 서버는 MySQL의 소켓 파일로 접속하므로 포트를 열지 않고 인증서도 준비하지 않는다. |
+| 함께 받은 MySQL | [docker-compose.yaml](Baton.Server/docker-compose.yaml)이 `mysql:8.4`를 함께 켜고, 처음 켤 때 암호를 만들어 `mysql-access` 볼륨에 둔다. MySQL의 시작 스크립트가 이 폴더의 소유자를 `mysql`로 바꾸므로 바통 서버는 그룹(1654) 권한으로 암호를 읽는다. [BundledDatabase.cs](Baton.Server/Internals/BundledDatabase.cs)는 `BATON_MYSQL_FOLDER`가 있을 때만 동작하며, 저장된 DB 설정이 없으면 이 MySQL로 바꾼다. 작업 폴더에 SQLite 보드가 있으면 복사하고, 양쪽에 보드가 있으면 서버를 켜지 않고 `--database`로 고르게 한다. `--database`에서 SQLite를 고르면 `.local` 파일을 남겨 다음에 켤 때 되돌리지 않는다. 저장된 설정이 이 MySQL이면 켤 때마다 암호를 지금의 암호 파일에 맞추므로, 다른 서버의 `settings` 백업을 가져와도 접속된다. 암호 파일은 이 MySQL을 쓸 때만 읽으므로, SQLite나 다른 MySQL을 고른 서버는 이 파일이 없어도 켜진다. 서버는 MySQL의 소켓 파일로 접속하므로 포트를 열지 않고 인증서도 준비하지 않는다. |
 | 서버 소켓 | [BoardHost.cs](Baton.Server/Networks/BoardHost.cs)가 접속마다 `ClientActor`를 만든다. [PacketFramer.cs](Baton.Server/Networks/Codecs/PacketFramer.cs)가 요청을 자르고 읽으며, 접속 키를 확인하기 전에는 4096바이트까지만 받는다. |
 | 세션 | [ClientActor.cs](Baton.Server/Clients/ClientActor.cs)가 연결 하나를 맡는다. 받은 요청을 `Clients/State`의 현재 상태에 넘기고, 상태가 `Clients/Handlers`의 핸들러를 고른다. 핸들러가 응답을 보내며, 처리 중 발생한 예외는 `ClientActor`가 오류 응답으로 바꾼다. |
 | 권한 | [ServerAccess.cs](Baton.Server/Internals/ServerAccess.cs). 서버와 같은 계정의 로컬 키는 `Local`, 팀 키는 `Team` 권한이다. 서버 종료는 [AdministrationPacketHandler.cs](Baton.Server/Clients/Handlers/AdministrationPacketHandler.cs)가 `Local`에만 허용한다. |
@@ -70,13 +70,13 @@
 
 앱과 서버의 버전은 [Directory.Build.props](Directory.Build.props)에서 함께 정한다.
 
-1. 배포할 버전을 `Directory.Build.props`에 적고 `main`에 커밋한다. 릴리스용 브랜치는 만들지 않는다. 버전은 사용자가 정한다.
+1. 배포할 버전을 `Directory.Build.props`에 적고, [README](README.md)와 [사용법](Docs/Usage.md)의 `git checkout v버전`도 같은 버전으로 바꿔 `main`에 커밋한다. 릴리스용 브랜치는 만들지 않는다. 버전은 사용자가 정한다.
 2. PowerShell 7에서 `pwsh -File Tools/Packaging/Publish-Windows.ps1`을 실행한다. `.artifacts/Packages/Baton-버전-win-x64`에 릴리스 파일이 생긴다. 같은 이름의 폴더가 있으면 멈춘다. 패키지에 든 라이선스 원문은 ZIP의 `Licenses`에 자동으로 모은다.
 3. 패키지를 추가하거나 올렸으면 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)를 맞춘다. 이 파일과 바통의 [LICENSE](LICENSE)도 ZIP에 들어간다.
 4. 그 커밋에 `v버전` 태그를 붙이고 GitHub 릴리스를 만들어 `Baton-버전-win-x64.zip`을 올린다. 릴리스 안내는 한국어와 영어로 같은 내용을 적고 외부 구성 요소 고지를 링크한다.
 
 - ZIP의 프로그램은 .NET을 포함한 win-x64 단일 파일 `Baton.exe` 하나다. 나머지는 라이선스와 고지다. 서명은 하지 않는다.
-- 리눅스 서버는 릴리스에 올리지 않는다. 사용자가 저장소의 Docker 파일로 만들고 MySQL은 Docker Hub에서 받는다. 만든 이미지를 공개 저장소에 올리는 것은 정하지 않았다.
+- 리눅스 서버는 릴리스에 올리지 않는다. 사용자가 앱과 같은 버전의 태그를 받아 저장소의 Docker 파일로 만들고 MySQL은 Docker Hub에서 받는다. 만든 이미지를 공개 저장소에 올리는 것은 정하지 않았다.
 - 앱 안에서 업데이트하는 기능은 없다. 새 버전은 사용자가 내려받아 덮어쓴다.
 
 ## 문서
@@ -120,6 +120,7 @@
   - 입력 없이 빈 보드로 시작하는 것, 5MB와 60MB 첨부, 충돌 거부, 일정, 여덟 연결의 동시 저장 120건, 다른 컨테이너에서 MySQL 포트에 접속되지 않는 것
   - 저장 중 `docker compose stop`(응답한 저장이 모두 남고 두 컨테이너의 종료 코드 0), MySQL만 강제 종료했다 켜는 것, 강제 종료 뒤 바통 서버가 먼저 켜지는 것, 컨테이너를 다시 만들어도 접속 키와 자료가 같은 것
   - SQLite로 바꾸면 다시 켜도 SQLite를 쓰는 것, 함께 받은 MySQL로 돌아오는 것
+  - 다른 DB를 고른 서버를 함께 받은 MySQL의 암호 파일 없이 켜고 `--database`를 쓰는 것. `v1.0.0`에서는 켜지지 않는 것을 재현한 뒤 고쳤다.
   - 다른 서버의 백업(접속 키 포함)을 [사용법](Docs/Usage.md#리눅스-서버)의 명령으로 새 서버에 복원한 뒤 이전 키로 접속되고 300MB, 150MB, 5MB 첨부의 내용이 같은 것, SQLite로 바꾼 뒤 MySQL 없이 서버만 켜는 것
   - [사용법](Docs/Usage.md#리눅스-서버)의 명령으로 Windows 보드(티켓 24건, 첨부 8개)를 옮기고 백업·복원한 뒤 내용이 같은 것, 양쪽에 보드가 있으면 멈추고 `--database`로 고르면 스스로 다시 켜지는 것, `settings`와 `workspace` 볼륨을 잃어도 MySQL의 보드에 다시 연결하는 것
 - Windows에서 MySQL 8.4.13으로 전환하고 저장하는 것
@@ -184,7 +185,7 @@
 
 ## 작업 트리
 
-- 작업 루트는 `D:\Source\Workboard`다. 서버와 MCP를 앱에 내장하고 `Baton.TeamServer`와 `Baton.Mcp` 프로젝트를 없앤 것, 리눅스 지원, 함께 받는 MySQL까지 모두 `main`에 있으며 `v1.0.0` 태그로 릴리스한다. 커밋, 푸시, 태그와 릴리스는 사용자가 요청한 것만 한다.
+- 작업 루트는 `D:\Source\Workboard`다. 서버와 MCP를 앱에 내장하고 `Baton.TeamServer`와 `Baton.Mcp` 프로젝트를 없앤 것, 리눅스 지원, 함께 받는 MySQL까지 모두 `main`에 있으며 `v1.0.0` 태그로 릴리스했다. 그 뒤 `main`에서 고친, 다른 DB를 골라도 함께 받은 MySQL의 암호 파일을 읽던 문제는 다음 릴리스에 넣는다. 커밋, 푸시, 태그와 릴리스는 사용자가 요청한 것만 한다.
 - GitHub 저장소는 공개 상태다. 비공개 프로젝트의 이름, 실제 티켓과 캡처는 커밋하지 않는다.
 - 기존 `Workboard`와 `Workboard.Mcp` 폴더에는 이전 빌드 산출물이 남아 있다. MCP 등록이 이전 실행 파일을 가리키면 서버를 거치지 않고 DB를 직접 연다. `Baton.exe --mcp`로 바꿔야 전환이 적용된다.
 

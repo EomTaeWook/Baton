@@ -8,7 +8,7 @@
 
 ## 시작하기
 
-1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton-버전-win-x64.zip`을 내려받아 원하는 폴더에 풀고 `Baton.exe`를 실행한다. 프로그램은 이 파일 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있다. 실행 파일에 서명이 없어 처음 실행할 때 Windows SmartScreen 경고가 나올 수 있다. 위 릴리스에서 받은 파일이면 **추가 정보 → 실행**을 누른다. 소스에서 빌드하는 방법은 [README](../README.md#소스-빌드)에 있다.
+1. [GitHub 릴리스](https://github.com/EomTaeWook/Baton/releases)에서 `Baton-버전-win-x64.zip`을 내려받아 원하는 폴더에 풀고 `Baton.exe`를 실행한다. 프로그램은 이 파일 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있다. 실행 파일에 서명이 없어 처음 실행할 때 Windows SmartScreen 경고가 나올 수 있다. 위 릴리스에서 받은 파일이면 **추가 정보 → 실행**을 누른다. 소스에서 빌드하는 방법은 [README](../README.md#소스-빌드)에 있다.
 2. 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 예를 들어 `C:\Users\사용자이름\Baton`이다. 소스에서 빌드한 앱은 저장소의 `Workspace`를 쓴다. 왼쪽 위 폴더 이름을 누르면 이번 실행에서 사용할 폴더를 바꿀 수 있다. 다른 폴더로 시작하려면 실행 파일 뒤에 경로를 붙인다. 예를 들어 `Baton.exe "D:\QA\Tickets"`처럼 실행한다.
 3. **목록**에서 티켓을 선택하면 재현 순서와 캡처를 볼 수 있다. 검색에는 번호, 제목, 담당자와 본문을 쓸 수 있다. **보드**에서는 상태별로 카드를 보고 클릭해 편집한다.
 4. **목록**과 **보드**에서 상단의 **번호순**을 눌러 **우선순위 높은 순** 또는 **우선순위 낮은 순**을 선택한다. 우선순위가 같으면 티켓 번호가 작은 순서로 표시한다. 보드에서는 각 상태 열 안에서 정렬한다.
@@ -56,10 +56,15 @@ Get-NetFirewallApplicationFilter -Program "C:\Apps\Baton\Baton.exe" | Get-NetFir
 
 ### 리눅스 서버
 
-앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 저장소를 내려받아 실행한다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
+앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 각 PC의 바통과 같은 버전의 저장소를 내려받아 실행한다. `v1.0.0`은 쓰는 버전으로 바꾼다. 통신 형식이 다른 버전의 서버에는 접속할 수 없다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
 
 ```sh
-git clone https://github.com/EomTaeWook/Workboard.git && cd Workboard
+git clone https://github.com/EomTaeWook/Baton.git && cd Baton && git checkout v1.0.0
+```
+
+Windows에서 쓰던 보드를 옮기려면 서버를 켜기 전에 [쓰던 보드 옮기기](#쓰던-보드-옮기기)를 따른다. 새 보드로 시작하면 바로 켠다.
+
+```sh
 docker compose -f Baton.Server/docker-compose.yaml up -d --build
 docker compose -f Baton.Server/docker-compose.yaml logs server
 ```
@@ -75,23 +80,32 @@ docker compose -f Baton.Server/docker-compose.yaml logs server
 
 MySQL은 바통 서버만 쓴다. 포트를 밖으로 열지 않고, 바통 서버는 네트워크 대신 두 컨테이너가 함께 쓰는 소켓 파일로 접속한다.
 
-- 새 버전은 `git pull`로 받은 뒤 같은 `up -d --build` 명령을 실행한다. 볼륨에 있는 자료와 접속 키는 유지된다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾼다.
-- Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 앱을 닫고 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
+- 새 버전은 `git fetch --tags`와 `git checkout v새버전`으로 받은 뒤 같은 `up -d --build` 명령을 실행한다. 볼륨에 있는 자료와 접속 키는 유지된다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾼다.
+- 컨테이너를 멈추면 접수한 저장을 마치고 끝낸다. 강제로 끝나도 커밋한 자료는 남는다.
+- 티켓 이력의 시각은 `docker-compose.yaml`의 `TZ`를 따른다. 기본값은 `Asia/Seoul`이다.
+- 리눅스에는 DPAPI가 없어 인증서, 접속 키, MySQL 연결 정보를 암호화하지 않는다. 서버를 실행하는 계정만 읽을 수 있게 파일 권한을 제한한다. `settings` 볼륨의 백업도 같은 수준으로 관리한다.
+
+#### 쓰던 보드 옮기기
+
+Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 앱을 닫고 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
 
 ```sh
 docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps --build -u root -v /path/to/board:/from:ro --entrypoint sh server -c 'cd /from && cp -r tickets.sqlite3 $(ls -d attachments 2>/dev/null) /workspace/ && chown -R $APP_UID:$APP_UID /workspace'
 docker compose -f Baton.Server/docker-compose.yaml up -d --build
 ```
 
-- 이미 켠 서버에는 MySQL에 보드가 있으므로 나중에 넣은 `tickets.sqlite3`를 복사하지 않는다. 그 보드에 남길 자료가 없으면 `docker compose -f Baton.Server/docker-compose.yaml down -v`로 볼륨을 모두 지우고 위 순서대로 다시 시작한다. 이 명령은 티켓과 접속 키를 되살릴 수 없게 지운다.
-- 백업은 서버를 켜 둔 채 아래 두 명령으로 받는다. `baton.sql`에는 보드와 첨부가, `settings.tar`에는 접속 키와 서버 설정이 들어 있다. 첨부의 사본은 MySQL에서 다시 받으므로 뺀다. 접속 키가 든 파일이므로 다른 사람이 읽지 못하게 보관한다.
+이미 켠 서버에는 MySQL에 보드가 있으므로 나중에 넣은 `tickets.sqlite3`를 복사하지 않는다. 그 보드에 남길 자료가 없으면 `docker compose -f Baton.Server/docker-compose.yaml down -v`로 볼륨을 모두 지우고 위 순서대로 다시 시작한다. 이 명령은 티켓과 접속 키를 되살릴 수 없게 지운다.
+
+#### 백업과 복원
+
+백업은 서버를 켜 둔 채 아래 두 명령으로 받는다. `baton.sql`에는 보드와 첨부가, `settings.tar`에는 접속 키와 서버 설정이 들어 있다. 첨부의 사본은 MySQL에서 다시 받으므로 뺀다. 접속 키가 든 파일이므로 다른 사람이 읽지 못하게 보관한다.
 
 ```sh
 docker compose -p baton exec -T mysql sh -c 'MYSQL_PWD=$(cat /var/run/mysqld/password) mysqldump --user=baton --no-tablespaces --single-transaction --hex-blob --max-allowed-packet=1G baton' > baton.sql
 docker compose -p baton exec -T server tar -C /settings --exclude=./Workboard/Attachments -cf - . > settings.tar
 ```
 
-- 되돌릴 때는 서버를 `up`으로 한 번 켠 뒤 아래 명령을 실행한다. 그 서버의 보드가 백업의 내용으로 바뀐다. 접속 키를 새로 써도 되면 `settings.tar`를 넣는 줄은 뺀다. MySQL의 암호는 서버마다 다르지만 다시 켤 때 맞춘다.
+되돌릴 때는 서버를 `up`으로 한 번 켠 뒤 아래 명령을 실행한다. 그 서버의 보드가 백업의 내용으로 바뀐다. 접속 키를 새로 써도 되면 `settings.tar`를 넣는 줄은 뺀다. MySQL의 암호는 서버마다 다르지만 다시 켤 때 맞춘다.
 
 ```sh
 docker compose -p baton stop server
@@ -100,11 +114,9 @@ docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps -T --entry
 docker compose -p baton start server
 ```
 
-- 첨부 하나의 크기는 300MB를 넘지 않게 한다. 백업에서는 첨부가 두 배로 늘어나며 MySQL은 한 번에 1GB까지만 받는다.
+첨부 하나의 크기는 300MB를 넘지 않게 한다. 백업에서는 첨부가 두 배로 늘어나며 MySQL은 한 번에 1GB까지만 받는다.
 
-- 컨테이너를 멈추면 접수한 저장을 마치고 끝낸다. 강제로 끝나도 커밋한 자료는 남는다.
-- 티켓 이력의 시각은 `docker-compose.yaml`의 `TZ`를 따른다. 기본값은 `Asia/Seoul`이다.
-- 리눅스에는 DPAPI가 없어 인증서, 접속 키, MySQL 연결 정보를 암호화하지 않는다. 서버를 실행하는 계정만 읽을 수 있게 파일 권한을 제한한다. `settings` 볼륨의 백업도 같은 수준으로 관리한다.
+#### Docker 없이 실행하기
 
 Docker를 쓰지 않으면 .NET 10 런타임과 SQLite(Ubuntu와 Debian은 `libsqlite3-0` 패키지)를 설치한다. 저장소에서 `dotnet publish Baton.Server -c Release -o <출력 폴더>`로 만든 폴더를 옮기고 작업 폴더의 절대 경로와 포트를 지정해 실행한다. 이때는 작업 폴더의 SQLite에 저장한다. 끌 때는 `Ctrl+C`나 `SIGTERM`을 보낸다. 같은 파일을 Windows에서도 콘솔 서버로 쓸 수 있다.
 
