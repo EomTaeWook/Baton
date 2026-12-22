@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
+using Baton.Server.Internals;
 
 namespace Baton.Core
 {
@@ -102,84 +103,50 @@ namespace Baton.Core
         {
             var elapsed = Stopwatch.StartNew();
             Exception failure = null;
-            Process server = null;
+            Task server = null;
             var starts = 0;
-            try
+            while (elapsed.Elapsed < StartTimeout)
             {
-                while (elapsed.Elapsed < StartTimeout)
+                var endpoint = ServerEndpoint.Find(_workspacePath);
+                if (endpoint != null)
                 {
-                    var endpoint = ServerEndpoint.Find(_workspacePath);
-                    if (endpoint != null)
+                    try
                     {
-                        try
-                        {
-                            Open(endpoint);
-                            return;
-                        }
-                        catch (Exception exception) when (IsConnectionFailure(exception))
-                        {
-                            // 종료된 서버가 남긴 위치일 수 있다. 새 서버를 시작하고 다시 읽는다.
-                            failure = exception;
-                        }
+                        Open(endpoint);
+                        return;
                     }
-                    if (IsRunning(server) == false)
+                    catch (Exception exception) when (IsConnectionFailure(exception))
                     {
-                        if (starts == MaximumStarts)
-                        {
-                            break;
-                        }
-                        server?.Dispose();
-                        server = StartLocalServer();
-                        starts++;
+                        // 종료된 서버가 남긴 위치일 수 있다. 새 서버를 시작하고 다시 읽는다.
+                        failure = exception;
                     }
-                    Thread.Sleep(200);
                 }
+                if (IsRunning(server) == false)
+                {
+                    failure = server?.Exception?.InnerException ?? failure;
+                    if (starts == MaximumStarts)
+                    {
+                        break;
+                    }
+                    server = LocalServer.Start(_workspacePath);
+                    starts++;
+                }
+                Thread.Sleep(200);
             }
-            finally
+            if (failure == null)
             {
-                server?.Dispose();
+                throw new ServerConnectionException("로컬 서버를 시작하지 못했습니다. 잠시 뒤 다시 시도하세요.");
             }
-            throw new ServerConnectionException("로컬 서버를 시작하지 못했습니다. 실행 파일 폴더의 Baton.Server.exe를 확인하세요.", failure);
+            throw new ServerConnectionException($"로컬 서버를 시작하지 못했습니다. {failure.Message}", failure);
         }
 
-        private static bool IsRunning(Process server)
+        private static bool IsRunning(Task server)
         {
             if (server == null)
             {
                 return false;
             }
-            return server.HasExited == false;
-        }
-
-        private Process StartLocalServer()
-        {
-            var path = Path.Combine(AppContext.BaseDirectory, "Baton.Server.exe");
-            if (File.Exists(path) == false)
-            {
-                throw new ServerConnectionException($"로컬 서버 실행 파일이 없습니다. {path}");
-            }
-            // 셸로 실행해 MCP의 표준 입출력 핸들이 서버에 상속되지 않게 한다. 상속되면 MCP가 끝나도 호출한 쪽의 파이프가 닫히지 않는다.
-            ProcessStartInfo startInfo = new(path)
-            {
-                UseShellExecute = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-                WorkingDirectory = AppContext.BaseDirectory
-            };
-            startInfo.ArgumentList.Add(_workspacePath);
-            startInfo.ArgumentList.Add("--local");
-            try
-            {
-                var process = Process.Start(startInfo);
-                if (process != null)
-                {
-                    return process;
-                }
-            }
-            catch (System.ComponentModel.Win32Exception exception)
-            {
-                throw new ServerConnectionException($"로컬 서버를 실행할 수 없습니다. {exception.Message}", exception);
-            }
-            throw new ServerConnectionException("로컬 서버를 실행할 수 없습니다.");
+            return server.IsCompleted == false;
         }
 
         // Dignus.Sockets는 IPv4 주소 하나에 연결한다. 호스트 이름에 주소가 여러 개면 차례로 시도한다.

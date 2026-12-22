@@ -8,9 +8,9 @@ using Baton.Server.Data;
 using Baton.Server.Internals;
 using MySqlConnector;
 
-namespace Baton.TeamServer
+namespace Baton
 {
-    // 저장할 DB를 바꾼 뒤 닫으면 true를 돌려준다. 서버는 켜진 채로 다음 요청부터 새 DB를 쓴다.
+    // 작업 폴더의 저장할 DB를 바꾼 뒤 닫으면 true를 돌려준다. 서버는 켜진 채로 다음 요청부터 새 DB를 쓴다.
     public partial class DatabaseDialog : Window
     {
         private readonly ServerController _controller;
@@ -24,17 +24,17 @@ namespace Baton.TeamServer
             InitializeComponent();
         }
 
-        internal DatabaseDialog(ServerController controller) : this()
+        internal DatabaseDialog(ServerController controller, string directory) : this()
         {
             _controller = controller;
-            _current = DatabaseSetup.OpenCurrent(controller.Settings.DirectoryPath, out var settingsError);
+            _current = DatabaseSetup.OpenCurrent(directory, out var settingsError);
             _canReadSettings = settingsError.Length == 0;
             CurrentDatabase.Text = settingsError;
             if (_canReadSettings == true)
             {
                 CurrentDatabase.Text = StringHelper.Format("Database.Current", _current.Selection.Label);
             }
-            LocalPath.Text = Path.Combine(controller.Settings.DirectoryPath, "tickets.sqlite3");
+            LocalPath.Text = Path.Combine(directory, "tickets.sqlite3");
             if (_current.Selection.IsMySql == true)
             {
                 _saved = new(_current.Selection.ConnectionString);

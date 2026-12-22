@@ -13,6 +13,7 @@ namespace Baton
 {
     public partial class MainWindow : Window
     {
+        private readonly ServerController _teamServer;
         private BoardClient _store;
         private string _loadedSource = string.Empty;
         private List<Ticket> _tickets = new();
@@ -25,8 +26,9 @@ namespace Baton
             InitializeComponent();
         }
 
-        internal MainWindow(string directory) : this()
+        internal MainWindow(string directory, ServerController teamServer) : this()
         {
+            _teamServer = teamServer;
             var screen = Screens.Primary;
             if (screen != null)
             {
@@ -48,12 +50,46 @@ namespace Baton
             DateFilter.SelectionChanged += FilterChanged;
             Deactivated += (_, _) => CancelPlacement();
             _scrollTimer.Tick += ScrollWhileDragging;
-            Opened += (_, _) => RefreshBoard(this, new RoutedEventArgs());
+            Opened += OpenBoard;
+            Closing += KeepTeamServer;
             Closed += (_, _) => _store.Dispose();
             KeyDown += HandleKey;
+            teamServer.Changed += ShowServerName;
+        }
+
+        // 다른 PC의 접속을 받는 동안에는 창만 숨기고 트레이에 남는다.
+        private void KeepTeamServer(object sender, WindowClosingEventArgs arguments)
+        {
+            if (arguments.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown)
+            {
+                return;
+            }
+            if (_teamServer.Status == ServerStatus.Stopped)
+            {
+                return;
+            }
+            arguments.Cancel = true;
+            Hide();
+        }
+
+        private async void OpenBoard(object sender, EventArgs arguments)
+        {
+            // 먼저 읽으면 로컬 서버를 켰다가 팀 서버에 바로 넘기게 된다.
+            await _teamServer.LastStart;
+            await RefreshBoard();
+            if (_teamServer.Failure.Length > 0)
+            {
+                NoticeText.Text = string.Join(Environment.NewLine, new[] { _teamServer.Failure, NoticeText.Text }.Where(text => string.IsNullOrEmpty(text) == false));
+                Notice.IsVisible = true;
+            }
         }
 
         private async void RefreshBoard(object sender, RoutedEventArgs arguments)
+        {
+            await RefreshBoard();
+        }
+
+        private async Task RefreshBoard()
         {
             try
             {
@@ -99,13 +135,18 @@ namespace Baton
             _editing = true;
             try
             {
-                ServerDialog dialog = new(_store);
+                ServerDialog dialog = new(_store, _teamServer);
                 dialog.Classes.Set("largeText", LargeText.IsChecked == true);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var target = await dialog.ShowDialog<BoardClient>(this);
                 if (target != null)
                 {
                     await LoadBoard(target);
+                    return;
+                }
+                if (dialog.DatabaseChanged == true)
+                {
+                    await LoadBoard(_store);
                 }
             }
             catch (Exception exception)
@@ -197,6 +238,10 @@ namespace Baton
         private void ShowServerName()
         {
             ServerButton.Content = StringHelper.GetString("Server.LocalButton");
+            if (_teamServer.IsSharing(_store.WorkspacePath) == true)
+            {
+                ServerButton.Content = StringHelper.GetString("Server.SharedButton");
+            }
             if (_store.Connection.IsRemote)
             {
                 ServerButton.Content = StringHelper.GetString("Server.RemoteButton");

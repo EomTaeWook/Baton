@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Baton.Core
 {
-    // 실행 중인 서버가 같은 Windows 계정의 앱과 MCP에 알리는 접속 위치다. 키는 서버를 시작할 때마다 바뀐다.
+    // 실행 중인 서버가 같은 계정의 앱과 MCP에 알리는 접속 위치다. 키는 서버를 시작할 때마다 바뀐다.
     internal class ServerEndpoint
     {
         internal const string Loopback = "127.0.0.1";

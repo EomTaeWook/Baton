@@ -1,4 +1,5 @@
 using Baton.Core;
+using System.Reflection;
 using System.Runtime.InteropServices;
 
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -7,11 +8,34 @@ namespace Baton.Server.Data
 {
     internal partial class TicketStore
     {
-        private const string SQLiteLibrary = "winsqlite3.dll";
+        private const string SQLiteLibrary = "BatonSqlite";
         private const int OpenReadWrite = 2;
         private const int OpenCreate = 4;
         private const int Row = 100;
         private const int Done = 101;
+
+        static TicketStore()
+        {
+            NativeLibrary.SetDllImportResolver(typeof(TicketStore).Assembly, ResolveLibrary);
+        }
+
+        // 운영체제에 들어 있는 SQLite를 쓴다.
+        private static nint ResolveLibrary(string name, Assembly assembly, DllImportSearchPath? searchPath)
+        {
+            if (name != SQLiteLibrary)
+            {
+                return 0;
+            }
+            if (OperatingSystem.IsWindows() == true)
+            {
+                return NativeLibrary.Load("winsqlite3.dll", assembly, searchPath);
+            }
+            if (NativeLibrary.TryLoad("libsqlite3.so.0", assembly, searchPath, out var library) == false)
+            {
+                throw new DllNotFoundException("서버 PC에 SQLite 라이브러리(libsqlite3.so.0)가 없습니다. Ubuntu와 Debian에서는 libsqlite3-0 패키지를 설치하세요.");
+            }
+            return library;
+        }
 
         private void WithDatabase(bool writing, Action<nint> operation)
         {
@@ -149,6 +173,10 @@ namespace Baton.Server.Data
             if (result is 5 or 6)
             {
                 throw new IOException("다른 작업에서 티켓 DB를 사용 중입니다. 잠시 후 다시 시도하세요.");
+            }
+            if (result == 14)
+            {
+                throw new IOException("작업 폴더의 tickets.sqlite3 파일을 열거나 만들 수 없습니다. 서버를 실행하는 계정에 작업 폴더의 쓰기 권한이 있는지 확인하세요.");
             }
             if (database == 0)
             {

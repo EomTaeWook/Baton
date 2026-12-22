@@ -18,7 +18,7 @@ namespace Baton.Server.Clients.Handlers
             var role = _access.FindRole(request);
             if (role == AccessRole.None)
             {
-                clientActor.Reject(ServerError.Denied, "접속 키가 맞지 않습니다. 서버 창에 표시된 키를 다시 확인하세요.");
+                clientActor.Reject(ServerError.Denied, "접속 키가 맞지 않습니다. 서버에 표시된 키를 다시 확인하세요.");
                 return;
             }
             if (request.Version != ServerProtocol.Version)

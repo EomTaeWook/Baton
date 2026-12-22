@@ -30,7 +30,7 @@ namespace Baton.Core
             }
             if (AccessKey.IsValid(key) == false)
             {
-                throw new FormatException("접속 키가 올바르지 않습니다. 서버 창에 표시된 키 전체를 붙여 넣으세요.");
+                throw new FormatException("접속 키가 올바르지 않습니다. 서버에 표시된 키 전체를 붙여 넣으세요.");
             }
             IsRemote = true;
             Host = host;

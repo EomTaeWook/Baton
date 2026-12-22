@@ -1,4 +1,5 @@
 using Baton.Core;
+using Baton.Server.Internals;
 using System.Security.Cryptography;
 using System.Text;
 using MySqlConnector;
@@ -25,9 +26,18 @@ namespace Baton.Server.Data
             {
                 throw new FormatException("MySQL 서버 주소는 한 개만 입력하세요.");
             }
-            if (Uri.CheckHostName(server) == UriHostNameType.Unknown)
+            // 리눅스에서는 같은 PC의 MySQL이 만든 소켓 파일의 경로도 쓸 수 있다.
+            var isSocketFile = false;
+            if (OperatingSystem.IsWindows() == false)
             {
-                throw new FormatException("서버 주소에 호스트 이름이나 IP 주소 한 개를 입력하세요.");
+                isSocketFile = server.StartsWith('/');
+            }
+            if (isSocketFile == false)
+            {
+                if (Uri.CheckHostName(server) == UriHostNameType.Unknown)
+                {
+                    throw new FormatException("서버 주소에 호스트 이름이나 IP 주소 한 개를 입력하세요.");
+                }
             }
             if (port == 0)
             {
@@ -58,12 +68,20 @@ namespace Baton.Server.Data
             {
                 sslMode = MySqlSslMode.Required;
             }
+            var protocol = MySqlConnectionProtocol.Tcp;
+            if (isSocketFile == true)
+            {
+                // 네트워크를 거치지 않으므로 인증서의 이름은 확인하지 않는다.
+                sslMode = MySqlSslMode.Required;
+                protocol = MySqlConnectionProtocol.UnixSocket;
+            }
             try
             {
                 MySqlConnectionStringBuilder settings = new()
                 {
                     Server = server,
                     Port = port,
+                    ConnectionProtocol = protocol,
                     Database = database,
                     UserID = user,
                     Password = password,
@@ -80,11 +98,15 @@ namespace Baton.Server.Data
             }
             IsMySql = true;
             Label = $"MySQL · {database} ({server}, 포트 {port})";
+            if (isSocketFile == true)
+            {
+                Label = $"MySQL · {database} ({server})";
+            }
         }
 
         internal static DatabaseSelection Load(string directory)
         {
-            const string unreadable = "이 Windows 계정에서 저장된 DB 설정을 열 수 없습니다. 팀 서버 창의 DB 변경이나 Baton.Server.exe의 --database로 DB를 다시 설정하세요.";
+            const string unreadable = "지금 계정에서 저장된 DB 설정을 열 수 없습니다. 바통 앱의 서버 선택이나 콘솔 서버의 --database로 DB를 다시 설정하세요.";
             byte[] bytes;
             try
             {
@@ -144,19 +166,18 @@ namespace Baton.Server.Data
             }
             catch (Exception)
             {
-                throw new IOException("현재 Windows 계정에 DB 설정을 저장할 수 없습니다. 로컬 앱 데이터 폴더의 권한과 여유 공간을 확인하세요.");
+                throw new IOException("지금 계정에 DB 설정을 저장할 수 없습니다. 앱 데이터 폴더의 권한과 여유 공간을 확인하세요.");
             }
         }
 
-        // 다른 Windows 계정의 서버나 이전 버전의 앱이 같은 작업 폴더를 쓸 수 있다. 저장과 이관이 겹치지 않게 막는다.
+        // 다른 계정의 서버나 이전 버전의 앱이 같은 작업 폴더를 쓸 수 있다. 저장과 이관이 겹치지 않게 막는다.
         internal static FileStream LockForWrite(string directory)
         {
-            var path = Path.Combine(directory, ".workboard.lock");
             try
             {
-                return new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+                return LockFile.Open(Path.Combine(directory, ".workboard.lock"));
             }
-            catch (IOException exception) when ((exception.HResult & 0xffff) is 32 or 33 or 80 or 183)
+            catch (IOException exception) when (LockFile.IsHeld(exception) == true)
             {
                 throw new IOException("다른 작업이 저장 또는 DB 전환 중입니다. 잠시 뒤 다시 시도하세요.", exception);
             }

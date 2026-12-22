@@ -4,21 +4,31 @@ using System.Text;
 
 namespace Baton.Core
 {
-    // 현재 Windows 계정만 열 수 있도록 DPAPI로 암호화한 작업 폴더별 설정 파일이다.
+    // 지금 계정만 열 수 있는 작업 폴더별 설정 파일이다. Windows에서는 DPAPI로 암호화하고, 리눅스에서는 암호화 없이 파일 권한으로 막는다.
     internal static class ProtectedFile
     {
         private const uint ForbidUserInterface = 1;
 
         internal static string PathFor(string directory, string folder, string extension)
         {
-            var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (string.IsNullOrEmpty(root) == true)
+            var absolutePath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+            // 리눅스에서는 대소문자만 다른 경로도 서로 다른 폴더다.
+            if (OperatingSystem.IsWindows() == true)
             {
-                throw new IOException("Windows 로컬 앱 데이터 폴더를 찾을 수 없습니다.");
+                absolutePath = absolutePath.ToUpperInvariant();
             }
-            var absolutePath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)).ToUpperInvariant();
             var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(absolutePath)));
-            return Path.Combine(root, "Workboard", folder, key + extension);
+            return Path.Combine(DataFolder.DirectoryPath, folder, key + extension);
+        }
+
+        internal static void CreateFolder(string path)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Directory.CreateDirectory(path);
+                return;
+            }
+            Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
 
         internal static byte[] Read(string path)
@@ -42,11 +52,16 @@ namespace Baton.Core
         internal static void Write(string path, byte[] bytes)
         {
             var encrypted = Transform(bytes, path, true);
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            CreateFolder(Path.GetDirectoryName(path));
             var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+            FileStreamOptions options = new() { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None };
+            if (!OperatingSystem.IsWindows())
+            {
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            }
             try
             {
-                using (FileStream stream = new(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (FileStream stream = new(temporaryPath, options))
                 {
                     stream.Write(encrypted);
                     stream.Flush(true);
@@ -72,6 +87,10 @@ namespace Baton.Core
 
         private static byte[] Transform(byte[] bytes, string path, bool protect)
         {
+            if (OperatingSystem.IsWindows() == false)
+            {
+                return bytes;
+            }
             var entropy = Encoding.UTF8.GetBytes(Path.GetFileNameWithoutExtension(path));
             var inputHandle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
             GCHandle entropyHandle = default;

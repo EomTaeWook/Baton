@@ -1,0 +1,68 @@
+# 바통 서버와 MySQL을 함께 켠다. 저장소 폴더에서 실행한다.
+#   시작: docker compose -f Baton.Server/docker-compose.yaml up -d --build
+#   접속 키 확인: docker compose -f Baton.Server/docker-compose.yaml logs server
+#   저장할 DB 바꾸기: docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
+name: baton
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: Baton.Server/Dockerfile
+    image: baton-server
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # 접수한 저장을 마칠 시간이다.
+    stop_grace_period: 1m
+    environment:
+      # 티켓 이력에 남는 시각의 시간대다.
+      TZ: Asia/Seoul
+      # MySQL의 소켓과 암호가 있는 폴더다. 처음 켤 때 이 MySQL에 저장하도록 설정한다.
+      BATON_MYSQL_FOLDER: /var/run/mysqld
+    ports:
+      - "7070:7070"
+    volumes:
+      - workspace:/workspace
+      - settings:/settings
+      - mysql-access:/var/run/mysqld:ro
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    stop_grace_period: 1m
+    environment:
+      MYSQL_DATABASE: baton
+      MYSQL_USER: baton
+      MYSQL_PASSWORD_FILE: /var/run/mysqld/password
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    # 처음 켤 때 암호를 만들고 바통 서버의 그룹(1654)만 읽게 한다. 소유자는 MySQL의 시작 스크립트가 mysql로 바꾼다.
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        cd /var/run/mysqld
+        if [ ! -s password ]; then
+          (umask 027 && head -c 32 /dev/urandom | base64 > password.new)
+          chgrp 1654 password.new
+          mv password.new password
+        fi
+        cd /
+        exec docker-entrypoint.sh "$$@"
+      - mysql
+    # 서버는 소켓으로 접속하므로 포트는 컨테이너 안에서만 연다. 복제하지 않으므로 바이너리 로그를 꺼서 첨부가 두 번 저장되지 않게 한다.
+    command: [mysqld, --bind-address=127.0.0.1, --mysqlx=OFF, --disable-log-bin, --max-allowed-packet=1G]
+    healthcheck:
+      # 처음 켤 때 잠시 띄우는 준비용 MySQL은 포트를 열지 않으므로 소켓 대신 포트로 확인한다.
+      test: [CMD, mysqladmin, ping, --host=127.0.0.1, --silent]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5m
+    volumes:
+      - mysql:/var/lib/mysql
+      - mysql-access:/var/run/mysqld
+volumes:
+  workspace:
+  settings:
+  mysql:
+  mysql-access:

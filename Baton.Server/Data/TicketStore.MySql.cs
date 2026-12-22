@@ -1,5 +1,6 @@
 using Baton.Core;
 using System.Globalization;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using MySqlConnector;
 
@@ -17,6 +18,10 @@ namespace Baton.Server.Data
                 using MySqlConnection connection = new(Selection.ConnectionString);
                 connection.Open();
                 operation(connection);
+            }
+            catch (MySqlException exception) when (exception.InnerException is AuthenticationException)
+            {
+                throw new IOException("MySQL 서버의 인증서를 확인할 수 없습니다. 인증서의 이름이 서버 주소와 같은지, 바통 서버를 실행하는 PC가 신뢰하는 인증 기관이 발급했는지, 그 기관의 폐기 목록(CRL)을 받을 수 있는지 확인하세요.");
             }
             catch (MySqlException exception)
             {

@@ -40,7 +40,7 @@ namespace Baton.Server.Data
                 var settings = new MySqlConnector.MySqlConnectionStringBuilder(selection.ConnectionString);
                 var identity = $"{settings.Server.ToLowerInvariant()}:{settings.Port}/{settings.Database}";
                 var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
-                _attachments = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Workboard", "Attachments", folder);
+                _attachments = Path.Combine(DataFolder.DirectoryPath, "Attachments", folder);
             }
         }
 

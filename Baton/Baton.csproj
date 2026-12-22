@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Product>Baton</Product>
     <AssemblyTitle>바통</AssemblyTitle>
+    <ApplicationIcon>Assets/Baton.ico</ApplicationIcon>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -12,12 +13,17 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-    <PackageReference Include="Dignus.Sockets" Version="2.0.11" />
+    <PackageReference Include="Dignus.ActorServer" Version="3.1.12" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <ProjectReference Include="../DataContainer/DataContainer.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- 로컬 서버 실행 파일을 앱 폴더에 함께 둔다. DB 패키지는 서버 프로젝트에만 둔다. 릴리스의 단일 파일은 서버를 따로 만든다. -->
-    <ProjectReference Include="../Baton.Server/Baton.Server.csproj" Condition="'$(PublishSingleFile)' != 'true'" />
-    <ProjectReference Include="../DataContainer/DataContainer.csproj" />
+    <!-- 서버를 앱의 프로세스 안에서 켠다. 콘솔 서버의 Program.cs만 빼고 같은 소스를 컴파일한다. -->
+    <Compile Include="../Baton.Server/**/*.cs" Exclude="../Baton.Server/Program.cs;../Baton.Server/bin/**;../Baton.Server/obj/**" Link="Server/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../Datas/*.json" LogicalName="Baton.Datas.%(Filename)%(Extension)" Visible="false" />
+    <AvaloniaResource Include="Assets/**" />
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 </Project>

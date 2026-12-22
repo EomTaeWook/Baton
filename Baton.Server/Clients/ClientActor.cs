@@ -3,6 +3,7 @@ using Baton.Server.Clients.Handlers;
 using Baton.Server.Clients.State;
 using Baton.Server.Data;
 using Baton.Server.Enums;
+using Baton.Server.Internals;
 using Baton.Server.Messages;
 using Baton.Server.Services;
 using Dignus.Actor.Abstractions;
@@ -111,7 +112,7 @@ namespace Baton.Server.Clients
             {
                 FormatException => ServerError.Format,
                 InvalidDataException => ServerError.Data,
-                IOException when (exception.InnerException?.HResult & 0xffff) is 32 or 33 or 80 or 183 => ServerError.Busy,
+                IOException when LockFile.IsHeld(exception.InnerException) == true => ServerError.Busy,
                 IOException => ServerError.Access,
                 _ => ServerError.Other
             };

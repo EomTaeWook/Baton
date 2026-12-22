@@ -11,6 +11,8 @@ namespace Baton.Core
         internal const int TicketLength = 31;
         internal const int ScheduleLength = 7;
         private const int HistoryColumn = 12;
+        // 서버와 앱의 운영체제가 달라도 첨부를 같은 이름으로 저장할 수 있게, Windows 파일 이름에 쓸 수 없는 문자를 어디에서나 거부한다.
+        private static readonly char[] InvalidNameCharacters = [.. "\"<>|:*?\\/", .. Enumerable.Range(0, 32).Select(code => (char)code)];
 
         internal static string[] GetValues(Ticket ticket)
         {
@@ -147,7 +149,7 @@ namespace Baton.Core
             {
                 throw new FormatException("첨부 파일 이름이 비어 있습니다.");
             }
-            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            if (name.IndexOfAny(InvalidNameCharacters) >= 0)
             {
                 throw new FormatException($"이미지 파일 이름이 올바르지 않습니다. '{name}'");
             }

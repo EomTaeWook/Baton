@@ -153,11 +153,12 @@ namespace Baton.Core
 
         internal void AddProject(BoardProject project)
         {
-            // 프로젝트 폴더는 등록하는 PC의 경로다. 원격 서버에서는 열 수 없으므로 여기서 확인한다.
+            // 프로젝트 폴더는 등록하는 PC의 경로다. 원격 서버는 운영체제가 다를 수 있고 폴더도 열 수 없으므로 여기서 확인하고 다듬는다.
             if (Path.IsPathFullyQualified(project.DirectoryPath) == false)
             {
                 throw new FormatException("프로젝트 폴더의 전체 경로를 지정하세요.");
             }
+            project.DirectoryPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(project.DirectoryPath));
             if (Directory.Exists(project.DirectoryPath) == false)
             {
                 throw new FormatException("프로젝트 폴더가 없거나 접근할 수 없습니다.");
@@ -212,7 +213,7 @@ namespace Baton.Core
             {
                 var identity = $"{Convert.ToHexString(AccessKey.ReadFingerprint(Connection.Key))}\n{state.DirectoryPath}\n{state.DatabaseLabel}";
                 var folder = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity)));
-                _attachments = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Workboard", "RemoteAttachments", folder);
+                _attachments = Path.Combine(DataFolder.DirectoryPath, "RemoteAttachments", folder);
             }
         }
 

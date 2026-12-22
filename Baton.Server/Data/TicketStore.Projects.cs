@@ -1,4 +1,5 @@
 using Baton.Core;
+using System.Text.RegularExpressions;
 
 namespace Baton.Server.Data
 {
@@ -28,11 +29,11 @@ namespace Baton.Server.Data
             {
                 throw new FormatException("전체 보기와 구분할 수 있는 프로젝트 이름을 입력하세요.");
             }
-            if (!Path.IsPathFullyQualified(project.DirectoryPath))
+            // 프로젝트 폴더는 등록한 PC의 경로다. 서버와 운영체제가 다를 수 있으므로 전체 경로의 형식인지만 확인한다.
+            if (Regex.IsMatch(project.DirectoryPath, @"^([A-Za-z]:[\\/]|\\\\|/)") == false)
             {
                 throw new FormatException("프로젝트 폴더의 전체 경로를 지정하세요.");
             }
-            project.DirectoryPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(project.DirectoryPath));
             if (project.DirectoryPath.Length > 600)
             {
                 throw new FormatException("프로젝트 폴더 경로는 600자까지 등록할 수 있습니다.");

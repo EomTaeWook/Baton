@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using Baton.Core;
@@ -10,16 +10,9 @@ namespace Baton.Server
 {
     internal static class Program
     {
-        private const string LocalOption = "--local";
-        private static readonly TimeSpan IdleLimit = TimeSpan.FromMinutes(3);
-
         private static int Main(string[] arguments)
         {
             Console.OutputEncoding = new UTF8Encoding(false);
-            if (arguments.Length == 0)
-            {
-                return ShowGuide();
-            }
             if (arguments.Length != 2)
             {
                 return ShowUsage();
@@ -33,41 +26,41 @@ namespace Baton.Server
             {
                 return SetUpDatabase(directory);
             }
-            var localOnly = arguments[1] == LocalOption;
-            ushort port = 0;
-            if (localOnly == false)
+            if (ushort.TryParse(arguments[1], NumberStyles.None, CultureInfo.InvariantCulture, out var port) == false)
             {
-                if (ushort.TryParse(arguments[1], NumberStyles.None, CultureInfo.InvariantCulture, out port) == false)
-                {
-                    return ShowUsage();
-                }
-                if (port == 0)
-                {
-                    return ShowUsage();
-                }
-                if (Directory.Exists(directory) == false)
-                {
-                    Console.Error.WriteLine($"작업 폴더를 찾을 수 없습니다. {directory}");
-                    return 2;
-                }
+                return ShowUsage();
             }
-            return Start(new() { DirectoryPath = directory, IsLocalOnly = localOnly, Port = port });
+            if (port == 0)
+            {
+                return ShowUsage();
+            }
+            if (Directory.Exists(directory) == false)
+            {
+                Console.Error.WriteLine($"작업 폴더를 찾을 수 없습니다. {directory}");
+                return 2;
+            }
+            if (PrepareDatabase(directory) == false)
+            {
+                return 1;
+            }
+            return Start(new() { DirectoryPath = directory, IsLocalOnly = false, Port = port });
         }
 
-        // 더블클릭하면 프로그램이 끝나자마자 창이 닫힌다. 안내를 읽을 수 있게 Enter를 기다린다.
-        private static int ShowGuide()
+        private static bool PrepareDatabase(string directory)
         {
-            Console.Error.WriteLine("바통 앱과 MCP가 필요할 때 자동으로 켜는 로컬 서버입니다. 직접 실행하지 않아도 됩니다.");
-            Console.Error.WriteLine("다른 PC와 같은 보드를 쓰려면 팀 서버 Baton.TeamServer.exe를 실행하세요.");
-            Console.Error.WriteLine();
-            var result = ShowUsage();
-            if (Console.IsInputRedirected == false)
+            try
             {
-                Console.Error.WriteLine();
-                Console.Error.WriteLine("Enter를 누르면 창을 닫습니다.");
-                Console.ReadLine();
+                if (BundledDatabase.Prepare(directory) == true)
+                {
+                    Console.WriteLine("서버와 함께 받은 MySQL에 저장하도록 설정했습니다.");
+                }
+                return true;
             }
-            return result;
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine($"서버와 함께 받은 MySQL을 준비하지 못했습니다. {exception.Message}");
+                return false;
+            }
         }
 
         private static int Start(BoardServerOptions options)
@@ -106,63 +99,70 @@ namespace Baton.Server
 
         private static int ShowUsage()
         {
-            Console.Error.WriteLine("콘솔에서 팀 서버 시작: Baton.Server.exe <작업 폴더 절대경로> <포트>");
-            Console.Error.WriteLine($"저장할 DB 바꾸기: Baton.Server.exe <작업 폴더 절대경로> {DatabaseSetup.Option}");
-            Console.Error.WriteLine($"예: Baton.Server.exe \"D:\\QA\\Workspace\" {ConnectionSelection.DefaultPort}");
+            Console.Error.WriteLine("바통 앱을 켜지 않는 PC나 리눅스에서 팀 서버를 실행하는 프로그램입니다.");
+            Console.Error.WriteLine("바통 앱에는 서버가 들어 있습니다. 앱을 쓰는 PC에서는 앱의 서버 선택에서 다른 PC의 접속을 허용하세요.");
+            Console.Error.WriteLine();
+            Console.Error.WriteLine("팀 서버 시작: dotnet Baton.Server.dll <작업 폴더 절대경로> <포트>");
+            Console.Error.WriteLine($"저장할 DB 바꾸기: dotnet Baton.Server.dll <작업 폴더 절대경로> {DatabaseSetup.Option}");
+            Console.Error.WriteLine($"예: dotnet Baton.Server.dll \"{DefaultWorkspace.DirectoryPath}\" {ConnectionSelection.DefaultPort}");
             return 2;
         }
 
         private static void Run(BoardServerOptions options)
         {
             using ManualResetEventSlim stopping = new();
-            Action requestStop = null;
-            if (options.IsLocalOnly == true)
-            {
-                requestStop = stopping.Set;
-            }
-            using var server = BoardServer.Start(options, requestStop);
-            if (options.IsLocalOnly == true)
-            {
-                WaitUntilIdle(server, stopping);
-                return;
-            }
-            WaitForInterrupt(options, server, stopping);
-        }
-
-        private static void WaitUntilIdle(BoardServer server, ManualResetEventSlim stopping)
-        {
-            var idle = Stopwatch.StartNew();
-            while (stopping.Wait(TimeSpan.FromSeconds(5)) == false)
-            {
-                if (server.ConnectionCount > 0)
-                {
-                    idle.Restart();
-                }
-                if (idle.Elapsed >= IdleLimit)
-                {
-                    return;
-                }
-            }
-        }
-
-        private static void WaitForInterrupt(BoardServerOptions options, BoardServer server, ManualResetEventSlim stopping)
-        {
-            Console.CancelKeyPress += (_, arguments) =>
-            {
-                arguments.Cancel = true;
-                stopping.Set();
-            };
+            using var server = BoardServer.Start(options, null);
+            // 서비스와 컨테이너는 SIGTERM으로 멈춘다. Ctrl+C와 같이 접수한 저장을 마치고 끝낸다.
+            using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
+            using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
             Console.WriteLine($"바통 서버를 시작했습니다. 작업 폴더 {options.DirectoryPath}");
             Console.WriteLine("앱의 서버 선택에서 원격 서버를 고르고 아래 값을 입력하세요. 접속 키가 있으면 모든 티켓을 읽고 바꿀 수 있습니다.");
             Console.WriteLine();
-            Console.WriteLine($"서버 주소: {string.Join(" 또는 ", BoardServer.FindAddresses())}");
+            Console.WriteLine($"서버 주소: {DescribeAddress()}");
             Console.WriteLine($"포트: {options.Port}");
             Console.WriteLine("접속 키:");
             Console.WriteLine(server.TeamKey);
             Console.WriteLine();
             Console.WriteLine($"키를 바꾸려면 서버를 끄고 이 파일을 지운 뒤 다시 실행하세요. {ServerIdentity.PathFor(options.DirectoryPath)}");
             Console.WriteLine("Ctrl+C를 누르면 서버를 종료합니다.");
+            ShowDatabase(server);
             stopping.Wait();
+            Console.WriteLine("접수한 저장을 마치고 서버를 종료합니다.");
+
+            void Stop(PosixSignalContext context)
+            {
+                context.Cancel = true;
+                stopping.Set();
+            }
+        }
+
+        private static string DescribeAddress()
+        {
+            // .NET 컨테이너 이미지가 지정하는 값이다. 컨테이너 안에서 찾은 주소로는 다른 PC에서 접속할 수 없다.
+            if (Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true")
+            {
+                return "컨테이너를 실행하는 PC의 주소";
+            }
+            return string.Join(" 또는 ", BoardServer.FindAddresses());
+        }
+
+        // DB를 열지 못해도 서버는 켜 둔다. DB가 나중에 켜지거나 설정을 고치면 다시 시작하지 않아도 접속할 수 있다.
+        private static void ShowDatabase(BoardServer server)
+        {
+            Console.WriteLine();
+            try
+            {
+                var board = server.LoadBoardAsync().GetAwaiter().GetResult();
+                Console.WriteLine($"저장할 DB: {board.State.DatabaseLabel} · 티켓 {board.Tickets.Count}건 · 팀 일정 {board.Schedules.Count}건");
+                foreach (var warning in board.Warnings)
+                {
+                    Console.WriteLine($"확인 필요: {warning}");
+                }
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine($"서버는 켜져 있지만 저장할 DB를 열지 못했습니다. {exception.Message}");
+            }
         }
     }
 }

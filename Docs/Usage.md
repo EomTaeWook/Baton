@@ -2,18 +2,18 @@
 
 [제품 소개](../README.md) · [MCP 사용법](Mcp.md) · [화면 문구 바꾸기](StringData.md)
 
-여러 프로젝트의 기획·개발·QA가 한 티켓으로 작업을 인계하고 팀 일정과 작업자별 업무량을 확인하는 Windows용 Avalonia 도구다. 기본 저장소는 Windows 내장 SQLite(`winsqlite3.dll`)다. 팀이 같은 자료를 쓰려면 한 PC에 [서버를 설치](#서버-설치)하고 다른 PC에서 접속한다. 이때도 DB를 따로 설치하지 않는다.
+여러 프로젝트의 기획·개발·QA가 한 티켓으로 작업을 인계하고 팀 일정과 작업자별 업무량을 확인하는 Windows용 Avalonia 도구다. 기본 저장소는 Windows 내장 SQLite(`winsqlite3.dll`)다. 팀이 같은 자료를 쓰려면 한 PC의 바통에서 [다른 PC의 접속을 허용](#다른-pc의-접속-허용)하거나 [리눅스 서버](#리눅스-서버)를 켠다. 이때도 DB를 따로 설치하지 않는다. 리눅스 서버의 Docker 구성에는 MySQL이 들어 있다.
 
 화면 사진은 예시 자료를 넣고 실행한 앱에서 찍었다.
 
 ## 시작하기
 
-1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton-버전-win-x64.zip`을 내려받아 원하는 폴더에 풀고 `Baton.exe`를 실행한다. `Baton.Mcp.exe`와 `Baton.Server.exe`도 같은 폴더에 둔다. .NET은 설치하지 않아도 된다. 실행 파일에 서명이 없어 처음 실행할 때 Windows SmartScreen 경고가 나올 수 있다. 위 릴리스에서 받은 파일이면 **추가 정보 → 실행**을 누른다. 소스에서 빌드하는 방법은 [README](../README.md#소스-빌드)에 있다.
+1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton-버전-win-x64.zip`을 내려받아 원하는 폴더에 풀고 `Baton.exe`를 실행한다. 프로그램은 이 파일 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있다. 실행 파일에 서명이 없어 처음 실행할 때 Windows SmartScreen 경고가 나올 수 있다. 위 릴리스에서 받은 파일이면 **추가 정보 → 실행**을 누른다. 소스에서 빌드하는 방법은 [README](../README.md#소스-빌드)에 있다.
 2. 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 예를 들어 `C:\Users\사용자이름\Baton`이다. 소스에서 빌드한 앱은 저장소의 `Workspace`를 쓴다. 왼쪽 위 폴더 이름을 누르면 이번 실행에서 사용할 폴더를 바꿀 수 있다. 다른 폴더로 시작하려면 실행 파일 뒤에 경로를 붙인다. 예를 들어 `Baton.exe "D:\QA\Tickets"`처럼 실행한다.
 3. **목록**에서 티켓을 선택하면 재현 순서와 캡처를 볼 수 있다. 검색에는 번호, 제목, 담당자와 본문을 쓸 수 있다. **보드**에서는 상태별로 카드를 보고 클릭해 편집한다.
 4. **목록**과 **보드**에서 상단의 **번호순**을 눌러 **우선순위 높은 순** 또는 **우선순위 낮은 순**을 선택한다. 우선순위가 같으면 티켓 번호가 작은 순서로 표시한다. 보드에서는 각 상태 열 안에서 정렬한다.
 
-새 버전으로 바꿀 때는 앱, Codex, Claude Code를 닫고 ZIP을 같은 폴더에 덮어쓴다. 자료는 작업 폴더에 따로 있으므로 그대로 남는다. 로컬 서버는 마지막 연결이 끊기고 3분 뒤에 꺼진다. 파일이 사용 중이라고 나오면 조금 뒤에 다시 덮어쓴다.
+새 버전으로 바꿀 때는 앱, Codex, Claude Code를 닫고 ZIP을 같은 폴더에 덮어쓴다. 다른 PC의 접속을 허용했으면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 눌러야 앱이 닫힌다. 자료는 작업 폴더에 따로 있으므로 그대로 남는다.
 
 ## 프로젝트 등록과 통합 일정
 
@@ -24,72 +24,122 @@
 
 ## 로컬 서버와 원격 서버
 
-앱과 MCP는 DB를 직접 열지 않는다. 조회, 저장, 첨부 전달을 모두 `Baton.Server`가 처리한다. 앱에서는 상단의 **로컬** 또는 **원격**을 눌러 사용할 서버를 고르고, 저장할 DB는 서버에서 정한다. 서버에 연결하지 못하면 저장하지 않고 오류를 표시한다.
+화면과 MCP는 DB를 직접 열지 않는다. 조회, 저장, 첨부 전달을 모두 서버가 처리한다. 상단의 **로컬** 또는 **원격**을 눌러 사용할 서버를 고른다. 서버에 연결하지 못하면 저장하지 않고 오류를 표시한다.
 
 | 모드 | 동작 |
 | --- | --- |
-| 로컬 | 앱이나 MCP가 처음 접속할 때 같은 폴더의 `Baton.Server.exe`를 자동으로 시작한다. 같은 Windows 계정과 작업 폴더를 쓰는 앱과 MCP는 서버 하나를 함께 쓴다. 마지막 연결이 끊기고 3분이 지나면 서버가 스스로 종료된다. |
-| 원격 | 다른 PC에서 실행 중인 서버의 보드를 연다. 이 PC의 자료는 복사하지 않는다. DB는 서버 PC에서만 바꿀 수 있다. |
+| 로컬 | 이 PC의 작업 폴더에 있는 보드를 연다. 서버는 앱이나 MCP 안에서 자동으로 켜진다. 같은 Windows 계정과 작업 폴더를 쓰는 앱과 MCP는 먼저 켠 쪽의 서버를 함께 쓰고, 그쪽이 끝나면 다음 요청 때 남은 쪽이 이어받는다. |
+| 원격 | 다른 PC나 리눅스에서 실행 중인 서버의 보드를 연다. 이 PC의 자료는 복사하지 않는다. DB는 서버에서만 바꿀 수 있다. |
 
-### 서버 설치
+### 다른 PC의 접속 허용
 
-여러 PC가 같은 보드를 쓸 때 한 PC에만 설치한다. 혼자 쓰면 로컬 서버가 자동으로 켜지므로 설치하지 않는다. 자료는 서버 PC의 작업 폴더에 SQLite로 저장한다. SQLite는 Windows에 들어 있어 DB를 설치하거나 설정하지 않는다.
+여러 PC가 같은 보드를 쓸 때 보드를 둘 PC 한 대에서만 켠다. 혼자 쓰면 켜지 않는다. 자료는 그 PC의 작업 폴더에 SQLite로 저장한다. SQLite는 Windows에 들어 있어 DB를 설치하거나 설정하지 않는다.
 
-1. [GitHub 릴리스](https://github.com/EomTaeWook/Workboard/releases)에서 `Baton.Server-버전-win-x64.zip`을 내려받아 서버 PC의 폴더에 푼다. 예를 들어 `C:\Apps\BatonServer`에 푼다. .NET과 바통 앱은 없어도 된다.
-2. `Baton.TeamServer.exe`를 실행하고 아래 항목을 확인한 뒤 **서버 시작**을 누른다. 처음에는 기본값을 그대로 써도 된다.
+1. 공유할 보드를 연 바통에서 상단 **로컬**을 누른다. 다른 PC에서 쓰던 보드를 옮기려면 `tickets.sqlite3`와 `attachments/`를 작업 폴더에 먼저 복사한다.
+2. **다른 PC의 접속**에서 포트를 확인하고 **접속 허용**을 누른다. 기본값은 7070이다.
 3. 처음 켤 때 Windows 방화벽 창이 나오면 액세스를 허용한다. 관리자 권한이 필요하다. 서버는 IPv4로 접속을 받는다.
-4. 창에 표시된 **서버 주소**, **포트**, **접속 키**를 팀에 전달한다. 키에는 서버 인증서의 지문이 들어 있어 다른 서버로 잘못 연결되는 것을 막는다. 통신은 TLS로 암호화한다.
+4. 표시된 **서버 주소**, **포트**, **접속 키**를 팀에 전달한다. 키에는 서버 인증서의 지문이 들어 있어 다른 서버로 잘못 연결되는 것을 막는다. 통신은 TLS로 암호화한다.
 
-![작업 폴더와 접속 정보, 저장할 DB를 보여 주는 바통 팀 서버 창](images/team-server.png)
+![다른 PC의 접속을 허용하고 서버 주소와 포트, 접속 키를 보여 주는 서버 선택 창](images/team-server.png)
 
-| 항목 | 내용 |
-| --- | --- |
-| 작업 폴더 | 티켓과 캡처를 저장할 폴더다. 기본값은 앱과 같은 사용자 폴더의 `Baton`이다. 다른 PC에서 쓰던 보드를 옮기려면 `tickets.sqlite3`와 `attachments/`를 이 폴더에 먼저 복사한다. |
-| 포트 | 앱이 접속할 포트다. 기본값은 7070이다. |
-| Windows에 로그인할 때 자동으로 시작 | 선택하면 로그인할 때 창을 띄우지 않고 서버만 켠다. 문제가 있으면 창을 열어 알린다. Windows의 **시작 앱** 설정에서 끈 항목은 거기서 다시 켠다. |
-| 저장할 DB | 서버를 켠 뒤 DB 종류와 티켓·팀 일정 건수를 보여 준다. 쓰던 보드를 옮겼다면 건수가 맞는지 확인한다. DB를 열지 못해도 서버는 켜 두고 이유를 표시한다. 고친 뒤 **다시 확인**을 누른다. |
+접속을 허용한 동안에는 상단 단추가 **공유 중**으로 바뀐다. 창을 닫아도 앱은 작업 표시줄의 바통 아이콘에 남아 접속을 받는다. 아이콘을 누르면 창이 다시 열리고, 아이콘 메뉴의 **종료**를 누르면 완전히 끝난다. 끝낸 뒤 다시 실행하면 같은 작업 폴더와 포트로 바로 접속을 허용한다. 더는 공유하지 않으려면 같은 창에서 **접속 끄기**를 누른다. Windows에서 로그아웃하면 앱도 꺼진다.
 
-창을 닫아도 서버는 작업 표시줄의 트레이에서 계속 실행된다. 트레이의 바통 아이콘을 누르면 창이 다시 열리고, 아이콘 메뉴에서 서버를 끄거나 프로그램을 끝낼 수 있다. Windows에서 로그아웃하면 서버도 꺼진다.
+- **Windows에 로그인할 때 자동으로 시작**을 선택하면 로그인할 때 창을 띄우지 않고 접속만 받는다. 문제가 있으면 창을 열어 알린다. Windows의 **시작 앱** 설정에서 끈 항목은 거기서 다시 켠다.
+- **고급 설정**의 **저장할 DB**에 DB 종류와 티켓·팀 일정 건수가 나온다. 쓰던 보드를 옮겼다면 건수가 맞는지 확인한다. DB를 열지 못해도 접속은 받고 이유를 표시한다. 고친 뒤 **다시 확인**을 누른다.
+- 포트는 접속을 끈 뒤에 바꾼다. 접속 키는 같은 작업 폴더를 쓰는 동안 바뀌지 않는다. 새 버전은 바통 아이콘의 **종료**로 앱을 완전히 끝낸 뒤 덮어쓴다. 설정과 접속 키는 Windows 계정의 `%LOCALAPPDATA%\Workboard`에 있으므로 그대로 유지된다. `Baton.exe`를 다른 폴더로 옮기면 접속 허용과 자동 시작을 다시 설정한다.
 
-- 작업 폴더와 포트는 서버를 끈 뒤에 바꾼다. 서버가 켜지는 데 성공한 값만 저장하며, 다음에 실행하면 그 값으로 바로 시작한다. 접속 키는 같은 작업 폴더를 쓰는 동안 바뀌지 않는다.
-- 새 버전으로 바꿀 때는 트레이 메뉴에서 **종료**를 누르고 ZIP을 같은 폴더에 덮어쓴다. 설정과 접속 키는 서버를 실행한 Windows 계정의 `%LOCALAPPDATA%\Workboard`에 있으므로 유지된다. 실행 폴더를 옮기면 작업 폴더와 포트, 자동 시작을 다시 설정한다. 앱과 MCP도 같은 버전으로 바꾼다.
-- 서버 PC의 앱과 MCP에서 같은 작업 폴더를 열면 이 서버를 함께 쓴다. 로컬 서버가 먼저 켜져 있으면 그 서버를 끝내고 이어받는다.
-- 창 없이 콘솔에서 켜려면 앱 ZIP에 든 `Baton.Server.exe "D:\QA\Workspace" 7070`처럼 작업 폴더와 포트를 지정한다. 끌 때는 `Ctrl+C`를 누른다.
-
-방화벽 창을 허용하지 않고 닫으면 차단 규칙이 남는다. 이때 서버 PC에서는 접속되지만 다른 PC에서는 접속되지 않는다. 서버를 끄고 관리자 PowerShell에서 아래 명령으로 차단 규칙만 지운 뒤, 서버를 다시 켜서 허용한다. 경로는 압축을 푼 폴더에 맞게 바꾼다.
+방화벽 창을 허용하지 않고 닫으면 차단 규칙이 남는다. 이때 이 PC에서는 접속되지만 다른 PC에서는 접속되지 않는다. 접속을 끄고 관리자 PowerShell에서 아래 명령으로 차단 규칙만 지운 뒤, 다시 허용한다. 경로는 압축을 푼 폴더에 맞게 바꾼다.
 
 ```powershell
-Get-NetFirewallApplicationFilter -Program "C:\Apps\BatonServer\Baton.TeamServer.exe" | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule
+Get-NetFirewallApplicationFilter -Program "C:\Apps\Baton\Baton.exe" | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule
+```
+
+### 리눅스 서버
+
+앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 저장소를 내려받아 실행한다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
+
+```sh
+git clone https://github.com/EomTaeWook/Workboard.git && cd Workboard
+docker compose -f Baton.Server/docker-compose.yaml up -d --build
+docker compose -f Baton.Server/docker-compose.yaml logs server
+```
+
+처음 켤 때 MySQL의 암호를 무작위로 만들고 빈 보드를 준비하므로 입력할 것이 없다. MySQL의 메모리로 약 450MB를 쓴다. 로그에 접속 키와 저장할 DB의 상태가 나온다. 서버 주소에는 리눅스 서버의 주소를 입력한다. 포트는 7070이며 바꾸려면 [docker-compose.yaml](../Baton.Server/docker-compose.yaml)의 `ports`에서 앞쪽 숫자를 고친다. 서버의 방화벽에서도 그 포트를 연다. 접속 키가 로그에 남으므로 로그를 볼 수 있는 사람을 제한한다.
+
+| 볼륨 | 내용 |
+| --- | --- |
+| `mysql` | MySQL의 자료. 티켓, 일정, 프로젝트, 첨부가 모두 들어 있다. |
+| `mysql-access` | 바통 서버가 MySQL에 접속할 때 쓰는 소켓과 암호 |
+| `settings` | 서버 인증서와 접속 키, MySQL 연결 정보, 내려받은 첨부의 사본. 지우면 접속 키가 바뀐다. |
+| `workspace` | 작업 폴더. SQLite로 바꾸면 `tickets.sqlite3`와 `attachments/`가 생긴다. |
+
+MySQL은 바통 서버만 쓴다. 포트를 밖으로 열지 않고, 바통 서버는 네트워크 대신 두 컨테이너가 함께 쓰는 소켓 파일로 접속한다.
+
+- 새 버전은 `git pull`로 받은 뒤 같은 `up -d --build` 명령을 실행한다. 볼륨에 있는 자료와 접속 키는 유지된다. 각 PC의 `Baton.exe`도 같은 버전으로 바꾼다.
+- Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 앱을 닫고 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
+
+```sh
+docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps --build -u root -v /path/to/board:/from:ro --entrypoint sh server -c 'cd /from && cp -r tickets.sqlite3 $(ls -d attachments 2>/dev/null) /workspace/ && chown -R $APP_UID:$APP_UID /workspace'
+docker compose -f Baton.Server/docker-compose.yaml up -d --build
+```
+
+- 이미 켠 서버에는 MySQL에 보드가 있으므로 나중에 넣은 `tickets.sqlite3`를 복사하지 않는다. 그 보드에 남길 자료가 없으면 `docker compose -f Baton.Server/docker-compose.yaml down -v`로 볼륨을 모두 지우고 위 순서대로 다시 시작한다. 이 명령은 티켓과 접속 키를 되살릴 수 없게 지운다.
+- 백업은 서버를 켜 둔 채 아래 두 명령으로 받는다. `baton.sql`에는 보드와 첨부가, `settings.tar`에는 접속 키와 서버 설정이 들어 있다. 첨부의 사본은 MySQL에서 다시 받으므로 뺀다. 접속 키가 든 파일이므로 다른 사람이 읽지 못하게 보관한다.
+
+```sh
+docker compose -p baton exec -T mysql sh -c 'MYSQL_PWD=$(cat /var/run/mysqld/password) mysqldump --user=baton --no-tablespaces --single-transaction --hex-blob --max-allowed-packet=1G baton' > baton.sql
+docker compose -p baton exec -T server tar -C /settings --exclude=./Workboard/Attachments -cf - . > settings.tar
+```
+
+- 되돌릴 때는 서버를 `up`으로 한 번 켠 뒤 아래 명령을 실행한다. 그 서버의 보드가 백업의 내용으로 바뀐다. 접속 키를 새로 써도 되면 `settings.tar`를 넣는 줄은 뺀다. MySQL의 암호는 서버마다 다르지만 다시 켤 때 맞춘다.
+
+```sh
+docker compose -p baton stop server
+docker compose -p baton exec -T mysql sh -c 'MYSQL_PWD=$(cat /var/run/mysqld/password) mysql --user=baton --max-allowed-packet=1G baton' < baton.sql
+docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps -T --entrypoint tar server -C /settings -xf - < settings.tar
+docker compose -p baton start server
+```
+
+- 첨부 하나의 크기는 300MB를 넘지 않게 한다. 백업에서는 첨부가 두 배로 늘어나며 MySQL은 한 번에 1GB까지만 받는다.
+
+- 컨테이너를 멈추면 접수한 저장을 마치고 끝낸다. 강제로 끝나도 커밋한 자료는 남는다.
+- 티켓 이력의 시각은 `docker-compose.yaml`의 `TZ`를 따른다. 기본값은 `Asia/Seoul`이다.
+- 리눅스에는 DPAPI가 없어 인증서, 접속 키, MySQL 연결 정보를 암호화하지 않는다. 서버를 실행하는 계정만 읽을 수 있게 파일 권한을 제한한다. `settings` 볼륨의 백업도 같은 수준으로 관리한다.
+
+Docker를 쓰지 않으면 .NET 10 런타임과 SQLite(Ubuntu와 Debian은 `libsqlite3-0` 패키지)를 설치한다. 저장소에서 `dotnet publish Baton.Server -c Release -o <출력 폴더>`로 만든 폴더를 옮기고 작업 폴더의 절대 경로와 포트를 지정해 실행한다. 이때는 작업 폴더의 SQLite에 저장한다. 끌 때는 `Ctrl+C`나 `SIGTERM`을 보낸다. 같은 파일을 Windows에서도 콘솔 서버로 쓸 수 있다.
+
+```sh
+dotnet Baton.Server.dll /srv/baton 7070
 ```
 
 ### 앱에서 원격 서버 열기
 
 ![원격 서버를 고르고 주소, 포트, 접속 키를 입력하는 서버 선택 창](images/remote-server.png)
 
-1. 앱에서 상단 **로컬**을 누르고 **원격 서버**를 골라 서버 창에 표시된 주소, 포트, 접속 키를 입력한다. **연결 검사**는 설정을 바꾸지 않고 서버의 보드를 읽을 수 있는지 확인한다. **서버 연결**을 누르면 보드를 읽은 뒤 접속 정보를 작업 폴더별로 저장하며, 같은 작업 폴더를 지정한 MCP에도 다음 호출부터 적용된다.
+1. 앱에서 상단 **로컬**을 누르고 **원격 서버**를 골라 서버에 표시된 주소, 포트, 접속 키를 입력한다. **연결 검사**는 설정을 바꾸지 않고 서버의 보드를 읽을 수 있는지 확인한다. **서버 연결**을 누르면 보드를 읽은 뒤 접속 정보를 작업 폴더별로 저장하며, 같은 작업 폴더를 지정한 MCP에도 다음 호출부터 적용된다.
 2. 이 PC의 보드로 돌아오려면 상단 **원격**을 누르고 **로컬 서버**를 고른 뒤 **서버 연결**을 누른다. 저장한 원격 접속 정보는 삭제한다.
 
-- 접속 키가 있으면 모든 티켓을 읽고 바꿀 수 있다. 사용자별로 구분하지 않는다. 키를 바꾸려면 서버를 끄고 팀 서버 창의 **고급 설정**에 표시된 `.identity` 파일을 지운 뒤 다시 시작해 새 키를 전달한다.
+- 접속 키가 있으면 모든 티켓을 읽고 바꿀 수 있다. 사용자별로 구분하지 않는다. 키를 바꾸려면 접속을 끄고 **고급 설정**에 표시된 `.identity` 파일을 지운 뒤 다시 허용해 새 키를 전달한다. 리눅스에서는 서버를 멈추고 로그에 표시된 `.identity` 파일을 지운 뒤 다시 켠다.
 - 프로젝트 폴더는 등록한 PC의 경로로 저장한다. 원격 서버는 그 폴더를 열지 않는다. 경로가 다른 PC의 MCP에서는 프로젝트 이름을 사용한다.
 - 원격 서버의 캡처는 `%LOCALAPPDATA%\Workboard\RemoteAttachments`에 내려받고 SHA-256으로 내용을 확인한다. 이력의 시각은 서버 PC의 시간대로 기록한다.
 - 저장 요청의 응답을 받지 못하면 다시 보내지 않는다. `F5`로 새로 고쳐 반영 여부를 확인한다.
 
 ## 저장할 DB 바꾸기
 
-기본값은 작업 폴더의 SQLite다. 팀이 서버 하나에 접속해 쓰면 바꾸지 않아도 된다. 서버가 저장을 한 건씩 차례로 처리하므로 여러 사람이 함께 써도 된다. MySQL은 다음과 같을 때 쓴다.
+기본값은 작업 폴더의 SQLite다. [Docker로 켠 리눅스 서버](#리눅스-서버)만 함께 받은 MySQL을 쓴다. 팀이 서버 하나에 접속해 쓰면 어느 쪽이든 바꾸지 않아도 된다. 서버가 저장을 한 건씩 차례로 처리하므로 여러 사람이 함께 써도 된다. 따로 운영하는 MySQL은 다음과 같을 때 쓴다.
 
 - 이미 운영하는 MySQL에 자료를 두고 그 백업을 함께 쓰려고 한다.
 - 서버를 여러 PC에서 켜고 모두 같은 자료를 쓰려고 한다.
 
-바통은 MySQL을 설치하지 않는다. MySQL로 바꾸기 전에 다음을 준비한다.
+따로 운영하는 MySQL로 바꾸기 전에 다음을 준비한다.
 
 1. 바통만 쓰는 빈 데이터베이스
 2. 그 데이터베이스의 `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER`, `DROP` 권한이 있는 계정
-3. TLS 연결. 다른 PC의 MySQL이면 서버 PC가 신뢰하는 인증서가 있어야 하고, 인증서의 이름이 입력할 서버 주소와 같아야 한다.
+3. TLS 연결. 다른 PC의 MySQL이면 바통 서버를 실행하는 PC가 신뢰하는 인증 기관의 인증서가 있어야 하고, 인증서의 이름이 입력할 서버 주소와 같아야 한다. 인증서의 폐기 목록(CRL)도 확인하므로, 사설 인증 기관을 쓰면 CRL을 받을 수 있는 주소가 인증서에 들어 있어야 한다.
 
-앱에서는 DB를 고르지 않는다. 팀 서버는 서버 PC의 팀 서버 창에서 바꾼다.
+원격 서버의 DB는 서버를 실행하는 PC에서만 바꾼다.
 
-1. 서버를 켠 상태에서 **고급 설정 → DB 변경**을 누르고 **로컬 SQLite**나 **MySQL**을 고른다. MySQL이면 서버 주소, 포트, DB 이름, 사용자, 암호를 입력한다. 주소에 여러 서버를 함께 쓸 수 없다. 저장된 연결과 주소·포트·DB 이름·사용자가 같으면 **저장된 암호 사용**을 고를 수 있다. 선택을 풀고 암호를 비워 두면 빈 암호로 연결한다.
+1. 상단 **로컬**이나 **공유 중**을 눌러 **고급 설정 → DB 변경**을 누르고 **로컬 SQLite**나 **MySQL**을 고른다. MySQL이면 서버 주소, 포트, DB 이름, 사용자, 암호를 입력한다. 주소에 여러 서버를 함께 쓸 수 없다. 저장된 연결과 주소·포트·DB 이름·사용자가 같으면 **저장된 암호 사용**을 고를 수 있다. 선택을 풀고 암호를 비워 두면 빈 암호로 연결한다.
 2. **연결 검사**를 누르면 선택한 DB가 비어 있는지, 기존 보드에 티켓과 팀 일정이 몇 건 있는지 표시한다. 이 단계에서는 아무것도 복사하거나 전환하지 않는다.
 3. **DB 전환**을 누르면 아래 규칙으로 전환한다. 서버는 켜 둔 채로 바꾼다. 전환하는 동안의 저장은 거부하므로 끝난 뒤 다시 저장한다. 공유 DB에 업로드하기 전에 프로젝트의 전체 경로, 티켓에 포함된 화면과 작업 기록을 확인한다. 프로젝트 소스는 복사하지 않는다. 이관 중에는 다른 PC에서도 원본 수정을 잠시 멈춘다.
 
@@ -99,16 +149,20 @@ Get-NetFirewallApplicationFilter -Program "C:\Apps\BatonServer\Baton.TeamServer.
 | 기존 보드 | 대상에 있는 데이터를 그대로 연다. 두 DB를 합치거나 기존 티켓을 덮어쓰지 않는다. 티켓이 0건이어도 보드 테이블이 있으면 기존 보드다. |
 | 다른 형식의 DB 또는 일부 테이블만 있는 MySQL | 전환을 중단한다. 전용 빈 DB나 정상 보드를 선택한다. |
 
-혼자 쓰는 로컬 서버의 DB는 앱과 같은 Windows 계정의 PowerShell에서 바꾼다. 앱 폴더에서 작업 폴더를 지정해 아래 명령을 실행하고 번호와 연결 정보를 차례로 입력한다. 검사한 결과를 보고 `y`를 입력하면 전환한다.
+리눅스 서버의 DB는 서버를 켜 둔 채 아래 명령으로 바꾼다. 번호와 연결 정보를 차례로 입력하고, 검사한 결과를 보고 `y`를 입력하면 전환한다. 함께 받은 MySQL은 3번이며 연결 정보를 묻지 않는다. 따로 운영하는 MySQL은 2번을 고르고 호스트 이름을 입력한다. 컨테이너에서 `127.0.0.1`은 컨테이너 자신이다. Docker를 쓰지 않으면 서버와 같은 계정으로 `dotnet Baton.Server.dll <작업 폴더> --database`를 실행한다.
 
-```powershell
-.\Baton.Server.exe "$HOME\Baton" --database
+```sh
+docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
 ```
+
+서버를 켤 때는 함께 받은 MySQL이 준비될 때까지 기다린다. SQLite나 따로 운영하는 MySQL로 바꾼 뒤에는 `docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server`로 서버만 켤 수 있다.
+
+사설 인증 기관을 쓰면 인증 기관의 인증서를 컨테이너에 연결하고 `docker-compose.yaml`의 `environment`에 `SSL_CERT_FILE`로 그 경로를 지정한다.
 
 - 자료를 복사한 뒤 대조하거나 설정을 저장하다가 실패하면 쓰던 DB를 그대로 쓰고, 대상 DB에는 복사한 자료가 남는다. 다시 전환하기 전에 대상에 남은 자료를 지운다. 지우지 않으면 기존 보드로 보고 복사 없이 연결한다.
 - 원본은 그대로 남는다. 전환 이후의 수정은 현재 선택한 DB에만 저장한다. 이전 로컬 DB로 돌아가면 그 DB에 있던 내용이 보인다. 서버 내용을 새 SQLite로 복사하려면 해당 작업 폴더에 로컬 DB와 초기 가져오기용 Markdown이 없어야 한다.
 - MySQL은 InnoDB와 `utf8mb4`를 사용한다. 평소에는 해당 DB의 조회·추가·수정·삭제 권한을 사용한다. 최초 이관 계정에는 테이블 생성과 이름 변경, 정리에 필요한 `CREATE`, `ALTER`, `DROP` 권한도 필요하다. 서버의 `max_allowed_packet`은 가장 큰 첨부와 본문보다 커야 한다. 작으면 저장이나 이관 도중 연결이 끊기고, 그 저장이나 이관은 취소된다.
-- DB 설정은 서버를 실행하는 Windows 계정과 작업 폴더 경로별로 저장한다. 연결 정보는 Windows DPAPI로 암호화해 `%LOCALAPPDATA%\Workboard\Databases`에 보관하고 로컬 SQLite로 전환하면 삭제한다. 원격 MySQL은 TLS 인증서와 호스트 이름을 검증한다. 로컬 루프백에서는 TLS 연결을 요구한다.
+- DB 설정은 서버를 실행하는 계정과 작업 폴더 경로별로 저장한다. Windows에서는 연결 정보를 DPAPI로 암호화해 `%LOCALAPPDATA%\Workboard\Databases`에 보관하고 로컬 SQLite로 전환하면 삭제한다. 원격 MySQL은 TLS 인증서와 호스트 이름을 검증한다. 로컬 루프백과 소켓 파일에서는 TLS 연결만 요구한다.
 - 서버의 `DbActorPool`에서 쓰기 액터와 읽기 액터를 하나씩 사용한다. 티켓과 일정 저장, 첨부 등록은 쓰기 액터가 접수한 순서대로 처리한다. 조회와 첨부 읽기는 읽기 액터가 처리한다. 종료할 때는 새 요청을 차단하고 접수한 작업이 끝날 때까지 기다린다. DB를 바꾸면 이전 화면의 저장을 거부하므로 `F5`로 다시 읽는다. MySQL 연결에 실패하면 같은 화면이나 명령에서 연결 정보를 고치거나 기존 로컬 SQLite를 고른다.
 
 ## 팀별 티켓과 일정
@@ -180,4 +234,4 @@ Get-NetFirewallApplicationFilter -Program "C:\Apps\BatonServer\Baton.TeamServer.
 - 과거 SQLite 파일을 열면 없는 열만 추가한다. 기존 `Assignee`는 개발자로 유지하고 새 역할과 날짜는 비워 둔다. 팀, 시작일, 마감일은 각각 `Tickets.GroupName`, `StartDate`, `DueDate`에 보관한다. 프로젝트는 `Projects`에, 독립 일정은 `TeamSchedules`에 보관한다. `Tickets.ProjectName`과 `TeamSchedules.ProjectName`은 등록명을 가리킨다.
 - SQLite의 화면 파일은 `attachments/`에 보관하고 각 티켓의 `BeforeImages`와 `AfterImages`에 파일명 목록을 순서대로 저장한다. 도구에서 첨부를 제외해도 파일은 삭제하지 않는다.
 - **로컬 백업과 이동** 시 앱과 MCP를 닫고 `tickets.sqlite3`와 `attachments/`를 함께 복사한다. 기존 Markdown만으로는 이관 이후의 기록을 복구할 수 없다. 복구할 때는 보관한 폴더를 별도로 열어 확인한다.
-- **MySQL 백업**에는 `WorkboardProjects`, `WorkboardTickets`, `WorkboardSchedules`, `WorkboardAttachments`를 함께 포함한다. 서버의 첨부 이미지는 각 PC의 `%LOCALAPPDATA%\Workboard\Attachments`에도 내려받는다. 연결 암호만 DPAPI로 보호하며 로컬 DB와 이미지의 접근 권한은 Windows에서 관리한다.
+- **MySQL 백업**에는 `WorkboardProjects`, `WorkboardTickets`, `WorkboardSchedules`, `WorkboardAttachments`를 함께 포함한다. 리눅스 서버와 함께 받은 MySQL의 백업 명령은 [리눅스 서버](#리눅스-서버)에 있다. 서버의 첨부 이미지는 각 PC의 `%LOCALAPPDATA%\Workboard\Attachments`에도 내려받는다. 연결 암호만 DPAPI로 보호하며 로컬 DB와 이미지의 접근 권한은 운영체제에서 관리한다.

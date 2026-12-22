@@ -160,6 +160,29 @@ namespace Baton.Server.Data
             target.Selection.Save(DirectoryPath);
         }
 
+        // 서버와 함께 받은 MySQL로 바꾼다. 묻지 않고 바꾸므로 자료가 양쪽에 있으면 멈춘다.
+        internal void SwitchToBundled(TicketStore target)
+        {
+            var hasBoard = target.InspectDatabase().Empty == false;
+            if (InspectDatabase().Empty == false)
+            {
+                if (hasBoard == true)
+                {
+                    throw new IOException("작업 폴더의 SQLite와 함께 받은 MySQL에 모두 보드가 있습니다. --database로 저장할 DB를 고르세요.");
+                }
+                // 초기 가져오기용 Markdown만 있으면 이관할 SQLite를 먼저 만든다.
+                LoadBoardData(new());
+                SwitchTo(target);
+                return;
+            }
+            using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
+            if (hasBoard == false)
+            {
+                target.ImportMySql(new(), new(), new());
+            }
+            target.Selection.Save(DirectoryPath);
+        }
+
         private static void VerifyRows(IEnumerable<string[]> source, IEnumerable<string[]> destination)
         {
             using var rows = destination.GetEnumerator();

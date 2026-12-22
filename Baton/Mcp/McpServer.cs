@@ -1,20 +1,23 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Baton.Server.Internals;
 
 namespace Baton.Mcp
 {
-    internal static class Program
+    // Codex와 Claude Code가 창 없이 실행하는 STDIO MCP 서버다. 앱이 꺼져 있으면 보드 서버도 이 프로세스 안에서 켠다.
+    internal static class McpServer
     {
+        internal const string Option = "--mcp";
         private const string PreferredVersion = "2025-11-25";
 
-        private static int Main(string[] arguments)
+        internal static int Run(string[] arguments)
         {
             Console.InputEncoding = new UTF8Encoding(false);
             Console.OutputEncoding = new UTF8Encoding(false);
             if (arguments.Length != 1)
             {
-                Console.Error.WriteLine("사용법: Baton.Mcp.exe <공용 Workspace 절대경로>");
+                Console.Error.WriteLine($"사용법: Baton.exe {Option} <공용 Workspace 절대경로>");
                 return 2;
             }
             if (Path.IsPathFullyQualified(arguments[0]) == false)
@@ -28,7 +31,17 @@ namespace Baton.Mcp
                 return 2;
             }
 
-            using TicketTools tools = new(arguments[0]);
+            using (TicketTools tools = new(arguments[0]))
+            {
+                HandleLines(tools);
+            }
+            // 다른 앱과 MCP가 이 프로세스의 서버에 접속해 있으면 접수한 저장을 마치고 끝낸다. 그쪽은 다음 요청 때 서버를 새로 켠다.
+            LocalServer.StopAll();
+            return 0;
+        }
+
+        private static void HandleLines(TicketTools tools)
+        {
             var version = PreferredVersion;
             while (Console.ReadLine() is string line)
             {
@@ -38,7 +51,6 @@ namespace Baton.Mcp
                     Console.WriteLine(response);
                 }
             }
-            return 0;
         }
 
         private static string HandleLine(string line, TicketTools tools, ref string version)
@@ -138,7 +150,7 @@ namespace Baton.Mcp
                             ["protocolVersion"] = version,
                             ["capabilities"] = new JsonObject { ["tools"] = new JsonObject() },
                             ["instructions"] = "list_projects로 등록명과 폴더를 확인하고 project에 대상 프로젝트의 등록명 또는 현재 작업 폴더의 절대경로를 지정하세요. list_tickets와 list_schedules에서 project를 생략하면 모든 프로젝트가 표시됩니다. 개별 조회와 변경에는 project가 필수입니다.",
-                            ["serverInfo"] = new JsonObject { ["name"] = "baton", ["title"] = "바통", ["version"] = typeof(Program).Assembly.GetName().Version.ToString(3) }
+                            ["serverInfo"] = new JsonObject { ["name"] = "baton", ["title"] = "바통", ["version"] = typeof(McpServer).Assembly.GetName().Version.ToString(3) }
                         };
                         return Reply(identifier, "result", initialization);
                     case "ping":

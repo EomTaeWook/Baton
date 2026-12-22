@@ -14,14 +14,21 @@ namespace Baton
         private bool _busy;
         private bool _useSavedKey;
 
+        // 서버는 그대로 두고 저장할 DB만 바꿨다. 창을 닫은 뒤 보드를 다시 읽어야 한다.
+        internal bool DatabaseChanged => TeamServer.DatabaseChanged;
+
         public ServerDialog()
         {
             InitializeComponent();
         }
 
-        internal ServerDialog(BoardClient current) : this()
+        internal ServerDialog(BoardClient current, ServerController teamServer) : this()
         {
             _current = current;
+            TeamServer.Open(teamServer, current.WorkspacePath);
+            // 원격 서버를 쓰는 동안에는 이 작업 폴더를 새로 공유하지 않는다. 이미 공유한 폴더는 여기서 끌 수 있다.
+            TeamServer.IsVisible = current.Connection.IsRemote == false || teamServer.Status != ServerStatus.Stopped;
+            Closed += (_, _) => TeamServer.Release();
             CurrentServer.Text = StringHelper.Format("Server.Current", current.Label);
             ToolTip.SetTip(CurrentServer, CurrentServer.Text);
             WorkspacePath.Text = current.WorkspacePath;

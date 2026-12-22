@@ -19,7 +19,7 @@ using Dignus.Sockets;
 
 namespace Baton.Server.Internals
 {
-    // 작업 폴더 하나의 서버다. 콘솔 프로그램과 팀 서버 창이 함께 쓴다. 정지한 뒤에는 새로 만들어 시작한다.
+    // 작업 폴더 하나의 서버다. 앱, MCP, 콘솔 프로그램이 함께 쓴다. 정지한 뒤에는 새로 만들어 시작한다.
     internal class BoardServer : IDisposable
     {
         private readonly BoardServerOptions _options;

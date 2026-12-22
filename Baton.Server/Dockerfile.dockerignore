@@ -1,0 +1,9 @@
+**
+!Directory.Build.props
+!global.json
+!LICENSE
+!Docs/ThirdPartyNotices.md
+!Baton/Core/**
+!Baton.Server/**
+**/bin/
+**/obj/

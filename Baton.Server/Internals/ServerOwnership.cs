@@ -12,9 +12,9 @@ namespace Baton.Server.Internals
         {
             var path = ProtectedFile.PathFor(options.DirectoryPath, "Servers", ".lock");
             // 이 파일을 연 서버만 자리를 잡을 수 있다. 원격 서버는 기다리는 동안 계속 열어 두어 로컬 서버가 먼저 이어받지 못하게 한다.
-            // 원격 서버가 시작하지 못하고 끝나면 Windows가 파일을 닫으므로 로컬 서버가 다시 자리를 잡는다.
+            // 원격 서버가 시작하지 못하고 끝나면 운영체제가 파일을 닫으므로 로컬 서버가 다시 자리를 잡는다.
             var turnPath = ProtectedFile.PathFor(options.DirectoryPath, "Servers", ".turn");
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            ProtectedFile.CreateFolder(Path.GetDirectoryName(path));
             var elapsed = Stopwatch.StartNew();
             ConnectionSelection stoppingServer = null;
             FileStream turn = null;
@@ -57,7 +57,7 @@ namespace Baton.Server.Internals
         {
             try
             {
-                return new(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+                return LockFile.Open(path);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {

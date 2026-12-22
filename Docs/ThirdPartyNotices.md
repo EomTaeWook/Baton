@@ -1,19 +1,19 @@
 # 외부 구성 요소 고지
 
-바통 자체에는 저장소와 릴리스 ZIP의 `LICENSE`를 적용한다. 바통의 실행 파일에는 아래 외부 구성 요소가 들어 있으며, 각각의 라이선스를 따른다. 패키지에 들어 있던 라이선스와 고지 원문은 릴리스 ZIP의 `Licenses` 폴더에 함께 넣는다. SQLite는 Windows에 들어 있는 `winsqlite3.dll`을 쓰므로 배포하지 않는다.
+바통 자체에는 저장소와 릴리스 ZIP의 `LICENSE`를 적용한다. 바통에는 아래 외부 구성 요소가 들어 있으며, 각각의 라이선스를 따른다. 릴리스 ZIP의 `Baton.exe`에는 모두 들어 있고, 리눅스 서버(`Baton.Server.dll`)에는 표에서 서버로 표시한 것만 들어 있다. 패키지에 들어 있던 라이선스와 고지 원문은 릴리스 ZIP의 `Licenses` 폴더에 함께 넣는다. SQLite는 Windows의 `winsqlite3.dll`과 리눅스의 `libsqlite3.so.0`을 쓰며 릴리스 ZIP에 넣지 않는다. `docker-compose.yaml`이 쓰는 MySQL은 바통에 들어 있지 않다. 서버를 켜는 PC가 Docker Hub의 공식 이미지를 직접 받으며, 그 이미지의 라이선스(GPLv2)를 따른다.
 
-| 구성 요소 | 쓰는 파일 | 라이선스와 저작권 |
+| 구성 요소 | 쓰는 곳 | 라이선스와 저작권 |
 | --- | --- | --- |
-| .NET Runtime | 전체 | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT). Copyright © .NET Foundation and Contributors |
-| Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Logging.Abstractions | `Baton.Server.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT). © Microsoft Corporation. All rights reserved. |
-| Dignus, Dignus.Sockets | 전체 | [MIT](https://github.com/EomTaeWook/Dignus-Public/blob/main/LICENSE). © 2021–2026 EomTaeWook |
-| Dignus.Actor.Abstractions, Dignus.Actor.Core, Dignus.ActorServer | `Baton.Server.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/EomTaeWook/Dignus.ActorServer/blob/main/LICENSE). © 2026 EomTaeWook |
-| MySqlConnector | `Baton.Server.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/mysql-net/MySqlConnector/blob/master/LICENSE). Copyright 2016–2026 Bradley Grainger |
-| Avalonia | `Baton.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md). Copyright 2013-2026 © The AvaloniaUI Project |
-| ANGLE (Avalonia.Angle.Windows.Natives) | `Baton.exe`, `Baton.TeamServer.exe` | BSD 3-Clause. 원문은 `Licenses` 폴더에 있다. |
-| SkiaSharp, HarfBuzzSharp | `Baton.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/mono/SkiaSharp/blob/main/LICENSE.md). © Microsoft Corporation. Skia, HarfBuzz와 함께 들어 있는 다른 코드의 고지는 `Licenses` 폴더에 있다. |
-| MicroCom.Runtime | `Baton.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/kekekeks/MicroCom). Copyright 2021 © Nikita Tsukanov |
-| Tmds.DBus.Protocol | `Baton.exe`, `Baton.TeamServer.exe` | [MIT](https://github.com/tmds/Tmds.DBus). Tom Deseyn |
+| .NET Runtime | 앱, 서버 | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT). Copyright © .NET Foundation and Contributors |
+| Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Logging.Abstractions | 앱, 서버 | [MIT](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT). © Microsoft Corporation. All rights reserved. |
+| Dignus, Dignus.Sockets | 앱, 서버 | [MIT](https://github.com/EomTaeWook/Dignus-Public/blob/main/LICENSE). © 2021–2026 EomTaeWook |
+| Dignus.Actor.Abstractions, Dignus.Actor.Core, Dignus.ActorServer | 앱, 서버 | [MIT](https://github.com/EomTaeWook/Dignus.ActorServer/blob/main/LICENSE). © 2026 EomTaeWook |
+| MySqlConnector | 앱, 서버 | [MIT](https://github.com/mysql-net/MySqlConnector/blob/master/LICENSE). Copyright 2016–2026 Bradley Grainger |
+| Avalonia | 앱 | [MIT](https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md). Copyright 2013-2026 © The AvaloniaUI Project |
+| ANGLE (Avalonia.Angle.Windows.Natives) | 앱 | BSD 3-Clause. 원문은 `Licenses` 폴더에 있다. |
+| SkiaSharp, HarfBuzzSharp | 앱 | [MIT](https://github.com/mono/SkiaSharp/blob/main/LICENSE.md). © Microsoft Corporation. Skia, HarfBuzz와 함께 들어 있는 다른 코드의 고지는 `Licenses` 폴더에 있다. |
+| MicroCom.Runtime | 앱 | [MIT](https://github.com/kekekeks/MicroCom). Copyright 2021 © Nikita Tsukanov |
+| Tmds.DBus.Protocol | 앱 | [MIT](https://github.com/tmds/Tmds.DBus). Tom Deseyn |
 
 ## MIT License
 

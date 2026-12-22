@@ -8,30 +8,30 @@ Codex와 Claude Code에 바통 MCP 서버를 등록하면 대화에서 티켓과
 
 [README](../README.md#설치와-시작)의 순서대로 릴리스의 압축을 풀고 앱을 한 번 실행해 작업 폴더를 만든 뒤 등록한다. 등록할 때 필요한 값은 두 가지다.
 
-- 실행 파일은 압축을 푼 폴더의 `Baton.Mcp.exe`다. 로컬 서버를 켜야 하므로 `Baton.Server.exe`와 같은 폴더에 둔다.
-- 첫 번째 인수는 앱에서 여는 작업 폴더의 절대 경로다. 기본값은 사용자 폴더의 `Baton`이다. 공백이 있어도 인수 하나로 전달한다.
+- 실행 파일은 압축을 푼 폴더의 `Baton.exe`다. 앱과 같은 파일이며 첫 번째 인수로 `--mcp`를 붙이면 창 없이 MCP 서버로 동작한다.
+- 두 번째 인수는 앱에서 여는 작업 폴더의 절대 경로다. 기본값은 사용자 폴더의 `Baton`이다. 공백이 있어도 인수 하나로 전달한다.
 
-아래 명령은 압축을 푼 폴더의 PowerShell에서 실행한다. `$PWD`는 현재 폴더, `$HOME`은 사용자 폴더의 전체 경로로 바뀌어 저장된다. 소스에서 빌드했다면 저장소 루트에서 실행하고 `$PWD\Baton.Mcp.exe`를 `$PWD\Baton.Mcp\bin\Release\net10.0\Baton.Mcp.exe`로, `$HOME\Baton`을 `$PWD\Workspace`로 바꾼다.
+아래 명령은 압축을 푼 폴더의 PowerShell에서 실행한다. `$PWD`는 현재 폴더, `$HOME`은 사용자 폴더의 전체 경로로 바뀌어 저장된다. 소스에서 빌드했다면 저장소 루트에서 실행하고 `$PWD\Baton.exe`를 `$PWD\Baton\bin\Release\net10.0\Baton.exe`로, `$HOME\Baton`을 `$PWD\Workspace`로 바꾼다.
 
 ### Codex
 
 ```powershell
-codex mcp add baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
+codex mcp add baton -- "$PWD\Baton.exe" --mcp "$HOME\Baton"
 codex mcp get baton
 ```
 
-두 번째 명령에 방금 등록한 두 경로가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. 압축을 `C:\Apps\Baton`에 풀었으면 다음 내용이 들어간다.
+두 번째 명령에 방금 등록한 실행 파일과 작업 폴더가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. 압축을 `C:\Apps\Baton`에 풀었으면 다음 내용이 들어간다.
 
 ```toml
 [mcp_servers.baton]
-command = 'C:\Apps\Baton\Baton.Mcp.exe'
-args = ['C:\Users\사용자이름\Baton']
+command = 'C:\Apps\Baton\Baton.exe'
+args = ['--mcp', 'C:\Users\사용자이름\Baton']
 ```
 
 ### Claude Code
 
 ```powershell
-claude mcp add --scope user baton -- "$PWD\Baton.Mcp.exe" "$HOME\Baton"
+claude mcp add --scope user baton -- "$PWD\Baton.exe" --mcp "$HOME\Baton"
 claude mcp get baton
 ```
 
@@ -39,14 +39,14 @@ claude mcp get baton
 
 ### 등록한 경로 바꾸기
 
-이미 등록한 서버가 있으면 이름과 작업 폴더는 그대로 두고 실행 파일 경로만 바꾼다. 등록한 이름이 `baton`이 아니면 명령의 `baton`을 그 이름으로 바꿔 쓴다.
+이미 등록한 서버가 있으면 이름과 작업 폴더는 그대로 두고 실행 파일을 `Baton.exe`로 바꾼다. 작업 폴더 앞에 `--mcp`가 없으면 함께 넣는다. `--mcp`가 없으면 MCP 대신 앱 화면이 열린다. 위의 등록 명령을 다시 실행하면 둘 다 바뀐다. 등록한 이름이 `baton`이 아니면 명령의 `baton`을 그 이름으로 바꿔 쓴다.
 
-- Codex는 같은 이름으로 다시 등록하면 새 경로로 바뀐다.
+- Codex는 같은 이름으로 다시 등록하면 새 내용으로 바뀐다.
 - Claude Code는 같은 이름이 있으면 등록하지 않는다. `claude mcp remove baton --scope user`로 지운 뒤 다시 등록한다.
 
 ## 사용하기
 
-화면 앱은 꺼 두어도 된다. MCP는 공용 작업 폴더에 저장된 접속 모드에 따라 로컬 서버를 시작하거나 원격 서버에 연결하고, 호출할 때마다 최신 자료를 읽는다. 다른 쪽에서 저장한 뒤 앱에서 `F5`를 누르면 최신 내용이 보인다. 앱에서 임시로 다른 폴더를 선택해도 MCP의 작업 폴더는 바뀌지 않는다.
+화면 앱은 꺼 두어도 된다. MCP는 공용 작업 폴더에 저장된 접속 모드에 따라 이 PC의 서버나 원격 서버에 연결하고, 호출할 때마다 최신 자료를 읽는다. 같은 작업 폴더의 서버가 켜져 있지 않으면 MCP가 자기 안에서 켠다. 다른 쪽에서 저장한 뒤 앱에서 `F5`를 누르면 최신 내용이 보인다. 앱에서 임시로 다른 폴더를 선택해도 MCP의 작업 폴더는 바뀌지 않는다.
 
 먼저 `list_projects`로 등록 정보를 확인한다. `project`에는 등록명 또는 현재 작업 폴더의 절대경로를 전달한다. 하위 폴더는 가장 가까운 등록 상위 폴더로 연결된다. 다른 PC에서 경로가 다르면 프로젝트 이름을 사용한다. `list_tickets`와 `list_schedules`는 `project`를 생략하면 전체를 조회한다. 개별 티켓과 캡처 조회, 생성과 변경에는 `project`가 필수다. 번호와 프로젝트가 다르면 처리하지 않는다. 이 구분은 실수 방지용이며 서버에 접근하는 사용자는 등록된 모든 프로젝트를 지정할 수 있다.
 
@@ -69,7 +69,7 @@ claude mcp get baton
 
 ## 연결 확인
 
-- [MCP 프로젝트](../Baton.Mcp/Baton.Mcp.csproj)는 Windows에서 .NET 10으로 실행한다. 앱, MCP, [서버](../Baton.Server/Baton.Server.csproj)는 `Baton/Core` 소스를 함께 사용한다. 공용 코드가 바뀌면 모두 Release로 빌드한다. DB 코드는 서버 프로젝트에만 있다.
-- 소스를 빌드하는 명령은 저장소 루트에서 `dotnet build Baton.slnx -c Release`다. 앱과 MCP의 출력 폴더에 서버 실행 파일이 함께 복사된다. 실행 중인 앱, MCP, 서버가 파일을 잠그므로 빌드하기 전에 닫는다. 프로젝트를 옮기면 설정의 실행 파일과 작업 폴더 경로도 함께 바꾼다.
+- MCP 코드는 앱 프로젝트의 [Mcp 폴더](../Baton/Mcp)에 있다. [서버](../Baton.Server/Baton.Server.csproj)의 소스도 앱에 함께 컴파일한다.
+- 소스를 빌드하는 명령은 저장소 루트에서 `dotnet build Baton.slnx -c Release`다. 실행 중인 앱과 MCP가 `Baton.exe`를 잠그므로 빌드하기 전에 앱, Codex, Claude Code를 닫는다. 프로젝트를 옮기면 설정의 실행 파일과 작업 폴더 경로도 함께 바꾼다.
 - 열린 세션에서 도구가 보이지 않으면 새 세션을 연다. Claude Code에서는 `/mcp`로 연결 상태를 볼 수 있다. 자세한 설정은 [Codex MCP 안내](https://developers.openai.com/codex/mcp/)와 [Claude Code MCP 안내](https://code.claude.com/docs/ko/mcp)에 있다.
 - MCP는 호출한 도구와 표준 입출력으로 연결되고 자료는 바통 서버를 통해서만 읽고 쓴다. 시작 인자로 받은 작업 폴더에 한정해 동작하며, 프로젝트 선택에 사용한 경로에서 소스 파일을 읽거나 임의의 SQL을 실행하지 않는다.

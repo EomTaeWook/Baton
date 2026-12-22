@@ -5,7 +5,7 @@ using MySqlConnector;
 
 namespace Baton.Server.Internals
 {
-    // 저장할 DB는 서버 PC에서만 고른다. 팀 서버는 설정 창에서, 이 PC의 로컬 서버는 콘솔에서 바꾼다.
+    // 저장할 DB는 서버를 실행하는 PC에서만 고른다. 앱에서는 서버 선택의 고급 설정에서, 콘솔 서버는 이 명령에서 바꾼다.
     // 같은 작업 폴더의 서버가 실행 중이어도 된다. 저장과 이관은 .workboard.lock으로 겹치지 않고, 이전 DB를 읽은 화면의 저장은 서버가 거부한다.
     internal static class DatabaseSetup
     {
@@ -14,10 +14,15 @@ namespace Baton.Server.Internals
         internal static void Run(string directory)
         {
             var current = OpenCurrent(directory, out var settingsError);
+            var bundled = BundledDatabase.Find();
             var saved = "1";
             if (current.Selection.IsMySql == true)
             {
                 saved = "2";
+                if (current.Selection.ConnectionString == bundled?.ConnectionString)
+                {
+                    saved = "3";
+                }
             }
             if (settingsError.Length > 0)
             {
@@ -30,7 +35,11 @@ namespace Baton.Server.Internals
             }
             Console.WriteLine("1. 로컬 SQLite");
             Console.WriteLine("2. MySQL");
-            TicketStore target = new(directory, ReadSelection(current.Selection, saved));
+            if (bundled != null)
+            {
+                Console.WriteLine("3. 함께 받은 MySQL");
+            }
+            TicketStore target = new(directory, ReadSelection(current.Selection, bundled, saved));
             Console.WriteLine();
             Console.WriteLine($"{target.Selection.Label}에 연결해 자료를 바꾸지 않고 검사합니다.");
             if (settingsError.Length == 0)
@@ -38,6 +47,7 @@ namespace Baton.Server.Internals
                 if (target.Selection.ConnectionString == current.Selection.ConnectionString)
                 {
                     Console.WriteLine(target.InspectTarget(true));
+                    KeepLocal(target);
                     return;
                 }
             }
@@ -55,7 +65,16 @@ namespace Baton.Server.Internals
             }
             Console.WriteLine("전환하고 있습니다. 끝날 때까지 창을 닫지 마세요.");
             Switch(current, target);
+            KeepLocal(target);
             Console.WriteLine($"{target.Selection.Label}로 바꿨습니다. 열려 있는 앱에서는 F5로 새로 고치세요.");
+        }
+
+        private static void KeepLocal(TicketStore selected)
+        {
+            if (selected.Selection.IsMySql == false)
+            {
+                BundledDatabase.KeepLocal(selected.DirectoryPath);
+            }
         }
 
         // 저장된 연결 정보를 열 수 없어도 다른 DB를 골라 복구할 수 있게 한다.
@@ -73,19 +92,26 @@ namespace Baton.Server.Internals
             }
         }
 
-        private static DatabaseSelection ReadSelection(DatabaseSelection current, string savedChoice)
+        private static DatabaseSelection ReadSelection(DatabaseSelection current, DatabaseSelection bundled, string savedChoice)
         {
             var choice = Ask("저장할 DB의 번호", savedChoice);
             if (choice == "1")
             {
                 return new();
             }
+            if (choice == "3")
+            {
+                if (bundled != null)
+                {
+                    return bundled;
+                }
+            }
             if (choice != "2")
             {
-                throw new FormatException("1 또는 2를 입력하세요.");
+                throw new FormatException("표시된 번호를 입력하세요.");
             }
             MySqlConnectionStringBuilder saved = new() { Port = 3306 };
-            if (current.IsMySql == true)
+            if (savedChoice == "2")
             {
                 saved = new(current.ConnectionString);
             }

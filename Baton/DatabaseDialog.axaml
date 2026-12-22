@@ -1,7 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="Baton.TeamServer.DatabaseDialog" Title="{StaticResource Database.Title}"
+        x:Class="Baton.DatabaseDialog" Title="{StaticResource Database.Title}"
         Width="600" Height="680" MinWidth="500" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
+  <Window.Styles>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </Window.Styles>
   <Grid RowDefinitions="Auto,*,Auto">
     <Border BorderThickness="0,0,0,1" BorderBrush="#DFE4ED" Padding="24,17">
       <StackPanel Spacing="6">
@@ -48,7 +53,7 @@
           </Grid>
           <TextBlock Classes="caption" Text="{StaticResource Database.MySqlGuide}"/>
         </StackPanel>
-        <Border Classes="panel">
+        <Border Background="#F3F5F9" CornerRadius="8" Padding="15,12">
           <StackPanel Spacing="6">
             <TextBlock Text="{StaticResource Database.SwitchHeading}" Classes="section"/>
             <TextBlock TextWrapping="Wrap" Text="{StaticResource Database.SwitchGuide}"/>

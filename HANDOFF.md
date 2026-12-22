@@ -2,46 +2,53 @@
 
 ## 현재 상태
 
-로컬·원격 서버 전환을 구현하고 `Baton.slnx`를 Release로 빌드했다. 경고와 오류는 없다. 복사한 `Workspace`로 앱, MCP, 서버를 실행해 확인했으며 결과는 아래 "실행 확인"에 있다. 커밋과 푸시는 사용자가 승인한 것만 한다.
+로컬·원격 서버 전환을 구현하고 `Baton.slnx`를 Release로 빌드했다. 경고와 오류는 없다. Windows 배포는 앱, 서버, MCP를 모두 담은 `Baton.exe` 하나다. 서버만 리눅스에서 따로 켤 수 있다. 결과는 아래 "실행 확인"에 있다. 커밋과 푸시는 사용자가 승인한 것만 한다.
 
 | 모드 | 데이터 접근 경로 |
 | --- | --- |
-| 로컬 | Baton 앱과 Baton.Mcp → 로컬 Baton.Server → DB |
-| 원격 | Baton 앱과 Baton.Mcp → 원격 Baton.Server → DB |
+| 로컬 | 화면과 MCP → 같은 프로그램에 든 서버(`127.0.0.1`) → DB |
+| 원격 | 화면과 MCP → 다른 PC의 `Baton.exe`나 리눅스의 `Baton.Server.dll` → DB |
 
-앱과 MCP에는 DB를 직접 여는 코드가 없다. 서버 연결에 실패해도 우회해서 쓰지 않는다.
+화면과 MCP는 `BoardClient`로만 읽고 저장한다. 서버와 같은 프로세스에 있어도 DB 코드를 직접 부르지 않으며, 서버 연결에 실패해도 우회해서 쓰지 않는다.
 
 ## 사용자가 정한 사항
 
-1. 로컬 서버는 앱이나 MCP가 필요할 때 자동으로 시작한다. 마지막 연결이 끊기고 일정 시간이 지나면 스스로 종료한다.
+1. 로컬 서버는 앱이나 MCP가 필요할 때 자기 프로세스 안에서 자동으로 켠다. 접속이 없으면 스스로 멈춘다.
 2. 서버는 `Dignus.ActorServer`, 앱과 MCP의 클라이언트는 `Dignus.Sockets`로 통신한다. TCP에 JSON 메시지를 싣는다.
 3. 원격 인증은 TLS와 팀 공용 접속 키를 사용한다.
-4. 앱에서는 로컬 서버와 원격 서버만 고른다. DB는 고르지 않는다.
-5. 팀 서버는 설정 창과 트레이가 있는 `Baton.TeamServer.exe`로 켠다. 이때 DB는 묻지 않고 SQLite로 시작한다. MySQL은 필요할 때 창의 고급 설정에서 바꾼다. Windows 서비스와 설치 프로그램은 첫 릴리스에 넣지 않는다.
+4. 서버 선택에서는 로컬 서버와 원격 서버만 고른다. DB는 묻지 않고 SQLite로 시작하며, MySQL은 필요할 때 고급 설정에서 바꾼다.
+5. 서버는 앱에 내장한다. 팀이 함께 쓰려면 앱의 서버 선택에서 다른 PC의 접속을 허용한다. 허용한 동안 창을 닫으면 트레이에 남는다. Windows 서비스와 설치 프로그램은 첫 릴리스에 넣지 않는다.
 6. 4,000자를 넘는 재검수 결과는 이력에 앞부분만 남긴다. 그 결과를 바꾸거나 지우면 이전 전문은 남지 않는다.
-7. 릴리스는 GitHub에 올린다. 버전 태그에 ZIP을 붙이고 안내는 한국어와 영어로 적는다. 앱용 ZIP과 팀 서버용 ZIP을 나눈다.
-8. 앱과 팀 서버의 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 저장소에서 빌드한 앱은 저장소의 `Workspace`를 쓴다.
+7. 릴리스는 GitHub에 올린다. 버전 태그에 ZIP을 붙이고 안내는 한국어와 영어로 적는다. 배포하는 프로그램은 `Baton.exe` 하나다.
+8. 앱의 기본 작업 폴더는 사용자 폴더의 `Baton`이다. 저장소에서 빌드한 앱은 저장소의 `Workspace`를 쓴다.
 9. 바통에는 Eidolon과 같은 조건의 [Baton Source License 1.0](LICENSE)을 적용한다. 무료 사용·수정·재배포를 허용하고 바통 자체의 판매는 제한한다.
+10. 따로 켜는 서버는 EXE로 만들지 않는다. 리눅스에서도 실행되는 `Baton.Server.dll`과 Docker 파일을 둔다.
+11. Docker로 켜는 서버는 MySQL 이미지를 함께 받아 그 DB에 저장한다. 앱에 든 서버와 Docker 없이 켠 서버는 SQLite로 시작한다.
 
 ## 코드 위치
 
 | 기능 | 코드 |
 | --- | --- |
-| 통신 규약 | [ServerProtocol.cs](Baton/Core/ServerProtocol.cs)의 요청·응답과 프레임. 규약을 바꾸면 `Version`을 올린다. 현재 버전은 4이며, 버전이 다르면 서버가 접속을 거부하므로 앱, MCP, 서버를 함께 교체한다. |
+| 통신 규약 | [ServerProtocol.cs](Baton/Core/ServerProtocol.cs)의 요청·응답과 프레임. 규약을 바꾸면 `Version`을 올린다. 현재 버전은 4이며, 버전이 다르면 서버가 접속을 거부하므로 각 PC의 앱과 리눅스 서버를 함께 교체한다. |
 | 클라이언트 | [BoardClient.cs](Baton/Core/BoardClient.cs)가 조회·저장·첨부 전달을 맡고, [ServerConnection.cs](Baton/Core/ServerConnection.cs)가 로컬 서버 시작, 재연결, 오류 구분을 맡는다. |
 | 클라이언트 소켓 | [ServerTlsClient.cs](Baton/Core/ServerTlsClient.cs)가 `Dignus.Sockets`의 `TlsClientBase`로 서버 하나에 연결한다. [PacketCodec.cs](Baton/Core/PacketCodec.cs)가 요청을 프레임으로 보내고 받은 프레임을 자르며, [PacketHandler.cs](Baton/Core/PacketHandler.cs)가 응답을 기다리는 요청에 전달한다. 사용자의 다른 프로젝트에 있는 클라이언트 구조를 참고했다. 응답 종류가 하나이므로 프로토콜 번호와 `ProtocolHandlerMapper`는 사용하지 않는다. |
 | 접속 모드 | [ConnectionSelection.cs](Baton/Core/ConnectionSelection.cs)가 작업 폴더별로 `%LOCALAPPDATA%\Workboard\Connections`에 저장한다. 앱과 MCP가 공유한다. |
-| 서버 시작·종료 | [BoardServer.cs](Baton.Server/Internals/BoardServer.cs)가 서비스를 등록하고 호스트를 시작·종료한다. 콘솔 프로그램([Program.cs](Baton.Server/Program.cs))과 팀 서버 창이 함께 쓴다. [ServerOwnership.cs](Baton.Server/Internals/ServerOwnership.cs)가 작업 폴더마다 서버 하나만 실행하게 한다. 실행 중인 서버는 `.lock` 파일을, 다음 차례인 서버는 `.turn` 파일을 연다. 원격 서버는 자리를 잡거나 포기할 때까지 `.turn`을 계속 열어 두므로, 기다리던 로컬 서버와 새 로컬 서버가 먼저 이어받지 못한다. 원격 서버가 시작하지 못하고 끝나면 Windows가 파일을 닫아 로컬 서버가 다시 시작할 수 있다. |
+| 내장 서버 | 앱 프로젝트가 `Baton.Server`의 소스를 `Program.cs`만 빼고 함께 컴파일한다. [LocalServer.cs](Baton.Server/Internals/LocalServer.cs)가 로컬 전용 서버를 앱이나 MCP의 프로세스 안에서 켠다. 폴더마다 하나이며, 접속이 3분 동안 없으면 멈춘다. 프로세스를 끝내기 전에 `StopAll`로 접수한 저장을 마친다. 서버를 맡은 쪽이 끝나면 남은 쪽이 다음 요청 때 새로 켠다. |
+| MCP | [McpServer.cs](Baton/Mcp/McpServer.cs). `Baton.exe --mcp <작업 폴더>`로 실행하면 화면을 만들지 않고 표준 입출력으로 응답한다. |
+| 서버 시작·종료 | [BoardServer.cs](Baton.Server/Internals/BoardServer.cs)가 서비스를 등록하고 호스트를 시작·종료한다. 내장 서버와 콘솔 서버([Program.cs](Baton.Server/Program.cs))가 함께 쓴다. [ServerOwnership.cs](Baton.Server/Internals/ServerOwnership.cs)가 작업 폴더마다 서버 하나만 실행하게 한다. 실행 중인 서버는 `.lock` 파일을, 다음 차례인 서버는 `.turn` 파일을 연다. 원격 서버는 자리를 잡거나 포기할 때까지 `.turn`을 계속 열어 두므로, 기다리던 로컬 서버와 새 로컬 서버가 먼저 이어받지 못한다. 원격 서버가 시작하지 못하고 끝나면 운영체제가 파일을 닫아 로컬 서버가 다시 시작할 수 있다. |
+| 리눅스 지원 | 콘솔 서버는 `UseAppHost=false`로 만들어 Windows와 리눅스에서 같은 DLL을 쓴다. SQLite는 [TicketStore.Sqlite.cs](Baton.Server/Data/TicketStore.Sqlite.cs)가 `winsqlite3.dll`이나 `libsqlite3.so.0`을 연다. 설정 파일은 [ProtectedFile.cs](Baton/Core/ProtectedFile.cs)가 Windows에서는 DPAPI로, 리눅스에서는 파일 권한(0600)으로 보호한다. 잠금은 [LockFile.cs](Baton.Server/Internals/LockFile.cs)가 맡으며 리눅스에서는 잠금 파일을 지우지 않는다. 프로젝트 경로는 등록하는 PC에서 다듬고 서버는 형식만 본다. `SIGTERM`을 받으면 접수한 저장을 마치고 끝난다. [Dockerfile](Baton.Server/Dockerfile)과 [docker-compose.yaml](Baton.Server/docker-compose.yaml)은 작업 폴더와 설정을 볼륨에 둔다. |
+| 함께 받은 MySQL | [docker-compose.yaml](Baton.Server/docker-compose.yaml)이 `mysql:8.4`를 함께 켜고, 처음 켤 때 암호를 만들어 `mysql-access` 볼륨에 둔다. MySQL의 시작 스크립트가 이 폴더의 소유자를 `mysql`로 바꾸므로 바통 서버는 그룹(1654) 권한으로 암호를 읽는다. [BundledDatabase.cs](Baton.Server/Internals/BundledDatabase.cs)는 `BATON_MYSQL_FOLDER`가 있을 때만 동작하며, 저장된 DB 설정이 없으면 이 MySQL로 바꾼다. 작업 폴더에 SQLite 보드가 있으면 복사하고, 양쪽에 보드가 있으면 서버를 켜지 않고 `--database`로 고르게 한다. `--database`에서 SQLite를 고르면 `.local` 파일을 남겨 다음에 켤 때 되돌리지 않는다. 저장된 설정이 이 MySQL이면 켤 때마다 암호를 지금의 암호 파일에 맞추므로, 다른 서버의 `settings` 백업을 가져와도 접속된다. 서버는 MySQL의 소켓 파일로 접속하므로 포트를 열지 않고 인증서도 준비하지 않는다. |
 | 서버 소켓 | [BoardHost.cs](Baton.Server/Networks/BoardHost.cs)가 접속마다 `ClientActor`를 만든다. [PacketFramer.cs](Baton.Server/Networks/Codecs/PacketFramer.cs)가 요청을 자르고 읽으며, 접속 키를 확인하기 전에는 4096바이트까지만 받는다. |
 | 세션 | [ClientActor.cs](Baton.Server/Clients/ClientActor.cs)가 연결 하나를 맡는다. 받은 요청을 `Clients/State`의 현재 상태에 넘기고, 상태가 `Clients/Handlers`의 핸들러를 고른다. 핸들러가 응답을 보내며, 처리 중 발생한 예외는 `ClientActor`가 오류 응답으로 바꾼다. |
 | 권한 | [ServerAccess.cs](Baton.Server/Internals/ServerAccess.cs). 서버와 같은 계정의 로컬 키는 `Local`, 팀 키는 `Team` 권한이다. 서버 종료는 [AdministrationPacketHandler.cs](Baton.Server/Clients/Handlers/AdministrationPacketHandler.cs)가 `Local`에만 허용한다. |
 | DB 작업 | [BoardService.cs](Baton.Server/Services/BoardService.cs)가 쓰기 액터와 읽기 액터에서 `Baton.Server/Data`의 `TicketStore`를 호출한다. |
-| 서버 선택 화면 | [ServerDialog](Baton/ServerDialog.axaml.cs)의 로컬 서버·원격 서버. DB는 종류만 표시한다. 보드를 읽은 서버만 접속 설정에 저장한다. |
-| 팀 서버 창 | [Baton.TeamServer](Baton.TeamServer/Baton.TeamServer.csproj)가 `Baton.Server`의 소스를 함께 컴파일해 같은 프로세스에서 서버를 켠다. [ServerController.cs](Baton.TeamServer/ServerController.cs)가 시작·정지·DB 확인을 맡고, 창과 트레이 메뉴([App.axaml.cs](Baton.TeamServer/App.axaml.cs))가 그 상태를 보여 준다. 서버가 켜진 뒤에만 작업 폴더와 포트를 `%LOCALAPPDATA%\Workboard\Servers`의 `.settings`에 저장한다([ServerSettings.cs](Baton.Server/Internals/ServerSettings.cs)). 설정, 자동 시작, 중복 실행 확인은 실행 폴더별로 나눈다. DB를 열지 못해도 서버는 켜 두고 창에 이유를 보여 준다. 새 작업 폴더에는 이때 SQLite 보드가 만들어지므로 앱에서 열지 않아도 빈 MySQL로 전환할 수 있다. |
-| 자동 시작 | [AutoStart.cs](Baton.TeamServer/AutoStart.cs)가 `HKCU`의 `Run`에 `--background`를 붙여 등록한다. 이렇게 켜면 문제가 있을 때만 창을 연다. |
-| 기본 작업 폴더 | [DefaultWorkspace.cs](Baton/Core/DefaultWorkspace.cs). 앱과 팀 서버가 함께 쓴다. |
-| DB 설정 | 팀 서버의 [DatabaseDialog](Baton.TeamServer/DatabaseDialog.axaml.cs)와 콘솔의 [DatabaseSetup.cs](Baton.Server/Internals/DatabaseSetup.cs)(`Baton.Server.exe <작업 폴더> --database`)가 DB 검사와 전환을 맡는다. 저장된 암호는 사용자가 고른 경우에만 다시 쓴다. 복사한 뒤 대조나 설정 저장에 실패하면 대상에 자료가 남았다고 안내한다(`TicketStore.SwitchTo`). 실행 중인 서버와는 `.workboard.lock`과 DB 확인(`CheckSelection`)으로 겹치지 않는다. 전환하는 동안의 저장은 기다리지 않고 거부한다. |
-| 화면 문구 | 원본은 [String.xlsx](Design/Excel/String.xlsx)다. 변환 도구가 `Datas/String.json`과 `DataContainer/Generated`를 만든다. [App.axaml.cs](Baton/App.axaml.cs)가 시작할 때 문구를 리소스로 등록하고, 코드는 [StringHelper.cs](Baton/Localization/StringHelper.cs)로 읽는다. 팀 서버도 같은 문구 파일과 코드를 쓴다. |
+| 서버 선택 화면 | [ServerDialog](Baton/ServerDialog.axaml.cs)의 로컬 서버·원격 서버. 보드를 읽은 서버만 접속 설정에 저장한다. |
+| 다른 PC의 접속 | 서버 선택 화면 안의 [TeamServerPanel](Baton/TeamServerPanel.axaml.cs)이 상태를 보여 주고 [ServerController.cs](Baton/ServerController.cs)가 시작·정지·DB 확인을 맡는다. 켜진 뒤에만 작업 폴더와 포트를 `%LOCALAPPDATA%\Workboard\Servers`의 `.settings`에 저장하고, 끄면 다음에 켜지 않도록 표시한다([ServerSettings.cs](Baton.Server/Internals/ServerSettings.cs)). 설정, 자동 시작, 중복 실행 확인은 실행 폴더별로 나눈다. DB를 열지 못해도 접속은 받고 이유를 보여 준다. DB 확인이 겹치면 마지막에 시작한 확인의 결과만 보여 준다. |
+| 트레이와 종료 | [App.axaml.cs](Baton/App.axaml.cs). 접속을 허용한 동안에만 트레이 아이콘을 보이고, 창을 닫으면 숨긴다. 트레이 메뉴에는 열기와 종료만 있다. DB를 전환하는 동안에는 끝내지 않는다. |
+| 자동 시작 | [AutoStart.cs](Baton/AutoStart.cs)가 `HKCU`의 `Run`에 `--background`를 붙여 등록한다. 이렇게 켜면 문제가 있을 때만 창을 열고, 접속을 허용하지 않았으면 바로 끝난다. |
+| 기본 작업 폴더 | [DefaultWorkspace.cs](Baton/Core/DefaultWorkspace.cs) |
+| DB 설정 | 앱의 [DatabaseDialog](Baton/DatabaseDialog.axaml.cs)와 콘솔의 [DatabaseSetup.cs](Baton.Server/Internals/DatabaseSetup.cs)(`dotnet Baton.Server.dll <작업 폴더> --database`)가 DB 검사와 전환을 맡는다. 저장된 암호는 사용자가 고른 경우에만 다시 쓴다. 복사한 뒤 대조나 설정 저장에 실패하면 대상에 자료가 남았다고 안내한다(`TicketStore.SwitchTo`). 실행 중인 서버와는 `.workboard.lock`과 DB 확인(`CheckSelection`)으로 겹치지 않는다. 전환하는 동안의 저장은 기다리지 않고 거부한다. |
+| 화면 문구 | 원본은 [String.xlsx](Design/Excel/String.xlsx)다. 변환 도구가 `Datas/String.json`과 `DataContainer/Generated`를 만든다. [App.axaml.cs](Baton/App.axaml.cs)가 시작할 때 문구를 리소스로 등록하고, 코드는 [StringHelper.cs](Baton/Localization/StringHelper.cs)로 읽는다. |
 
 서버 폴더와 역할은 사용자의 다른 서버 프로젝트를 참고했다. 다음은 다르게 둔 부분이다.
 
@@ -53,7 +60,7 @@
 
 화면 문구는 엑셀에서 관리한다. 문구를 바꾸는 순서는 [화면 문구 바꾸기](Docs/StringData.md)에 있다.
 
-- 앱과 팀 서버 창의 문구를 엑셀에 둔다. `Baton/Core`, 서버, MCP의 문구는 코드에 있다.
+- 앱 화면의 문구를 엑셀에 둔다. `Baton/Core`, 서버, MCP의 문구는 코드에 있다.
 - 상태(`미처리` 등), 우선순위, 역할(`기획` 등)은 DB에 저장하거나 비교에 쓰는 값이라 옮기지 않았다.
 - axaml에서는 `DynamicResource`가 아니라 `StaticResource`를 쓴다. `ScheduleEditor`는 창을 띄우기 전에 `Title`을 읽어 머리글에 넣는다.
 - axaml에서 `Baton.Core`의 형식은 `clr-namespace:Baton.Core;assembly=Baton`으로 지정한다. `using:Baton.Core`로 쓰면 같은 이름의 형식이 있는 `Baton.Server`에 연결돼 목록에 `Baton.Core.Ticket`이 표시된다. 앱 소스만 컴파일하는 도구로는 드러나지 않으므로 실제 `Baton.exe`로 확인한다.
@@ -61,26 +68,22 @@
 
 ## 릴리스
 
-앱, MCP, 서버의 버전은 [Directory.Build.props](Directory.Build.props)에서 함께 정한다. 버전이 같은 파일끼리 배포하므로 통신 규약이 어긋나지 않는다.
+앱과 서버의 버전은 [Directory.Build.props](Directory.Build.props)에서 함께 정한다.
 
-1. 배포할 버전을 `Directory.Build.props`에 적고 커밋한다. 버전은 사용자가 정한다.
+1. 배포할 버전을 `Directory.Build.props`에 적고 `main`에 커밋한다. 릴리스용 브랜치는 만들지 않는다. 버전은 사용자가 정한다.
 2. PowerShell 7에서 `pwsh -File Tools/Packaging/Publish-Windows.ps1`을 실행한다. `.artifacts/Packages/Baton-버전-win-x64`에 릴리스 파일이 생긴다. 같은 이름의 폴더가 있으면 멈춘다. 패키지에 든 라이선스 원문은 ZIP의 `Licenses`에 자동으로 모은다.
-3. 패키지를 추가하거나 올렸으면 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)를 맞춘다. 이 파일과 바통의 [LICENSE](LICENSE)도 두 ZIP에 들어간다.
-4. 그 커밋에 `v버전` 태그를 붙이고 GitHub 릴리스를 만들어 아래 두 파일을 올린다. 릴리스 안내는 한국어와 영어로 같은 내용을 적고 외부 구성 요소 고지를 링크한다.
+3. 패키지를 추가하거나 올렸으면 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)를 맞춘다. 이 파일과 바통의 [LICENSE](LICENSE)도 ZIP에 들어간다.
+4. 그 커밋에 `v버전` 태그를 붙이고 GitHub 릴리스를 만들어 `Baton-버전-win-x64.zip`을 올린다. 릴리스 안내는 한국어와 영어로 같은 내용을 적고 외부 구성 요소 고지를 링크한다.
 
-| 파일 | 내용 |
-| --- | --- |
-| `Baton-버전-win-x64.zip` | `Baton.exe`, `Baton.Mcp.exe`, `Baton.Server.exe`. 앱과 MCP가 같은 폴더의 서버를 켠다. |
-| `Baton.Server-버전-win-x64.zip` | `Baton.TeamServer.exe`. 서버 PC에서는 이것만 받는다. |
-
-- 실행 파일은 모두 .NET을 포함한 win-x64 단일 파일이다. 서명은 하지 않는다. 단일 파일을 만들 때는 앱과 MCP의 서버 프로젝트 참조를 빼고 서버를 따로 만든다.
+- ZIP의 프로그램은 .NET을 포함한 win-x64 단일 파일 `Baton.exe` 하나다. 나머지는 라이선스와 고지다. 서명은 하지 않는다.
+- 리눅스 서버는 릴리스에 올리지 않는다. 사용자가 저장소의 Docker 파일로 만들고 MySQL은 Docker Hub에서 받는다. 만든 이미지를 공개 저장소에 올리는 것은 정하지 않았다.
 - 앱 안에서 업데이트하는 기능은 없다. 새 버전은 사용자가 내려받아 덮어쓴다.
 
 ## 문서
 
 - [README](README.md)는 `D:\Source\Eidolon`의 README와 같은 구성으로 소개, 화면, 설치, MCP 등록, 소스 빌드를 합니다체로 적는다. 라이선스 절은 [LICENSE](LICENSE)의 요약이므로 조건을 바꾸면 함께 고친다. 외부 구성 요소의 라이선스는 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)에 적는다.
 - 자세한 내용은 [사용법](Docs/Usage.md), [MCP 사용법](Docs/Mcp.md), [화면 문구 바꾸기](Docs/StringData.md)에 한다체로 적는다. 이전 README의 내용을 옮겼다.
-- `Docs/images`의 화면은 지어낸 예시 자료로 실제 `Baton.exe`를 실행해 찍었다. 실제 `Workspace`에는 사용자의 자료가 있으므로 그 화면은 넣지 않는다. 팀 서버 화면의 주소와 작업 폴더도 예시 값이다.
+- `Docs/images`의 화면은 지어낸 예시 자료로 실제 `Baton.exe`를 실행해 찍었다. 실제 `Workspace`에는 사용자의 자료가 있으므로 그 화면은 넣지 않는다. `team-server.png`의 주소와 작업 폴더도 예시 값이다.
 
 ## 유지한 동작
 
@@ -105,7 +108,25 @@
 
 확인한 항목은 다음과 같다. 확인 도구는 프로젝트에 넣지 않았다.
 
-- 앱과 MCP 출력 폴더의 서버 파일, 로컬 서버의 창 없는 자동 시작과 유휴 종료, 동시에 처음 접속해도 서버가 하나만 남는 것
+서버를 앱에 내장하고 리눅스를 지원한 뒤에 확인한 것이다.
+
+- 배포한 `Baton.exe` 하나로 MCP의 도구 10개와 조회·등록이 되는 것, 네 개를 동시에 켜도 서버는 하나인 것, 서버를 맡은 쪽을 강제로 끝내거나 정상 종료해도 남은 쪽이 이어받는 것, 앱과 MCP가 서로 이어받는 것, 입력이 끝나면 바로 종료하는 것
+- 실제 화면에서 잘못된 포트와 사용 중인 포트를 거부하는 것, 접속 허용, 다른 앱의 원격 접속, 창을 닫아도 접속이 유지되는 것, 다시 실행하면 기존 창이 열리는 것, 강제 종료 뒤 `--background`로 같은 키와 폴더를 다시 여는 것, 자동 시작 등록·해제, 접속 끄기, 창이 숨은 채 종료하는 것. 트레이 메뉴는 누르지 않고 같은 종료 호출로 확인했다. 외부 접속을 받지 않도록 `127.0.0.1`에만 여는 확인용 빌드를 썼다.
+- 응답하지 않는 MySQL을 확인하는 도중에 SQLite로 전환하면 새 DB의 결과만 보이는 것
+- 리눅스 컨테이너에서 프로젝트·티켓·일정·5MB 첨부의 저장, 충돌과 중복 폴더 거부, 여덟 연결의 동시 저장 120건, 두 번째 서버 거부, 저장 잠금 안내, 저장 중 `docker stop`(응답한 저장이 모두 남고 종료 코드 0), 강제 종료 뒤 저장, 다시 만들어도 접속 키가 같은 것
+- 리눅스에서 인증서를 끝까지 검증하는 MySQL 8.0.46으로 전환, 첨부와 동시 저장, 인증 기관을 모르거나 암호가 틀리거나 MySQL이 꺼졌을 때의 안내
+- 리눅스에 SQLite가 없거나 작업 폴더에 쓸 수 없을 때의 안내
+- `docker-compose.yaml`로 바통 서버와 MySQL 8.4.13을 함께 켜는 것. 이 PC의 Docker에서 확인했다.
+  - 입력 없이 빈 보드로 시작하는 것, 5MB와 60MB 첨부, 충돌 거부, 일정, 여덟 연결의 동시 저장 120건, 다른 컨테이너에서 MySQL 포트에 접속되지 않는 것
+  - 저장 중 `docker compose stop`(응답한 저장이 모두 남고 두 컨테이너의 종료 코드 0), MySQL만 강제 종료했다 켜는 것, 강제 종료 뒤 바통 서버가 먼저 켜지는 것, 컨테이너를 다시 만들어도 접속 키와 자료가 같은 것
+  - SQLite로 바꾸면 다시 켜도 SQLite를 쓰는 것, 함께 받은 MySQL로 돌아오는 것
+  - 다른 서버의 백업(접속 키 포함)을 [사용법](Docs/Usage.md#리눅스-서버)의 명령으로 새 서버에 복원한 뒤 이전 키로 접속되고 300MB, 150MB, 5MB 첨부의 내용이 같은 것, SQLite로 바꾼 뒤 MySQL 없이 서버만 켜는 것
+  - [사용법](Docs/Usage.md#리눅스-서버)의 명령으로 Windows 보드(티켓 24건, 첨부 8개)를 옮기고 백업·복원한 뒤 내용이 같은 것, 양쪽에 보드가 있으면 멈추고 `--database`로 고르면 스스로 다시 켜지는 것, `settings`와 `workspace` 볼륨을 잃어도 MySQL의 보드에 다시 연결하는 것
+- Windows에서 MySQL 8.4.13으로 전환하고 저장하는 것
+
+아래는 서버가 별도 프로그램이던 이전 버전에서 확인한 것이다. 저장, 충돌 검사, 화면 코드는 그대로 쓴다.
+
+- 로컬 서버의 자동 시작과 유휴 종료, 동시에 처음 접속해도 서버가 하나만 남는 것
 - 원격 접속의 잘못된 키 거부, 30MB 첨부 송수신, 4개 연결의 동시 저장, 저장 충돌, 서버 재시작 뒤 재연결
 - 첨부 전송 중 연결 종료, 저장 도중 서버 강제 종료, 응답 제한 시간, 다음 IPv4 주소 시도
 - 다른 로컬 서버가 자리를 기다리거나 로컬 클라이언트가 쉬지 않고 저장하는 중에 원격 서버가 이어받는 것, 이어받지 못하고 끝난 뒤 로컬 서버가 다시 시작되는 것
@@ -121,11 +142,11 @@
 - 첫 첨부의 해시 계산만 실패해도 이미 받은 첨부가 모두 남는 것, DB 설정을 열지 못하는 원격 서버에 연결하지 않는 것, 연결한 뒤에 설정이 깨지면 이유를 안내하고 고치면 다시 조회되는 것
 - 실제 `Baton.exe`에서 로컬 서버와 원격 서버를 오가는 것, 잘못된 포트·키를 거부하고 설정을 저장하지 않는 것, 저장된 키로 다시 연결하는 것, MCP가 같은 서버를 따르는 것. 한 PC에서 확인했다.
 - `--database` 명령이 잘못된 입력·연결 실패·취소에서 설정을 바꾸지 않는 것, 원격 서버가 켜진 채로 깨진 DB 설정을 기존 SQLite로 복구하는 것, 입력한 암호가 콘솔에 보이지 않는 것
-- 팀 서버 창에서 잘못된 경로·포트를 거부하는 것, 없는 폴더는 한 번 더 눌러야 만드는 것, 서버를 켜고 끄기를 되풀이해도 접속 키가 유지되는 것, 포트가 겹쳐 시작하지 못하면 저장한 설정을 바꾸지 않는 것, 창을 닫아도 서버가 유지되고 다시 실행하면 같은 창이 열리는 것, 트레이 아이콘과 메뉴의 열기·켜기·끄기·종료, `--background`로 켜면 문제가 있을 때만 창이 열리는 것, 자동 시작을 등록하고 해제하는 것, 연결할 수 없는 MySQL이 설정돼 있어도 서버를 켜고 이유를 보여 주는 것, 저장된 암호 선택. 외부 접속을 받지 않도록 `127.0.0.1`에만 여는 확인용 빌드로 확인했다.
+- 서버를 켜고 끄기를 되풀이해도 접속 키가 유지되는 것, 포트가 겹쳐 시작하지 못하면 저장한 설정을 바꾸지 않는 것, 저장된 암호 선택
 - 원격 서버가 DB를 열지 못하면 앱이 연결 검사와 연결을 거부하고 접속 설정을 저장하지 않는 것, DB를 고친 뒤에는 연결되는 것
 - 같은 PC의 MySQL 8.0.46과 예시 자료로 확인한 것
   - SQLite를 빈 MySQL로, 그 MySQL을 새 SQLite로 옮긴 뒤 프로젝트, 티켓, 일정, 이력, 첨부의 내용이 원본과 같은 것. 이모지, 줄바꿈, 끝 공백, 6MB 첨부를 포함했다. 기존 보드에는 복사하지 않고 연결하는 것
-  - 팀 서버 창에서 연결 검사, 전환, 저장된 암호로 다시 연결하는 것. 서버를 껐다 켜도 MySQL을 쓰는 것, MySQL이 응답하지 않으면 5초 뒤에 안내하고 되살아나면 다시 확인되는 것. MCP의 조회, 등록, 수정과 지난 `revision` 거부
+  - 화면에서 연결 검사, 전환, 저장된 암호로 다시 연결하는 것. 서버를 껐다 켜도 MySQL을 쓰는 것, MySQL이 응답하지 않으면 5초 뒤에 안내하고 되살아나면 다시 확인되는 것. MCP의 조회, 등록, 수정과 지난 `revision` 거부
   - 틀린 암호, 없는 DB, 다른 자료가 있는 DB, 테이블을 만들 권한이 없는 계정은 이관을 거부하고 설정을 바꾸지 않는 것. 복사 중에 연결이 끊기면 임시 테이블이 남지 않는 것, 복사한 뒤 설정 저장만 실패하면 쓰던 DB가 그대로이고 대상에 자료가 남았다고 안내하는 것
   - 이관한 뒤에는 조회·추가·수정·삭제 권한만 있는 계정으로 티켓과 일정을 쓰는 것
   - 본문이나 이력만 바뀐 티켓과 바뀐 일정의 저장 거부, 한도를 넘는 티켓의 거부, 20MiB 티켓의 등록과 수정, 서버 두 개가 같은 MySQL에 동시에 저장해도 번호가 겹치지 않는 것
@@ -140,15 +161,15 @@
 - 10MiB 메모 5건이 있을 때 주간 배치에서 주를 오가는 동안 .NET 힙이 최대 1.0~1.3GB에서 0.2GB로 줄어든 것(확인 도구로 측정)
 - 문구를 엑셀로 옮기기 전과 후의 화면 260개에서 표시 문구가 같은 것, 엑셀에서 바꾼 문구가 변환·빌드 뒤 앱에 표시되는 것
 - `Docs/StringData.md`의 변환 명령이 PowerShell 5와 7에서 변환 결과가 없거나 갱신되지 않았거나 비어 있으면 빌드 전에 멈추는 것
-- README와 `Docs/Mcp.md`의 MCP 등록 명령이 PowerShell 5와 7에서 공백이 있는 경로도 그대로 저장하는 것, 등록한 서버에 Claude Code가 연결하는 것. 설정 폴더를 따로 만들어 Codex CLI 0.179.0과 Claude Code 2.1.355로 확인했다.
+- `Baton.Mcp.exe`를 등록하던 명령이 PowerShell 5와 7에서 공백이 있는 경로도 그대로 저장하는 것, 등록한 서버에 Claude Code가 연결하는 것. 설정 폴더를 따로 만들어 Codex CLI 0.179.0과 Claude Code 2.1.355로 확인했다.
 - MCP가 알려 주는 도구 10개의 이름과 인수가 `Docs/Mcp.md`의 설명과 같은 것, 프로젝트 이름·폴더·하위 폴더로 티켓을 읽고 다른 프로젝트의 티켓은 거부하는 것. 표준 입출력으로 직접 요청해 확인했다.
-- 릴리스 파일을 저장소 밖에 풀어 설치된 .NET을 쓰지 않고 앱, MCP, 로컬 서버가 동작하는 것, 앱이 사용자 폴더의 `Baton`에 보드를 만드는 것, 팀 서버의 창이 열리는 것
+- 릴리스 파일을 저장소 밖에 풀어 설치된 .NET을 쓰지 않고 동작하는 것, 앱이 사용자 폴더의 `Baton`에 보드를 만드는 것
 
 아직 확인하지 않은 항목은 다음과 같다.
 
-1. 다른 PC에 있는 MySQL의 TLS 인증서 검증, MySQL 8.0이 아닌 버전과 MariaDB
-2. 릴리스한 `Baton.TeamServer.exe`로 서버를 켜고 방화벽 창에서 허용하는 것, 서로 다른 PC 사이의 접속, 차단 규칙을 지우는 명령, 실제로 로그아웃했다가 로그인해 자동으로 시작되는 것
-3. Codex와 Claude Code의 대화에서 `baton` 도구를 부르는 것. Codex는 등록이 저장되는 것까지만 확인했다.
+1. MySQL 8.0과 8.4가 아닌 버전, MariaDB
+2. 배포한 `Baton.exe`에서 접속을 허용하고 방화벽 창에서 승인하는 것, 서로 다른 PC 사이의 접속, 차단 규칙을 지우는 명령, 실제로 로그아웃했다가 로그인해 자동으로 시작되는 것, 실제 리눅스 서버(이 PC의 Docker에서만 확인했다)
+3. Codex와 Claude Code가 `Baton.exe --mcp`에 연결해 대화에서 `baton` 도구를 부르는 것. Claude Code는 등록까지만 확인했다.
 4. GitHub에서 내려받은 파일의 SmartScreen 경고
 
 실제 `Workspace`에는 사용자의 자료가 있으므로 복사한 폴더로 확인한다. 원격 모드로 켠 서버는 실행 파일 위치마다 방화벽 창을 띄우고, 허용하지 않으면 그 위치에 차단 규칙이 남는다. 확인용 서버는 임시 폴더에서 켠다.
@@ -163,9 +184,9 @@
 
 ## 작업 트리
 
-- 작업 루트는 `D:\Source\Workboard`다. 앱의 DB 선택을 서버 선택으로 바꾼 내용, 팀 서버 창, 기본 작업 폴더 변경, 라이선스, 릴리스 준비는 `release-1.0.0` 브랜치에 커밋했다. 푸시, `main` 합치기, 태그와 릴리스는 사용자가 요청한 것만 한다.
+- 작업 루트는 `D:\Source\Workboard`다. 서버와 MCP를 앱에 내장하고 `Baton.TeamServer`와 `Baton.Mcp` 프로젝트를 없앤 것, 리눅스 지원, 함께 받는 MySQL까지 모두 `main`에 있으며 `v1.0.0` 태그로 릴리스한다. 커밋, 푸시, 태그와 릴리스는 사용자가 요청한 것만 한다.
 - GitHub 저장소는 공개 상태다. 비공개 프로젝트의 이름, 실제 티켓과 캡처는 커밋하지 않는다.
-- 기존 `Workboard`와 `Workboard.Mcp` 폴더에는 이전 빌드 산출물이 남아 있다. MCP 등록이 이전 실행 파일을 가리키면 서버를 거치지 않고 DB를 직접 연다. 새 `Baton.Mcp.exe`로 바꿔야 전환이 적용된다.
+- 기존 `Workboard`와 `Workboard.Mcp` 폴더에는 이전 빌드 산출물이 남아 있다. MCP 등록이 이전 실행 파일을 가리키면 서버를 거치지 않고 DB를 직접 연다. `Baton.exe --mcp`로 바꿔야 전환이 적용된다.
 
 ## 작업 규칙
 

@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Baton.TeamServerPanel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#F3F5F9"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="15,12"/>
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="14">
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{StaticResource TeamServer.Title}" Classes="section"/>
+        <Ellipse Grid.Column="1" x:Name="StatusMark" Width="10" Height="10" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" x:Name="StatusText" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </Grid>
+      <TextBlock Classes="caption" Text="{StaticResource TeamServer.Guide}"/>
+    </StackPanel>
+    <Grid ColumnDefinitions="Auto,120,Auto" ColumnSpacing="10">
+      <TextBlock Text="{StaticResource Server.Port}" VerticalAlignment="Center"/>
+      <TextBox Grid.Column="1" x:Name="PortField" AutomationProperties.Name="{StaticResource Server.Port}"/>
+      <Button Grid.Column="2" x:Name="ToggleButton" MinWidth="110" Click="ToggleServer"/>
+    </Grid>
+    <SelectableTextBlock x:Name="Notice" TextWrapping="Wrap"/>
+    <TextBlock x:Name="SharedFolder" Classes="caption"/>
+    <Border x:Name="ConnectionPanel" Classes="panel">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{StaticResource TeamServer.Connection}" Classes="section"/>
+        <TextBlock Classes="caption" Text="{StaticResource TeamServer.ConnectionGuide}"/>
+        <Grid ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+          <TextBlock Text="{StaticResource Server.RemoteAddress}" Classes="caption"/>
+          <SelectableTextBlock Grid.Column="1" Grid.ColumnSpan="2" x:Name="AddressText" TextWrapping="Wrap"/>
+          <TextBlock Grid.Row="1" Text="{StaticResource Server.Port}" Classes="caption"/>
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" x:Name="PortText"/>
+          <TextBlock Grid.Row="2" Text="{StaticResource Server.AccessKey}" Classes="caption"/>
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" x:Name="KeyText" TextWrapping="Wrap"/>
+          <Button Grid.Row="2" Grid.Column="2" VerticalAlignment="Top" Content="{StaticResource TeamServer.CopyKey}" Click="CopyKey"/>
+        </Grid>
+        <TextBlock Classes="caption" Text="{StaticResource TeamServer.FirewallGuide}"/>
+      </StackPanel>
+    </Border>
+    <StackPanel x:Name="RunningOptions" Spacing="6">
+      <CheckBox x:Name="AutoStartOption" Content="{StaticResource TeamServer.AutoStart}"/>
+      <TextBlock Classes="caption" Text="{StaticResource TeamServer.CloseGuide}"/>
+    </StackPanel>
+    <Expander x:Name="AdvancedSettings" Header="{StaticResource TeamServer.Advanced}" HorizontalAlignment="Stretch">
+      <StackPanel Spacing="14">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{StaticResource TeamServer.Board}" Classes="section"/>
+              <SelectableTextBlock x:Name="BoardText" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="CheckButton" VerticalAlignment="Top" Content="{StaticResource TeamServer.CheckAgain}" Click="CheckBoard"/>
+            <Button Grid.Column="2" x:Name="DatabaseButton" VerticalAlignment="Top" Content="{StaticResource TeamServer.ChangeDatabase}" Click="ChangeDatabase"/>
+          </Grid>
+          <TextBlock Classes="caption" Text="{StaticResource TeamServer.DatabaseGuide}"/>
+        </StackPanel>
+        <StackPanel x:Name="KeySettings" Spacing="4">
+          <TextBlock Classes="caption" Text="{StaticResource TeamServer.ResetKeyGuide}"/>
+          <SelectableTextBlock x:Name="IdentityPath" FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+    </Expander>
+  </StackPanel>
+</UserControl>
