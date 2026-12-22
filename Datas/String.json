@@ -2032,5 +2032,23 @@
     "Name": "Server.SharedButton",
     "Kor": "\uACF5\uC720 \uC911  \u25BE",
     "Eng": "Shared  \u25BE"
+  },
+  {
+    "Id": 363,
+    "Name": "App.About",
+    "Kor": "\uBC14\uD1B5 \uC815\uBCF4",
+    "Eng": "About Baton"
+  },
+  {
+    "Id": 364,
+    "Name": "App.Version",
+    "Kor": "\uBC84\uC804 {0}",
+    "Eng": "Version {0}"
+  },
+  {
+    "Id": 365,
+    "Name": "App.Licenses",
+    "Kor": "\uB77C\uC774\uC120\uC2A4 \uBCF4\uAE30",
+    "Eng": "View licenses"
   }
 ]

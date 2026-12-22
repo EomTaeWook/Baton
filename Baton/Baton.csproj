@@ -21,6 +21,10 @@
     <!-- 서버를 앱의 프로세스 안에서 켠다. 콘솔 서버의 Program.cs만 빼고 같은 소스를 컴파일한다. -->
     <Compile Include="../Baton.Server/**/*.cs" Exclude="../Baton.Server/Program.cs;../Baton.Server/bin/**;../Baton.Server/obj/**" Link="Server/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../Datas/*.json" LogicalName="Baton.Datas.%(Filename)%(Extension)" Visible="false" />
+    <!-- 파일 하나로 배포하므로 라이선스를 실행 파일에 넣는다. 패키지에 든 원문은 배포 스크립트가 모아 PackageLicensesPath로 지정한다. -->
+    <EmbeddedResource Include="../LICENSE" LogicalName="Baton.Licenses.1" Visible="false" />
+    <EmbeddedResource Include="../Docs/ThirdPartyNotices.md" LogicalName="Baton.Licenses.2" Visible="false" />
+    <EmbeddedResource Include="$(PackageLicensesPath)" LogicalName="Baton.Licenses.3" Visible="false" Condition="'$(PackageLicensesPath)' != ''" />
     <AvaloniaResource Include="Assets/**" />
     <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
       <_Parameter1>windows</_Parameter1>

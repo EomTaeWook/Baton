@@ -35,6 +35,7 @@ namespace Baton
                 Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling - 24);
                 Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling - 48);
             }
+            VersionItem.Header = StringHelper.Format("App.Version", typeof(MainWindow).Assembly.GetName().Version.ToString(3));
             _store = new(directory, new ConnectionSelection());
             StatusFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllStages") }.Concat(Ticket.Statuses.Select(Ticket.StageLabelFor)).ToArray();
             PriorityFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllPriorities") }.Concat(Ticket.Priorities).ToArray();
@@ -353,6 +354,18 @@ namespace Baton
                     throw new InvalidOperationException(StringHelper.GetString("Board.LocalFolderRequired"));
                 }
                 await LoadBoard(new BoardClient(directory, ConnectionSelection.Load(directory)));
+            }
+            catch (Exception exception)
+            {
+                ShowError(exception);
+            }
+        }
+
+        private void ShowLicenses(object sender, RoutedEventArgs arguments)
+        {
+            try
+            {
+                LicenseText.Open();
             }
             catch (Exception exception)
             {

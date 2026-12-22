@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# GitHub 릴리스에 올릴 ZIP을 만든다. 프로그램은 앱, 서버, MCP가 모두 들어 있는 Baton.exe 하나다. 업로드는 하지 않는다.
+# GitHub 릴리스에 올릴 Baton.exe를 만든다. 앱, 서버, MCP, .NET과 라이선스가 모두 이 파일 하나에 들어 있다. 업로드는 하지 않는다.
 # 리눅스에서 쓰는 서버는 여기서 만들지 않는다. Baton.Server/Dockerfile을 쓴다.
 [CmdletBinding()]
 param(
@@ -34,58 +34,58 @@ if (Test-Path -LiteralPath $outputDirectoryPath) {
 $buildDirectoryPath = [System.IO.Path]::Combine($outputDirectoryPath, 'build')
 $dotnetArtifactPath = [System.IO.Path]::Combine($buildDirectoryPath, 'dotnet-artifacts')
 
-function Publish-Application([string]$destinationPath) {
-    $projectPath = [System.IO.Path]::Combine($workspaceRootPath, 'Baton', 'Baton.csproj')
-    $publishDirectoryPath = [System.IO.Path]::Combine($buildDirectoryPath, 'publish')
-    $publishArguments = @('publish', $projectPath, '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true', '--output', $publishDirectoryPath, '--artifacts-path', $dotnetArtifactPath, '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:EnableCompressionInSingleFile=true', '-p:DebugType=embedded')
-    & dotnet @publishArguments | Out-Host
+$projectPath = [System.IO.Path]::Combine($workspaceRootPath, 'Baton', 'Baton.csproj')
+$publishDirectoryPath = [System.IO.Path]::Combine($buildDirectoryPath, 'publish')
+$packageLicensesPath = [System.IO.Path]::Combine($buildDirectoryPath, 'PackageLicenses.txt')
+$executablePath = [System.IO.Path]::Combine($outputDirectoryPath, 'Baton.exe')
+# 복원과 publish에 같은 값을 써야 실제로 들어가는 패키지의 라이선스를 모은다.
+$commonArguments = @('--runtime', 'win-x64', '--artifacts-path', $dotnetArtifactPath, '-p:SelfContained=true', '-p:PublishSingleFile=true')
+
+function Invoke-Dotnet([string[]]$arguments) {
+    & dotnet @arguments | Out-Host
     if ($LASTEXITCODE -ne 0) {
-        throw "publish에 실패했습니다. 종료 코드: $LASTEXITCODE"
+        throw "dotnet $($arguments[0])에 실패했습니다. 종료 코드: $LASTEXITCODE"
     }
-    # SkiaSharp와 HarfBuzzSharp는 네이티브 디버그 기호를 EXE 옆에 남긴다.
-    $publishedNames = @(Get-ChildItem -LiteralPath $publishDirectoryPath -Force | Where-Object { $_.Extension -ne '.pdb' } | ForEach-Object Name)
-    if (($publishedNames -join ', ') -ne 'Baton.exe') {
-        throw "publish 결과가 단일 EXE가 아닙니다: $($publishedNames -join ', ')"
-    }
-    [System.IO.File]::Copy([System.IO.Path]::Combine($publishDirectoryPath, 'Baton.exe'), [System.IO.Path]::Combine($destinationPath, 'Baton.exe'), $false)
 }
 
-# 빌드에 쓴 패키지에 들어 있던 라이선스와 고지 원문을 모은다. 패키지를 바꿔도 목록을 따로 고치지 않는다.
-function Copy-Licenses([string]$destinationPath) {
+# 빌드에 쓴 패키지에 들어 있던 라이선스와 고지 원문을 한 파일로 모은다. 패키지를 바꿔도 목록을 따로 고치지 않는다. 같은 원문은 한 번만 넣는다.
+function Write-PackageLicenses {
     $assetsPath = [System.IO.Path]::Combine($dotnetArtifactPath, 'obj', 'Baton', 'project.assets.json')
     $assets = [System.IO.File]::ReadAllText($assetsPath) | ConvertFrom-Json -AsHashtable
     $packageRootPath = @($assets.packageFolders.Keys)[0]
     $packagePaths = @($assets.libraries.Values | Where-Object { $_.type -eq 'package' } | ForEach-Object { $_.path })
     $runtimePaths = @($assets.project.frameworks.Values | ForEach-Object { $_['downloadDependencies'] } | Where-Object { $_ -and $_.name -eq 'Microsoft.NETCore.App.Runtime.win-x64' } | ForEach-Object { "$($_.name.ToLowerInvariant())/$($_.version.Trim('[', ']').Split(',')[0].Trim())" })
     if ($runtimePaths.Count -eq 0) {
-        throw "Baton.exe에 포함한 .NET 런타임을 찾을 수 없습니다: $assetsPath"
+        throw "Baton.exe에 포함할 .NET 런타임을 찾을 수 없습니다: $assetsPath"
     }
-    foreach ($packagePath in ($packagePaths + $runtimePaths | Sort-Object -Unique)) {
+    $licenses = foreach ($packagePath in ($packagePaths + $runtimePaths | Sort-Object -Unique)) {
         # 다른 운영체제용 네이티브 파일은 배포하지 않는다.
         if ($packagePath -match '\.nativeassets\.(linux|macos|webassembly)/') {
             continue
         }
-        $licenseFiles = @(Get-ChildItem -LiteralPath ([System.IO.Path]::Combine($packageRootPath, $packagePath)) -File | Where-Object { $_.Name -match '^(licen[sc]e|third-?party-?notices?)(\.|$)' })
-        foreach ($licenseFile in $licenseFiles) {
-            $licenseDirectoryPath = [System.IO.Path]::Combine($destinationPath, 'Licenses', $packagePath.Replace('/', '-'))
-            $null = [System.IO.Directory]::CreateDirectory($licenseDirectoryPath)
-            [System.IO.File]::Copy($licenseFile.FullName, [System.IO.Path]::Combine($licenseDirectoryPath, $licenseFile.Name), $true)
+        Get-ChildItem -LiteralPath ([System.IO.Path]::Combine($packageRootPath, $packagePath)) -File | Where-Object { $_.Name -match '^(licen[sc]e|third-?party-?notices?)(\.|$)' } | ForEach-Object {
+            [pscustomobject]@{ Name = "$packagePath/$($_.Name)"; Text = [System.IO.File]::ReadAllText($_.FullName).ReplaceLineEndings("`n").Trim() }
         }
     }
+    $separator = '=' * 80
+    $sections = $licenses | Group-Object -Property Text -CaseSensitive | ForEach-Object { "$separator`n$($_.Group.Name -join "`n")`n$separator`n`n$($_.Name)`n" }
+    [System.IO.File]::WriteAllText($packageLicensesPath, ($sections -join "`n`n"))
 }
 
-$packageDirectoryPath = [System.IO.Path]::Combine($outputDirectoryPath, 'Baton')
-$archivePath = [System.IO.Path]::Combine($outputDirectoryPath, "Baton-$applicationVersion-win-x64.zip")
 Push-Location -LiteralPath $workspaceRootPath
 try {
-    $null = [System.IO.Directory]::CreateDirectory($packageDirectoryPath)
-    Publish-Application $packageDirectoryPath
-    Copy-Licenses $packageDirectoryPath
-    [System.IO.File]::Copy([System.IO.Path]::Combine($workspaceRootPath, 'LICENSE'), [System.IO.Path]::Combine($packageDirectoryPath, 'LICENSE'), $false)
-    [System.IO.File]::Copy([System.IO.Path]::Combine($workspaceRootPath, 'Docs', 'ThirdPartyNotices.md'), [System.IO.Path]::Combine($packageDirectoryPath, 'ThirdPartyNotices.md'), $false)
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($packageDirectoryPath, $archivePath)
+    $null = [System.IO.Directory]::CreateDirectory($buildDirectoryPath)
+    Invoke-Dotnet (@('restore', $projectPath) + $commonArguments)
+    Write-PackageLicenses
+    Invoke-Dotnet (@('publish', $projectPath, '--no-restore', '--configuration', 'Release', '--output', $publishDirectoryPath, '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:EnableCompressionInSingleFile=true', '-p:DebugType=embedded', "-p:PackageLicensesPath=$packageLicensesPath") + $commonArguments)
+    # SkiaSharp와 HarfBuzzSharp는 네이티브 디버그 기호를 EXE 옆에 남긴다.
+    $publishedNames = @(Get-ChildItem -LiteralPath $publishDirectoryPath -Force | Where-Object { $_.Extension -ne '.pdb' } | ForEach-Object Name)
+    if (($publishedNames -join ', ') -ne 'Baton.exe') {
+        throw "publish 결과가 단일 EXE가 아닙니다: $($publishedNames -join ', ')"
+    }
+    [System.IO.File]::Copy([System.IO.Path]::Combine($publishDirectoryPath, 'Baton.exe'), $executablePath, $false)
 } finally {
     Pop-Location
 }
 Write-Output "릴리스 태그: v$applicationVersion"
-Write-Output "릴리스 파일: $archivePath"
+Write-Output "릴리스 파일: $executablePath"

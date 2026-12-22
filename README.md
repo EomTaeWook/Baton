@@ -70,9 +70,9 @@
 
 ### Windows에 설치하기
 
-1. [최신 릴리스](https://github.com/EomTaeWook/Baton/releases/latest)의 **Assets**에서 `Baton-버전-win-x64.zip`을 내려받습니다. 함께 보이는 `Source code`는 앱을 실행하는 데 필요하지 않습니다.
-2. ZIP의 압축을 앱을 계속 둘 새 폴더에 풉니다. 예를 들어 `C:\Apps\Baton`입니다. 나중에 폴더를 옮기면 MCP 등록과 팀 접속 설정을 다시 해야 합니다.
-3. 압축을 푼 폴더의 `Baton.exe`를 실행합니다. 실행 파일에 서명이 없어 Windows SmartScreen 경고가 나올 수 있습니다. 위 릴리스에서 받은 파일이면 **추가 정보 → 실행**을 누르세요.
+1. [최신 릴리스](https://github.com/EomTaeWook/Baton/releases/latest)의 **Assets**에서 `Baton.exe`를 내려받습니다. 이 파일 하나만 있으면 됩니다. 함께 보이는 `Source code`는 앱을 실행하는 데 필요하지 않습니다.
+2. `Baton.exe`를 앱을 계속 둘 폴더로 옮깁니다. 예를 들어 `C:\Apps\Baton`입니다. 나중에 다른 폴더로 옮기면 MCP 등록과 팀 접속 설정을 다시 해야 합니다.
+3. 옮긴 `Baton.exe`를 실행합니다. 실행 파일에 서명이 없어 브라우저가 내려받을 때 확인을 요구하거나 Windows SmartScreen 경고가 나올 수 있습니다. 위 릴리스에서 받은 파일이면 브라우저에서는 파일을 유지하고, SmartScreen에서는 **추가 정보 → 실행**을 누르세요.
 4. 화면 가운데의 **프로젝트 등록**을 누릅니다. 프로젝트 이름과 작업할 소스가 있는 폴더를 지정하고 **등록**을 누르면 설치가 끝납니다. 프로젝트를 더 추가할 때는 상단의 **등록**을 누르세요. 팀의 보드에 접속만 할 PC에서는 이 단계를 건너뜁니다.
 
 티켓과 캡처는 **작업 폴더**인 `C:\Users\사용자이름\Baton`에 저장합니다. `Baton.exe`가 있는 폴더나 위에서 등록한 프로젝트 폴더와는 다른 곳입니다. 작업 폴더를 바꾸려면 PowerShell에서 실행 파일 뒤에 경로를 붙여 실행하세요. 바로 가기의 **대상**에 같은 경로를 붙여 두면 매번 입력하지 않아도 됩니다.
@@ -125,7 +125,7 @@ C:\Apps\Baton\Baton.exe "D:\QA\Tickets"
    docker compose version
    ```
 
-2. 각 PC에 설치할 바통과 같은 버전의 저장소를 내려받습니다. `v1.0.0`은 내려받은 ZIP 이름에 있는 버전으로 바꾸세요. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. `detached HEAD` 안내가 나와도 그대로 진행하면 됩니다.
+2. 각 PC에 설치할 바통과 같은 버전의 저장소를 내려받습니다. `v1.0.0`은 내려받은 릴리스의 버전으로 바꾸세요. 설치한 바통의 버전은 앱 왼쪽 위 **바통**을 누르면 나옵니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. `detached HEAD` 안내가 나와도 그대로 진행하면 됩니다.
 
    ```sh
    git clone https://github.com/EomTaeWook/Baton.git
@@ -173,7 +173,7 @@ docker compose -f Baton.Server/docker-compose.yaml up -d --build
 새 버전으로 바꿀 때는 다음 순서를 따릅니다. 티켓과 설정, MCP 등록은 그대로 남습니다.
 
 1. 바통 창과 Codex, Claude Code를 닫습니다. 다른 PC의 접속을 허용했다면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 누릅니다.
-2. 새 ZIP을 기존 폴더에 덮어쓰고 `Baton.exe`를 실행합니다. 팀이 함께 쓴다면 서버와 모든 PC를 같은 버전으로 바꾸세요.
+2. 새 `Baton.exe`를 기존 파일에 덮어쓰고 실행합니다. 내려받은 파일 이름이 `Baton (1).exe`처럼 다르면 `Baton.exe`로 바꾼 뒤 덮어쓰세요. 팀이 함께 쓴다면 서버와 모든 PC를 같은 버전으로 바꾸세요.
 
 내 PC에 저장한 보드를 백업하거나 다른 PC로 옮길 때는 앱과 MCP를 닫고 작업 폴더의 `tickets.sqlite3`와 `attachments` 폴더를 함께 복사합니다. 옮길 때는 새 PC에서 바통을 처음 실행하기 전에 작업 폴더에 넣으세요.
 
@@ -181,7 +181,7 @@ docker compose -f Baton.Server/docker-compose.yaml up -d --build
 
 1. 접속을 허용했다면 **Windows에 로그인할 때 자동으로 시작**의 선택을 풀고 **접속 끄기**를 누릅니다.
 2. MCP를 등록했다면 사용하는 도구에 맞게 `codex mcp remove baton` 또는 `claude mcp remove baton --scope user`를 실행합니다.
-3. 바통과 Codex, Claude Code를 닫고 ZIP에서 풀었던 `Baton.exe`, `LICENSE`, `ThirdPartyNotices.md`, `Licenses` 폴더를 지웁니다.
+3. 바통과 Codex, Claude Code를 닫고 `Baton.exe`를 지웁니다. 1.0.0의 ZIP에서 푼 `LICENSE`, `ThirdPartyNotices.md`, `Licenses` 폴더가 있으면 함께 지웁니다.
 4. 접속 키와 연결 설정까지 지우려면 `%LOCALAPPDATA%\Workboard` 폴더를, 티켓과 캡처까지 지우려면 작업 폴더의 `tickets.sqlite3`와 `attachments` 폴더를 지웁니다. 지운 자료는 되살릴 수 없으므로 필요하면 먼저 백업하세요.
 
 ### 설치가 안 될 때
@@ -261,4 +261,4 @@ pwsh -File Tools/Packaging/Publish-Windows.ps1
 - 바통 자체와 이를 상당 부분 기반으로 한 수정·재포장·개명 앱의 판매·대여·유료 배포는 저작권자의 별도 서면 허가가 필요합니다.
 - 사용자가 등록하거나 내보낸 티켓·일정·캡처와 DB에는 판매 제한을 적용하지 않습니다. 자료의 권리 확인과 접근 관리, 백업은 사용자 책임입니다.
 
-정확한 조건은 [LICENSE](LICENSE)를 따릅니다. 함께 배포하는 외부 구성 요소에는 각각의 라이선스가 적용되며, 목록은 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)에 있습니다.
+정확한 조건은 [LICENSE](LICENSE)를 따릅니다. 함께 배포하는 외부 구성 요소에는 각각의 라이선스가 적용되며, 목록은 [외부 구성 요소 고지](Docs/ThirdPartyNotices.md)에 있습니다. 모든 라이선스 원문은 `Baton.exe`에 들어 있으며, 앱 왼쪽 위 **바통 → 라이선스 보기**로 볼 수 있습니다.

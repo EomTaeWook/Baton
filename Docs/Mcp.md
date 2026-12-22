@@ -6,12 +6,12 @@ Codex와 Claude Code에 바통 MCP 서버를 등록하면 대화에서 티켓과
 
 ## 등록하기
 
-[README](../README.md#설치와-시작)의 순서대로 릴리스의 압축을 풀고 앱을 한 번 실행해 작업 폴더를 만든 뒤 등록한다. 등록할 때 필요한 값은 두 가지다.
+[README](../README.md#설치와-시작)의 순서대로 `Baton.exe`를 내려받아 한 번 실행해 작업 폴더를 만든 뒤 등록한다. 등록할 때 필요한 값은 두 가지다.
 
-- 실행 파일은 압축을 푼 폴더의 `Baton.exe`다. 앱과 같은 파일이며 첫 번째 인수로 `--mcp`를 붙이면 창 없이 MCP 서버로 동작한다.
+- 실행 파일은 내려받아 둔 `Baton.exe`다. 앱과 같은 파일이며 첫 번째 인수로 `--mcp`를 붙이면 창 없이 MCP 서버로 동작한다.
 - 두 번째 인수는 앱에서 여는 작업 폴더의 절대 경로다. 기본값은 사용자 폴더의 `Baton`이다. 공백이 있어도 인수 하나로 전달한다.
 
-아래 명령은 압축을 푼 폴더의 PowerShell에서 실행한다. `$PWD`는 현재 폴더, `$HOME`은 사용자 폴더의 전체 경로로 바뀌어 저장된다. 소스에서 빌드했다면 저장소 루트에서 실행하고 `$PWD\Baton.exe`를 `$PWD\Baton\bin\Release\net10.0\Baton.exe`로, `$HOME\Baton`을 `$PWD\Workspace`로 바꾼다.
+아래 명령은 `Baton.exe`가 있는 폴더의 PowerShell에서 실행한다. `$PWD`는 현재 폴더, `$HOME`은 사용자 폴더의 전체 경로로 바뀌어 저장된다. 소스에서 빌드했다면 저장소 루트에서 실행하고 `$PWD\Baton.exe`를 `$PWD\Baton\bin\Release\net10.0\Baton.exe`로, `$HOME\Baton`을 `$PWD\Workspace`로 바꾼다.
 
 ### Codex
 
@@ -20,7 +20,7 @@ codex mcp add baton -- "$PWD\Baton.exe" --mcp "$HOME\Baton"
 codex mcp get baton
 ```
 
-두 번째 명령에 방금 등록한 실행 파일과 작업 폴더가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. 압축을 `C:\Apps\Baton`에 풀었으면 다음 내용이 들어간다.
+두 번째 명령에 방금 등록한 실행 파일과 작업 폴더가 표시되는지 확인한다. 설정은 사용자 폴더의 `.codex\config.toml`에 저장되며 Codex CLI, ChatGPT 데스크톱 앱, IDE 확장이 함께 쓴다. `Baton.exe`를 `C:\Apps\Baton`에 두었으면 다음 내용이 들어간다.
 
 ```toml
 [mcp_servers.baton]
