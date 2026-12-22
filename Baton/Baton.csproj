@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Product>Baton</Product>
+    <AssemblyTitle>바통</AssemblyTitle>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Workspace/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Dignus.Sockets" Version="2.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 로컬 서버 실행 파일을 앱 폴더에 함께 둔다. DB 패키지는 서버 프로젝트에만 둔다. -->
+    <ProjectReference Include="../Baton.Server/Baton.Server.csproj" />
+    <ProjectReference Include="../DataContainer/DataContainer.csproj" />
+    <EmbeddedResource Include="../Datas/*.json" LogicalName="Baton.Datas.%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+</Project>

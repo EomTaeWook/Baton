@@ -1,0 +1,1802 @@
+[
+  {
+    "Id": 1,
+    "Name": "App.Name",
+    "Kor": "\uBC14\uD1B5",
+    "Eng": "Baton"
+  },
+  {
+    "Id": 2,
+    "Name": "Common.Cancel",
+    "Kor": "\uCDE8\uC18C",
+    "Eng": "Cancel"
+  },
+  {
+    "Id": 3,
+    "Name": "Common.Save",
+    "Kor": "\uC800\uC7A5",
+    "Eng": "Save"
+  },
+  {
+    "Id": 4,
+    "Name": "Common.Register",
+    "Kor": "\uB4F1\uB85D",
+    "Eng": "Register"
+  },
+  {
+    "Id": 5,
+    "Name": "Common.Edit",
+    "Kor": "\uD3B8\uC9D1",
+    "Eng": "Edit"
+  },
+  {
+    "Id": 6,
+    "Name": "Common.Clear",
+    "Kor": "\uBE44\uC6B0\uAE30",
+    "Eng": "Clear"
+  },
+  {
+    "Id": 7,
+    "Name": "Common.Calendar",
+    "Kor": "\uB2EC\uB825",
+    "Eng": "Calendar"
+  },
+  {
+    "Id": 8,
+    "Name": "Common.Unassigned",
+    "Kor": "\uBBF8\uC9C0\uC815",
+    "Eng": "Unassigned"
+  },
+  {
+    "Id": 9,
+    "Name": "Common.NotEntered",
+    "Kor": "\uBBF8\uC785\uB825",
+    "Eng": "Not entered"
+  },
+  {
+    "Id": 10,
+    "Name": "Common.Count",
+    "Kor": "{0}\uAC74",
+    "Eng": "{0}"
+  },
+  {
+    "Id": 11,
+    "Name": "Common.TeamSchedule",
+    "Kor": "\uD300 \uC77C\uC815",
+    "Eng": "Team schedule"
+  },
+  {
+    "Id": 12,
+    "Name": "Common.Unscheduled",
+    "Kor": "\uC77C\uC815 \uBBF8\uC815",
+    "Eng": "Unscheduled"
+  },
+  {
+    "Id": 13,
+    "Name": "Common.DatesUndecided",
+    "Kor": "\uB0A0\uC9DC \uBBF8\uC815",
+    "Eng": "No dates"
+  },
+  {
+    "Id": 14,
+    "Name": "Common.ThisWeek",
+    "Kor": "\uC774\uBC88 \uC8FC",
+    "Eng": "This week"
+  },
+  {
+    "Id": 15,
+    "Name": "Common.History",
+    "Kor": "\uCC98\uB9AC \uC774\uB825",
+    "Eng": "History"
+  },
+  {
+    "Id": 16,
+    "Name": "Common.Before",
+    "Kor": "\uC218\uC815 \uC804",
+    "Eng": "Before"
+  },
+  {
+    "Id": 17,
+    "Name": "Common.After",
+    "Kor": "\uC218\uC815 \uD6C4",
+    "Eng": "After"
+  },
+  {
+    "Id": 18,
+    "Name": "Common.ClearFilters",
+    "Kor": "\uD544\uD130 \uCD08\uAE30\uD654",
+    "Eng": "Clear filters"
+  },
+  {
+    "Id": 19,
+    "Name": "Weekday.Sunday",
+    "Kor": "\uC77C",
+    "Eng": "Sun"
+  },
+  {
+    "Id": 20,
+    "Name": "Weekday.Monday",
+    "Kor": "\uC6D4",
+    "Eng": "Mon"
+  },
+  {
+    "Id": 21,
+    "Name": "Weekday.Tuesday",
+    "Kor": "\uD654",
+    "Eng": "Tue"
+  },
+  {
+    "Id": 22,
+    "Name": "Weekday.Wednesday",
+    "Kor": "\uC218",
+    "Eng": "Wed"
+  },
+  {
+    "Id": 23,
+    "Name": "Weekday.Thursday",
+    "Kor": "\uBAA9",
+    "Eng": "Thu"
+  },
+  {
+    "Id": 24,
+    "Name": "Weekday.Friday",
+    "Kor": "\uAE08",
+    "Eng": "Fri"
+  },
+  {
+    "Id": 25,
+    "Name": "Weekday.Saturday",
+    "Kor": "\uD1A0",
+    "Eng": "Sat"
+  },
+  {
+    "Id": 26,
+    "Name": "Board.List",
+    "Kor": "\uBAA9\uB85D",
+    "Eng": "List"
+  },
+  {
+    "Id": 27,
+    "Name": "Board.Board",
+    "Kor": "\uBCF4\uB4DC",
+    "Eng": "Board"
+  },
+  {
+    "Id": 28,
+    "Name": "Board.LargeText",
+    "Kor": "\uD070 \uAE00\uC528",
+    "Eng": "Large text"
+  },
+  {
+    "Id": 29,
+    "Name": "Board.LargeTextTip",
+    "Kor": "\uBAA9\uB85D\u00B7\uBCF8\uBB38\u00B7\uD3B8\uC9D1\uCC3D \uAE00\uC790 \uD06C\uAE30 \uC804\uD658",
+    "Eng": "Change the text size in lists, details and editors"
+  },
+  {
+    "Id": 30,
+    "Name": "Board.Refresh",
+    "Kor": "\uC0C8\uB85C \uACE0\uCE68",
+    "Eng": "Refresh"
+  },
+  {
+    "Id": 31,
+    "Name": "Board.RefreshTip",
+    "Kor": "\uD2F0\uCF13\uACFC \uC77C\uC815 \uB2E4\uC2DC \uC77D\uAE30 (F5)",
+    "Eng": "Reload tickets and schedules (F5)"
+  },
+  {
+    "Id": 32,
+    "Name": "Board.ChangeDataFolder",
+    "Kor": "\uB370\uC774\uD130 \uD3F4\uB354 \uBCC0\uACBD",
+    "Eng": "Change data folder"
+  },
+  {
+    "Id": 33,
+    "Name": "Board.ChooseDataFolder",
+    "Kor": "\uBC14\uD1B5 \uB370\uC774\uD130 \uD3F4\uB354 \uC120\uD0DD",
+    "Eng": "Choose the Baton data folder"
+  },
+  {
+    "Id": 34,
+    "Name": "Board.LocalFolderRequired",
+    "Kor": "\uD30C\uC77C\uC744 \uC800\uC7A5\uD560 \uC218 \uC788\uB294 \uB85C\uCEEC \uD3F4\uB354\uB97C \uC120\uD0DD\uD558\uC138\uC694.",
+    "Eng": "Choose a local folder where files can be saved."
+  },
+  {
+    "Id": 35,
+    "Name": "Board.ResizeTip",
+    "Kor": "\uB4DC\uB798\uADF8\uD574 \uBAA9\uB85D\uACFC \uC0C1\uC138 \uB108\uBE44 \uC870\uC808",
+    "Eng": "Drag to resize the list and details"
+  },
+  {
+    "Id": 36,
+    "Name": "Search.Placeholder",
+    "Kor": "\uAC80\uC0C9",
+    "Eng": "Search"
+  },
+  {
+    "Id": 37,
+    "Name": "Search.Tip",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8, \uD2F0\uCF13 \uBC88\uD638, \uC81C\uBAA9, \uBCF8\uBB38, \uB2F4\uB2F9\uC790, \uD300, \uB0A0\uC9DC\uB85C \uAC80\uC0C9",
+    "Eng": "Search by project, ticket number, title, text, assignee, team or date"
+  },
+  {
+    "Id": 38,
+    "Name": "Filter.AllProjects",
+    "Kor": "\uC804\uCCB4 \uD504\uB85C\uC81D\uD2B8",
+    "Eng": "All projects"
+  },
+  {
+    "Id": 39,
+    "Name": "Filter.Project",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uD544\uD130",
+    "Eng": "Project filter"
+  },
+  {
+    "Id": 40,
+    "Name": "Filter.AllProjectsTip",
+    "Kor": "\uBAA8\uB4E0 \uD504\uB85C\uC81D\uD2B8\uC758 \uD2F0\uCF13\uACFC \uC77C\uC815\uC744 \uD568\uAED8 \uD45C\uC2DC\uD569\uB2C8\uB2E4.",
+    "Eng": "Shows tickets and schedules from every project."
+  },
+  {
+    "Id": 41,
+    "Name": "Filter.AllStages",
+    "Kor": "\uBAA8\uB4E0 \uC0C1\uD0DC",
+    "Eng": "All stages"
+  },
+  {
+    "Id": 42,
+    "Name": "Filter.AllPriorities",
+    "Kor": "\uBAA8\uB4E0 \uC6B0\uC120\uC21C\uC704",
+    "Eng": "All priorities"
+  },
+  {
+    "Id": 43,
+    "Name": "Filter.AllBuilds",
+    "Kor": "\uBAA8\uB4E0 \uBE4C\uB4DC",
+    "Eng": "All builds"
+  },
+  {
+    "Id": 44,
+    "Name": "Filter.Period",
+    "Kor": "\uC77C\uC815 \uAE30\uAC04",
+    "Eng": "Schedule period"
+  },
+  {
+    "Id": 45,
+    "Name": "Filter.AllPeriods",
+    "Kor": "\uC804\uCCB4 \uAE30\uAC04",
+    "Eng": "Any time"
+  },
+  {
+    "Id": 46,
+    "Name": "Filter.Today",
+    "Kor": "\uC624\uB298",
+    "Eng": "Today"
+  },
+  {
+    "Id": 47,
+    "Name": "Filter.ThisMonth",
+    "Kor": "\uC774\uBC88 \uB2EC",
+    "Eng": "This month"
+  },
+  {
+    "Id": 48,
+    "Name": "Sort.Label",
+    "Kor": "\uD2F0\uCF13 \uC815\uB82C",
+    "Eng": "Sort tickets"
+  },
+  {
+    "Id": 49,
+    "Name": "Sort.Number",
+    "Kor": "\uBC88\uD638\uC21C",
+    "Eng": "By number"
+  },
+  {
+    "Id": 50,
+    "Name": "Sort.PriorityDescending",
+    "Kor": "\uC6B0\uC120\uC21C\uC704 \uB192\uC740 \uC21C",
+    "Eng": "Highest priority first"
+  },
+  {
+    "Id": 51,
+    "Name": "Sort.PriorityAscending",
+    "Kor": "\uC6B0\uC120\uC21C\uC704 \uB0AE\uC740 \uC21C",
+    "Eng": "Lowest priority first"
+  },
+  {
+    "Id": 52,
+    "Name": "Ticket.Label",
+    "Kor": "\uD2F0\uCF13",
+    "Eng": "Ticket"
+  },
+  {
+    "Id": 53,
+    "Name": "Ticket.New",
+    "Kor": "\uC0C8 \uD2F0\uCF13",
+    "Eng": "New ticket"
+  },
+  {
+    "Id": 54,
+    "Name": "Ticket.Edit",
+    "Kor": "\uD2F0\uCF13 \uD3B8\uC9D1",
+    "Eng": "Edit ticket"
+  },
+  {
+    "Id": 55,
+    "Name": "Ticket.Register",
+    "Kor": "\uD2F0\uCF13 \uB4F1\uB85D",
+    "Eng": "Register ticket"
+  },
+  {
+    "Id": 56,
+    "Name": "Ticket.Open",
+    "Kor": "\uD2F0\uCF13 \uC0C1\uC138 \uBCF4\uAE30",
+    "Eng": "View ticket details"
+  },
+  {
+    "Id": 57,
+    "Name": "Ticket.Count",
+    "Kor": "\uD2F0\uCF13 {0}\uAC74",
+    "Eng": "{0} tickets"
+  },
+  {
+    "Id": 58,
+    "Name": "Ticket.TotalCount",
+    "Kor": "\uC804\uCCB4 {0}\uAC74",
+    "Eng": "{0} total"
+  },
+  {
+    "Id": 59,
+    "Name": "Ticket.NoMatch",
+    "Kor": "\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD2F0\uCF13\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "No tickets match the filters."
+  },
+  {
+    "Id": 60,
+    "Name": "Ticket.Empty",
+    "Kor": "\uC0C8 \uD2F0\uCF13\uC744 \uB4F1\uB85D\uD558\uC138\uC694.",
+    "Eng": "Register a new ticket."
+  },
+  {
+    "Id": 61,
+    "Name": "Ticket.EmptyStage",
+    "Kor": "\uD2F0\uCF13 \uC5C6\uC74C",
+    "Eng": "No tickets"
+  },
+  {
+    "Id": 62,
+    "Name": "Ticket.SelectHint",
+    "Kor": "\uD2F0\uCF13\uC744 \uC120\uD0DD\uD558\uBA74 \uC0C1\uC138 \uB0B4\uC6A9\uC744 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Select a ticket to see its details."
+  },
+  {
+    "Id": 63,
+    "Name": "Ticket.CurrentAssignee",
+    "Kor": "\uD604\uC7AC \uB2F4\uB2F9  {0}",
+    "Eng": "Current assignee  {0}"
+  },
+  {
+    "Id": 64,
+    "Name": "Ticket.ReviewPassed",
+    "Kor": "\uAC80\uC218 \uC644\uB8CC",
+    "Eng": "Verified"
+  },
+  {
+    "Id": 65,
+    "Name": "Ticket.FoundBuildValue",
+    "Kor": "\uBC1C\uACAC \uBE4C\uB4DC  {0}",
+    "Eng": "Found in  {0}"
+  },
+  {
+    "Id": 66,
+    "Name": "Ticket.FixedBuildValue",
+    "Kor": "\uC218\uC815 \uBE4C\uB4DC  {0}",
+    "Eng": "Fixed in  {0}"
+  },
+  {
+    "Id": 67,
+    "Name": "Ticket.TitleRequired",
+    "Kor": "\uC81C\uBAA9 (\uD544\uC218)",
+    "Eng": "Title (required)"
+  },
+  {
+    "Id": 68,
+    "Name": "Ticket.TitlePlaceholder",
+    "Kor": "\uC5B4\uB5A4 \uD654\uBA74\uC5D0\uC11C \uBB34\uC5C7\uC774 \uC798\uBABB\uB418\uC5C8\uB098\uC694?",
+    "Eng": "Which screen has the problem, and what went wrong?"
+  },
+  {
+    "Id": 69,
+    "Name": "Ticket.TitleMissing",
+    "Kor": "\uC81C\uBAA9\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a title."
+  },
+  {
+    "Id": 70,
+    "Name": "Ticket.Priority",
+    "Kor": "\uC6B0\uC120\uC21C\uC704",
+    "Eng": "Priority"
+  },
+  {
+    "Id": 71,
+    "Name": "Ticket.FoundBuild",
+    "Kor": "\uBC1C\uACAC \uBE4C\uB4DC",
+    "Eng": "Found in build"
+  },
+  {
+    "Id": 72,
+    "Name": "Ticket.FoundBuildPlaceholder",
+    "Kor": "\uBC84\uC804 \uB610\uB294 \uB0A0\uC9DC",
+    "Eng": "Version or date"
+  },
+  {
+    "Id": 73,
+    "Name": "Ticket.FixedBuild",
+    "Kor": "\uC218\uC815 \uBE4C\uB4DC",
+    "Eng": "Fixed in build"
+  },
+  {
+    "Id": 74,
+    "Name": "Ticket.FixedBuildPlaceholder",
+    "Kor": "\uAC80\uC218\uD560 \uBE4C\uB4DC",
+    "Eng": "Build to verify"
+  },
+  {
+    "Id": 75,
+    "Name": "Ticket.Actual",
+    "Kor": "\uD604\uC0C1",
+    "Eng": "Actual result"
+  },
+  {
+    "Id": 76,
+    "Name": "Ticket.ActualPlaceholder",
+    "Kor": "\uD654\uBA74\uC5D0 \uB098\uD0C0\uB09C \uBB38\uC81C\uC640 \uC601\uD5A5\uC744 \uC801\uC73C\uC138\uC694.",
+    "Eng": "Describe the problem on the screen and its impact."
+  },
+  {
+    "Id": 77,
+    "Name": "Ticket.Steps",
+    "Kor": "\uC7AC\uD604 \uC21C\uC11C",
+    "Eng": "Steps to reproduce"
+  },
+  {
+    "Id": 78,
+    "Name": "Ticket.StepsPlaceholder",
+    "Kor": "\uC2DC\uC791 \uC870\uAC74\uBD80\uD130 \uBB38\uC81C\uAC00 \uC0DD\uAE30\uB294 \uC870\uC791\uAE4C\uC9C0",
+    "Eng": "From the starting conditions to the action that causes the problem"
+  },
+  {
+    "Id": 79,
+    "Name": "Ticket.Expected",
+    "Kor": "\uAE30\uB300 \uACB0\uACFC",
+    "Eng": "Expected result"
+  },
+  {
+    "Id": 80,
+    "Name": "Ticket.ExpectedPlaceholder",
+    "Kor": "\uC7AC\uAC80\uC218\uC5D0\uC11C \uD655\uC778\uD560 \uAE30\uC900",
+    "Eng": "What to check when verifying"
+  },
+  {
+    "Id": 81,
+    "Name": "Ticket.Fix",
+    "Kor": "\uC218\uC815 \uB0B4\uC6A9",
+    "Eng": "Fix"
+  },
+  {
+    "Id": 82,
+    "Name": "Ticket.FixPlaceholder",
+    "Kor": "\uC5B4\uB514\uB97C \uC5B4\uB5BB\uAC8C \uC218\uC815\uD588\uB098\uC694?",
+    "Eng": "What did you change, and how?"
+  },
+  {
+    "Id": 83,
+    "Name": "Ticket.Review",
+    "Kor": "\uC7AC\uAC80\uC218 \uACB0\uACFC",
+    "Eng": "Verification result"
+  },
+  {
+    "Id": 84,
+    "Name": "Ticket.ReviewInput",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uBC0F QA \uAC80\uC218 \uACB0\uACFC",
+    "Eng": "Planning review and QA result"
+  },
+  {
+    "Id": 85,
+    "Name": "Ticket.ReviewPlaceholder",
+    "Kor": "\uD655\uC778\uD55C \uBE4C\uB4DC\uC640 \uACB0\uACFC, \uBC18\uB824 \uC0AC\uC720\uB098 \uB0A8\uC544 \uC788\uB294 \uC99D\uC0C1",
+    "Eng": "Checked build and result, reason for rejection or remaining symptoms"
+  },
+  {
+    "Id": 86,
+    "Name": "Ticket.WorkNotes",
+    "Kor": "\uC791\uC5C5 \uBC94\uC704\uC640 \uCC38\uACE0 \uD30C\uC77C (\uC120\uD0DD)",
+    "Eng": "Scope and reference files (optional)"
+  },
+  {
+    "Id": 87,
+    "Name": "Ticket.WorkNotesPlaceholder",
+    "Kor": "\uBC14\uAFC0 \uBD80\uBD84\uACFC \uC720\uC9C0\uD560 \uB3D9\uC791, \uBA3C\uC800 \uBCFC \uD30C\uC77C \uACBD\uB85C\uC640 \uD568\uC218\uBA85, \uC544\uC9C1 \uD655\uC778\uC774 \uD544\uC694\uD55C \uC810\uC744 \uC801\uC73C\uC138\uC694.",
+    "Eng": "Describe what to change and what to keep, the files and functions to read first, and anything still to be confirmed."
+  },
+  {
+    "Id": 88,
+    "Name": "Ticket.SaveFailed",
+    "Kor": "\uC800\uC7A5\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not save. {0}"
+  },
+  {
+    "Id": 89,
+    "Name": "Stage.AfterSave",
+    "Kor": "\uC800\uC7A5 \uD6C4 \uB2E8\uACC4",
+    "Eng": "Stage after saving"
+  },
+  {
+    "Id": 90,
+    "Name": "Stage.NextOwner",
+    "Kor": "\uC800\uC7A5 \uD6C4 \uB2F4\uB2F9  {0}",
+    "Eng": "Assignee after saving  {0}"
+  },
+  {
+    "Id": 91,
+    "Name": "Stage.NoNextOwner",
+    "Kor": "\uC885\uB8CC \uD6C4 \uB2F4\uB2F9 \uC5C6\uC74C",
+    "Eng": "No assignee after closing"
+  },
+  {
+    "Id": 92,
+    "Name": "Stage.Keep",
+    "Kor": "{0} \uC720\uC9C0",
+    "Eng": "Keep {0}"
+  },
+  {
+    "Id": 93,
+    "Name": "Stage.StartDevelopment",
+    "Kor": "\uAC1C\uBC1C \uC2DC\uC791",
+    "Eng": "Start development"
+  },
+  {
+    "Id": 94,
+    "Name": "Stage.RequestReview",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC694\uCCAD",
+    "Eng": "Request planning review"
+  },
+  {
+    "Id": 95,
+    "Name": "Stage.RequestQa",
+    "Kor": "QA \uAC80\uC218 \uC694\uCCAD",
+    "Eng": "Request QA"
+  },
+  {
+    "Id": 96,
+    "Name": "Stage.PassQa",
+    "Kor": "\uAC80\uC218 \uD1B5\uACFC",
+    "Eng": "Pass QA"
+  },
+  {
+    "Id": 97,
+    "Name": "Stage.Reopen",
+    "Kor": "\uC7AC\uC624\uD508",
+    "Eng": "Reopen"
+  },
+  {
+    "Id": 98,
+    "Name": "Stage.ReturnToWaiting",
+    "Kor": "\uAC1C\uBC1C \uB300\uAE30\uB85C \uB418\uB3CC\uB9AC\uAE30",
+    "Eng": "Return to waiting for development"
+  },
+  {
+    "Id": 99,
+    "Name": "Stage.ReopenToWaiting",
+    "Kor": "\uC7AC\uC624\uD508  \u2192  \uAC1C\uBC1C \uB300\uAE30",
+    "Eng": "Reopen  \u2192  Waiting for development"
+  },
+  {
+    "Id": 100,
+    "Name": "Stage.RejectToWaiting",
+    "Kor": "\uBC18\uB824  \u2192  \uAC1C\uBC1C \uB300\uAE30",
+    "Eng": "Reject  \u2192  Waiting for development"
+  },
+  {
+    "Id": 101,
+    "Name": "Stage.FixedToReview",
+    "Kor": "\uC218\uC815 \uC644\uB8CC  \u2192  \uAE30\uD68D \uD655\uC778",
+    "Eng": "Fixed  \u2192  Planning review"
+  },
+  {
+    "Id": 102,
+    "Name": "Stage.ReviewedToQa",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC644\uB8CC  \u2192  QA \uAC80\uC218",
+    "Eng": "Planning review done  \u2192  QA"
+  },
+  {
+    "Id": 103,
+    "Name": "Stage.PassedToClosed",
+    "Kor": "\uAC80\uC218 \uD1B5\uACFC  \u2192  \uC885\uB8CC",
+    "Eng": "QA passed  \u2192  Closed"
+  },
+  {
+    "Id": 104,
+    "Name": "Stage.Unknown",
+    "Kor": "\uC54C \uC218 \uC5C6\uB294 \uC0C1\uD0DC\uC785\uB2C8\uB2E4. {0}",
+    "Eng": "Unknown status. {0}"
+  },
+  {
+    "Id": 105,
+    "Name": "Role.Heading",
+    "Kor": "\uB2F4\uB2F9\uC790\uC640 \uB2E8\uACC4\uBCC4 \uC77C\uC815",
+    "Eng": "Assignees and stage schedule"
+  },
+  {
+    "Id": 106,
+    "Name": "Role.Label",
+    "Kor": "\uC5ED\uD560",
+    "Eng": "Role"
+  },
+  {
+    "Id": 107,
+    "Name": "Role.Assignee",
+    "Kor": "\uB2F4\uB2F9\uC790",
+    "Eng": "Assignee"
+  },
+  {
+    "Id": 108,
+    "Name": "Role.Planning",
+    "Kor": "\uAE30\uD68D \uBC1C\uD589",
+    "Eng": "Planning"
+  },
+  {
+    "Id": 109,
+    "Name": "Role.Development",
+    "Kor": "\uAC1C\uBC1C",
+    "Eng": "Development"
+  },
+  {
+    "Id": 110,
+    "Name": "Role.Review",
+    "Kor": "\uAE30\uD68D \uD655\uC778",
+    "Eng": "Planning review"
+  },
+  {
+    "Id": 111,
+    "Name": "Role.Qa",
+    "Kor": "QA",
+    "Eng": "QA"
+  },
+  {
+    "Id": 112,
+    "Name": "Role.Planner",
+    "Kor": "\uBC1C\uD589 \uAE30\uD68D\uC790",
+    "Eng": "Planner"
+  },
+  {
+    "Id": 113,
+    "Name": "Role.Developer",
+    "Kor": "\uAC1C\uBC1C \uB2F4\uB2F9\uC790",
+    "Eng": "Developer"
+  },
+  {
+    "Id": 114,
+    "Name": "Role.Reviewer",
+    "Kor": "\uAE30\uD68D \uD655\uC778\uC790",
+    "Eng": "Planning reviewer"
+  },
+  {
+    "Id": 115,
+    "Name": "Role.Tester",
+    "Kor": "QA \uB2F4\uB2F9\uC790",
+    "Eng": "QA assignee"
+  },
+  {
+    "Id": 116,
+    "Name": "Role.SameAsPlanner",
+    "Kor": "\uAE30\uD68D\uC790\uC640 \uB3D9\uC77C",
+    "Eng": "Same as planner"
+  },
+  {
+    "Id": 117,
+    "Name": "Role.PlanningStart",
+    "Kor": "\uAE30\uD68D \uC2DC\uC791\uC77C",
+    "Eng": "Planning start date"
+  },
+  {
+    "Id": 118,
+    "Name": "Role.PlanningStartCalendar",
+    "Kor": "\uAE30\uD68D \uC2DC\uC791\uC77C \uB2EC\uB825",
+    "Eng": "Planning start date calendar"
+  },
+  {
+    "Id": 119,
+    "Name": "Role.PlanningEnd",
+    "Kor": "\uAE30\uD68D \uC885\uB8CC\uC77C",
+    "Eng": "Planning end date"
+  },
+  {
+    "Id": 120,
+    "Name": "Role.PlanningEndCalendar",
+    "Kor": "\uAE30\uD68D \uC885\uB8CC\uC77C \uB2EC\uB825",
+    "Eng": "Planning end date calendar"
+  },
+  {
+    "Id": 121,
+    "Name": "Role.DevelopmentStart",
+    "Kor": "\uAC1C\uBC1C \uC2DC\uC791\uC77C",
+    "Eng": "Development start date"
+  },
+  {
+    "Id": 122,
+    "Name": "Role.DevelopmentStartCalendar",
+    "Kor": "\uAC1C\uBC1C \uC2DC\uC791\uC77C \uB2EC\uB825",
+    "Eng": "Development start date calendar"
+  },
+  {
+    "Id": 123,
+    "Name": "Role.DevelopmentEnd",
+    "Kor": "\uAC1C\uBC1C \uC885\uB8CC\uC77C",
+    "Eng": "Development end date"
+  },
+  {
+    "Id": 124,
+    "Name": "Role.DevelopmentEndCalendar",
+    "Kor": "\uAC1C\uBC1C \uC885\uB8CC\uC77C \uB2EC\uB825",
+    "Eng": "Development end date calendar"
+  },
+  {
+    "Id": 125,
+    "Name": "Role.ReviewStart",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC2DC\uC791\uC77C",
+    "Eng": "Planning review start date"
+  },
+  {
+    "Id": 126,
+    "Name": "Role.ReviewStartCalendar",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC2DC\uC791\uC77C \uB2EC\uB825",
+    "Eng": "Planning review start date calendar"
+  },
+  {
+    "Id": 127,
+    "Name": "Role.ReviewEnd",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC885\uB8CC\uC77C",
+    "Eng": "Planning review end date"
+  },
+  {
+    "Id": 128,
+    "Name": "Role.ReviewEndCalendar",
+    "Kor": "\uAE30\uD68D \uD655\uC778 \uC885\uB8CC\uC77C \uB2EC\uB825",
+    "Eng": "Planning review end date calendar"
+  },
+  {
+    "Id": 129,
+    "Name": "Role.QaStart",
+    "Kor": "QA \uC2DC\uC791\uC77C",
+    "Eng": "QA start date"
+  },
+  {
+    "Id": 130,
+    "Name": "Role.QaStartCalendar",
+    "Kor": "QA \uC2DC\uC791\uC77C \uB2EC\uB825",
+    "Eng": "QA start date calendar"
+  },
+  {
+    "Id": 131,
+    "Name": "Role.QaEnd",
+    "Kor": "QA \uC885\uB8CC\uC77C",
+    "Eng": "QA end date"
+  },
+  {
+    "Id": 132,
+    "Name": "Role.QaEndCalendar",
+    "Kor": "QA \uC885\uB8CC\uC77C \uB2EC\uB825",
+    "Eng": "QA end date calendar"
+  },
+  {
+    "Id": 133,
+    "Name": "Role.Guide",
+    "Kor": "\uAE30\uD68D \uD655\uC778\uC790\uB97C \uBE44\uC6B0\uBA74 \uBC1C\uD589 \uAE30\uD68D\uC790\uAC00 \uB9E1\uC2B5\uB2C8\uB2E4. \uAC1C\uBC1C \uB0A0\uC9DC\uB97C \uB458 \uB2E4 \uBE44\uC6B0\uBA74 \uD2F0\uCF13 \uC804\uCCB4 \uAE30\uAC04\uC744 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
+    "Eng": "If the planning reviewer is blank, the planner reviews. If both development dates are blank, the whole ticket period applies."
+  },
+  {
+    "Id": 134,
+    "Name": "WorkCard.Label",
+    "Kor": "AI \uC791\uC5C5 \uCE74\uB4DC",
+    "Eng": "AI work card"
+  },
+  {
+    "Id": 135,
+    "Name": "WorkCard.Tip",
+    "Kor": "\uC804\uB2EC\uD560 \uB0B4\uC6A9\uC744 \uBA3C\uC800 \uD655\uC778\uD569\uB2C8\uB2E4.",
+    "Eng": "Check the content before handing it over."
+  },
+  {
+    "Id": 136,
+    "Name": "WorkCard.Back",
+    "Kor": "\uB3CC\uC544\uAC00\uAE30",
+    "Eng": "Back"
+  },
+  {
+    "Id": 137,
+    "Name": "WorkCard.Copy",
+    "Kor": "\uC791\uC5C5 \uCE74\uB4DC \uBCF5\uC0AC",
+    "Eng": "Copy work card"
+  },
+  {
+    "Id": 138,
+    "Name": "WorkCard.CopyHint",
+    "Kor": "\uC804\uB2EC\uD560 \uB0B4\uC6A9\uC744 \uD655\uC778\uD558\uC138\uC694. \uBCF5\uC0AC\uC5D0\uB294 \uCEA1\uCC98 \uD30C\uC77C\uC758 \uACBD\uB85C\uAC00 \uD3EC\uD568\uB429\uB2C8\uB2E4.",
+    "Eng": "Check the content before handing it over. The copy includes the capture file paths."
+  },
+  {
+    "Id": 139,
+    "Name": "WorkCard.Missing",
+    "Kor": "\uC804\uB2EC \uC804 \uD655\uC778\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. {0}",
+    "Eng": "Check these before handing over. {0}"
+  },
+  {
+    "Id": 140,
+    "Name": "WorkCard.Copied",
+    "Kor": "\uD074\uB9BD\uBCF4\uB4DC\uC5D0 \uBCF5\uC0AC\uD588\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Copied to the clipboard."
+  },
+  {
+    "Id": 141,
+    "Name": "WorkCard.CopyManually",
+    "Kor": "\uBCF8\uBB38\uC744 \uC120\uD0DD\uD574 \uC9C1\uC811 \uBCF5\uC0AC\uD558\uC138\uC694.",
+    "Eng": "Select the text and copy it yourself."
+  },
+  {
+    "Id": 142,
+    "Name": "WorkCard.CopyFailed",
+    "Kor": "\uBCF5\uC0AC\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uBCF8\uBB38\uC744 \uC120\uD0DD\uD574 \uC9C1\uC811 \uBCF5\uC0AC\uD558\uC138\uC694.",
+    "Eng": "Could not copy. Select the text and copy it yourself."
+  },
+  {
+    "Id": 143,
+    "Name": "Evidence.FileType",
+    "Kor": "\uD654\uBA74 \uCEA1\uCC98",
+    "Eng": "Screen captures"
+  },
+  {
+    "Id": 144,
+    "Name": "Evidence.Previous",
+    "Kor": "\uC774\uC804 \uCEA1\uCC98",
+    "Eng": "Previous capture"
+  },
+  {
+    "Id": 145,
+    "Name": "Evidence.Next",
+    "Kor": "\uB2E4\uC74C \uCEA1\uCC98",
+    "Eng": "Next capture"
+  },
+  {
+    "Id": 146,
+    "Name": "Evidence.Expand",
+    "Kor": "\uD06C\uAC8C \uBCF4\uAE30",
+    "Eng": "Enlarge"
+  },
+  {
+    "Id": 147,
+    "Name": "Evidence.ExpandShort",
+    "Kor": "\uD655\uB300",
+    "Eng": "Zoom"
+  },
+  {
+    "Id": 148,
+    "Name": "Evidence.ExpandTip",
+    "Kor": "\uCEA1\uCC98 \uD06C\uAC8C \uBCF4\uAE30",
+    "Eng": "Enlarge capture"
+  },
+  {
+    "Id": 149,
+    "Name": "Evidence.Add",
+    "Kor": "\uCD94\uAC00",
+    "Eng": "Add"
+  },
+  {
+    "Id": 150,
+    "Name": "Evidence.AddTip",
+    "Kor": "\uCEA1\uCC98 \uCD94\uAC00",
+    "Eng": "Add captures"
+  },
+  {
+    "Id": 151,
+    "Name": "Evidence.AddTitle",
+    "Kor": "{0} \uCEA1\uCC98 \uCD94\uAC00",
+    "Eng": "Add captures: {0}"
+  },
+  {
+    "Id": 152,
+    "Name": "Evidence.Remove",
+    "Kor": "\uC81C\uC678",
+    "Eng": "Remove"
+  },
+  {
+    "Id": 153,
+    "Name": "Evidence.RemoveTip",
+    "Kor": "\uD604\uC7AC \uCEA1\uCC98\uB97C \uBAA9\uB85D\uC5D0\uC11C\uB9CC \uC81C\uC678",
+    "Eng": "Remove this capture from the list only"
+  },
+  {
+    "Id": 154,
+    "Name": "Evidence.Empty",
+    "Kor": "\uCCA8\uBD80\uB41C \uCEA1\uCC98\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "No captures attached."
+  },
+  {
+    "Id": 155,
+    "Name": "Evidence.FileMissing",
+    "Kor": "\uCEA1\uCC98 \uD30C\uC77C\uC744 \uCC3E\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "The capture file was not found."
+  },
+  {
+    "Id": 156,
+    "Name": "Evidence.Unreadable",
+    "Kor": "\uCEA1\uCC98 \uC774\uBBF8\uC9C0\uB97C \uC77D\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "The capture image could not be read."
+  },
+  {
+    "Id": 157,
+    "Name": "Evidence.PickerFailed",
+    "Kor": "\uD30C\uC77C \uC120\uD0DD \uCC3D\uC744 \uC5F4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Could not open the file picker."
+  },
+  {
+    "Id": 158,
+    "Name": "Evidence.AlreadyAdded",
+    "Kor": "\uC774\uBBF8 \uCCA8\uBD80\uB41C \uCEA1\uCC98\uC785\uB2C8\uB2E4.",
+    "Eng": "This capture is already attached."
+  },
+  {
+    "Id": 159,
+    "Name": "Evidence.Invalid",
+    "Kor": "\uC774\uBBF8\uC9C0 {0}\uAC1C\uB97C \uC5F4 \uC218 \uC5C6\uC5B4 \uC81C\uC678\uD588\uC2B5\uB2C8\uB2E4. PNG \uB610\uB294 JPG \uD30C\uC77C\uC744 \uC120\uD0DD\uD558\uC138\uC694.",
+    "Eng": "{0} images could not be opened and were left out. Choose PNG or JPG files."
+  },
+  {
+    "Id": 160,
+    "Name": "Evidence.PreviousButton",
+    "Kor": "\u2190 \uC774\uC804",
+    "Eng": "\u2190 Previous"
+  },
+  {
+    "Id": 161,
+    "Name": "Evidence.PreviousTip",
+    "Kor": "\uC774\uC804 \uCEA1\uCC98 (\u2190)",
+    "Eng": "Previous capture (\u2190)"
+  },
+  {
+    "Id": 162,
+    "Name": "Evidence.NextButton",
+    "Kor": "\uB2E4\uC74C \u2192",
+    "Eng": "Next \u2192"
+  },
+  {
+    "Id": 163,
+    "Name": "Evidence.NextTip",
+    "Kor": "\uB2E4\uC74C \uCEA1\uCC98 (\u2192)",
+    "Eng": "Next capture (\u2192)"
+  },
+  {
+    "Id": 164,
+    "Name": "Evidence.Close",
+    "Kor": "\uB2EB\uAE30  Esc",
+    "Eng": "Close  Esc"
+  },
+  {
+    "Id": 165,
+    "Name": "Evidence.CloseTip",
+    "Kor": "\uD655\uB300 \uCC3D \uB2EB\uAE30 (Esc)",
+    "Eng": "Close the enlarged view (Esc)"
+  },
+  {
+    "Id": 166,
+    "Name": "Team.Label",
+    "Kor": "\uD300",
+    "Eng": "Team"
+  },
+  {
+    "Id": 167,
+    "Name": "Team.Required",
+    "Kor": "\uD300 (\uD544\uC218)",
+    "Eng": "Team (required)"
+  },
+  {
+    "Id": 168,
+    "Name": "Team.Select",
+    "Kor": "\uD300 \uC120\uD0DD",
+    "Eng": "Choose team"
+  },
+  {
+    "Id": 169,
+    "Name": "Team.FilterTip",
+    "Kor": "\uBAA9\uB85D, \uBCF4\uB4DC\uC640 \uC77C\uC815\uC5D0 \uD45C\uC2DC\uD560 \uD300",
+    "Eng": "Team to show in the list, board and schedule"
+  },
+  {
+    "Id": 170,
+    "Name": "Team.All",
+    "Kor": "\uBAA8\uB4E0 \uD300",
+    "Eng": "All teams"
+  },
+  {
+    "Id": 171,
+    "Name": "Team.None",
+    "Kor": "\uD300 \uBBF8\uC9C0\uC815",
+    "Eng": "No team"
+  },
+  {
+    "Id": 172,
+    "Name": "Team.Clear",
+    "Kor": "\uBBF8\uC9C0\uC815",
+    "Eng": "Unassign"
+  },
+  {
+    "Id": 173,
+    "Name": "Team.ClearLabel",
+    "Kor": "\uD300 \uBE44\uC6B0\uAE30",
+    "Eng": "Clear team"
+  },
+  {
+    "Id": 174,
+    "Name": "Team.ClearTip",
+    "Kor": "\uD300\uC744 \uBBF8\uC9C0\uC815\uC73C\uB85C \uBCC0\uACBD",
+    "Eng": "Remove the team"
+  },
+  {
+    "Id": 175,
+    "Name": "Team.Placeholder",
+    "Kor": "\uC120\uD0DD \uB610\uB294 \uC9C1\uC811 \uC785\uB825",
+    "Eng": "Choose or type"
+  },
+  {
+    "Id": 176,
+    "Name": "Team.Tip",
+    "Kor": "\uAE30\uC874 \uD300\uC744 \uC120\uD0DD\uD558\uAC70\uB098 \uC0C8 \uD300 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Choose an existing team or enter a new team name."
+  },
+  {
+    "Id": 177,
+    "Name": "Team.Missing",
+    "Kor": "\uC77C\uC815\uC744 \uAD00\uB9AC\uD560 \uD300\uC744 \uC120\uD0DD\uD558\uAC70\uB098 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Choose or enter the team that owns this schedule."
+  },
+  {
+    "Id": 178,
+    "Name": "Date.Start",
+    "Kor": "\uC2DC\uC791\uC77C",
+    "Eng": "Start date"
+  },
+  {
+    "Id": 179,
+    "Name": "Date.StartRequired",
+    "Kor": "\uC2DC\uC791\uC77C (\uD544\uC218)",
+    "Eng": "Start date (required)"
+  },
+  {
+    "Id": 180,
+    "Name": "Date.StartCalendar",
+    "Kor": "\uC2DC\uC791\uC77C \uB2EC\uB825",
+    "Eng": "Start date calendar"
+  },
+  {
+    "Id": 181,
+    "Name": "Date.ClearStart",
+    "Kor": "\uC2DC\uC791\uC77C \uBE44\uC6B0\uAE30",
+    "Eng": "Clear start date"
+  },
+  {
+    "Id": 182,
+    "Name": "Date.Due",
+    "Kor": "\uB9C8\uAC10\uC77C",
+    "Eng": "Due date"
+  },
+  {
+    "Id": 183,
+    "Name": "Date.End",
+    "Kor": "\uC885\uB8CC\uC77C",
+    "Eng": "End date"
+  },
+  {
+    "Id": 184,
+    "Name": "Date.CalendarFor",
+    "Kor": "{0} \uB2EC\uB825",
+    "Eng": "{0} calendar"
+  },
+  {
+    "Id": 185,
+    "Name": "Date.ClearFor",
+    "Kor": "{0} \uBE44\uC6B0\uAE30",
+    "Eng": "Clear {0}"
+  },
+  {
+    "Id": 186,
+    "Name": "Date.EndPlaceholder",
+    "Kor": "\uBE44\uC6B0\uBA74 \uB2F9\uC77C",
+    "Eng": "Same day if blank"
+  },
+  {
+    "Id": 187,
+    "Name": "Date.StartMissing",
+    "Kor": "\uC77C\uC815 \uC2DC\uC791\uC77C\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter the schedule start date."
+  },
+  {
+    "Id": 188,
+    "Name": "Date.Invalid",
+    "Kor": "{0}\uC5D0 {1} \uD615\uC2DD\uC758 \uC62C\uBC14\uB978 \uB0A0\uC9DC\uB97C \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a valid date in {1} format for {0}."
+  },
+  {
+    "Id": 189,
+    "Name": "Date.EndBeforeStart",
+    "Kor": "{0}\uC740 \uC2DC\uC791\uC77C\uACFC \uAC19\uAC70\uB098 \uC774\uD6C4\uC5EC\uC57C \uD569\uB2C8\uB2E4.",
+    "Eng": "{0} must be on or after the start date."
+  },
+  {
+    "Id": 190,
+    "Name": "Schedule.New",
+    "Kor": "\uC0C8 \uD300 \uC77C\uC815",
+    "Eng": "New team schedule"
+  },
+  {
+    "Id": 191,
+    "Name": "Schedule.Edit",
+    "Kor": "\uD300 \uC77C\uC815 \uD3B8\uC9D1",
+    "Eng": "Edit team schedule"
+  },
+  {
+    "Id": 192,
+    "Name": "Schedule.Register",
+    "Kor": "\uC77C\uC815 \uB4F1\uB85D",
+    "Eng": "Register schedule"
+  },
+  {
+    "Id": 193,
+    "Name": "Schedule.Add",
+    "Kor": "\uFF0B \uD300 \uC77C\uC815 \uCD94\uAC00",
+    "Eng": "\uFF0B Add team schedule"
+  },
+  {
+    "Id": 194,
+    "Name": "Schedule.Counts",
+    "Kor": "\uD2F0\uCF13 {0}\uAC74   \u00B7   \uD300 \uC77C\uC815 {1}\uAC74",
+    "Eng": "{0} tickets   \u00B7   {1} team schedules"
+  },
+  {
+    "Id": 195,
+    "Name": "Schedule.GroupCounts",
+    "Kor": "\uD2F0\uCF13 {0}\uAC74  \u00B7  \uD300 \uC77C\uC815 {1}\uAC74",
+    "Eng": "{0} tickets  \u00B7  {1} team schedules"
+  },
+  {
+    "Id": 196,
+    "Name": "Schedule.Empty",
+    "Kor": "\uD45C\uC2DC\uD560 \uC77C\uC815\uC774\uB098 \uD2F0\uCF13\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uAE30\uAC04\uACFC \uD300\uC744 \uD655\uC778\uD558\uAC70\uB098 \uC77C\uC815\uC744 \uCD94\uAC00\uD558\uC138\uC694.",
+    "Eng": "No schedules or tickets to show. Check the period and team, or add a schedule."
+  },
+  {
+    "Id": 197,
+    "Name": "Schedule.TitleLabel",
+    "Kor": "\uC77C\uC815 \uC81C\uBAA9",
+    "Eng": "Schedule title"
+  },
+  {
+    "Id": 198,
+    "Name": "Schedule.TitleRequired",
+    "Kor": "\uC77C\uC815 \uC81C\uBAA9 (\uD544\uC218)",
+    "Eng": "Schedule title (required)"
+  },
+  {
+    "Id": 199,
+    "Name": "Schedule.TitlePlaceholder",
+    "Kor": "\uC5B4\uB5A4 \uC791\uC5C5\uC744 \uC9C4\uD589\uD558\uB098\uC694?",
+    "Eng": "What work is planned?"
+  },
+  {
+    "Id": 200,
+    "Name": "Schedule.TitleMissing",
+    "Kor": "\uC77C\uC815 \uC81C\uBAA9\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a schedule title."
+  },
+  {
+    "Id": 201,
+    "Name": "Schedule.EndDateHint",
+    "Kor": "\uC885\uB8CC\uC77C\uC744 \uBE44\uC6B0\uBA74 \uD558\uB8E8 \uC77C\uC815\uC73C\uB85C \uC800\uC7A5\uB429\uB2C8\uB2E4.",
+    "Eng": "Leave the end date blank to save a one-day schedule."
+  },
+  {
+    "Id": 202,
+    "Name": "Schedule.Notes",
+    "Kor": "\uBA54\uBAA8",
+    "Eng": "Notes"
+  },
+  {
+    "Id": 203,
+    "Name": "Schedule.NotesPlaceholder",
+    "Kor": "\uD300\uC5D0\uC11C \uD568\uAED8 \uD655\uC778\uD560 \uB0B4\uC6A9\uC744 \uC801\uC73C\uC138\uC694.",
+    "Eng": "Add anything the team should know."
+  },
+  {
+    "Id": 204,
+    "Name": "Schedule.Delete",
+    "Kor": "\uC77C\uC815 \uC0AD\uC81C",
+    "Eng": "Delete schedule"
+  },
+  {
+    "Id": 205,
+    "Name": "Schedule.DeleteQuestion",
+    "Kor": "\uC774 \uC77C\uC815\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?",
+    "Eng": "Delete this schedule?"
+  },
+  {
+    "Id": 206,
+    "Name": "Schedule.DeleteCancel",
+    "Kor": "\uC0AD\uC81C \uCDE8\uC18C",
+    "Eng": "Keep schedule"
+  },
+  {
+    "Id": 207,
+    "Name": "Schedule.DeleteConfirm",
+    "Kor": "\uC0AD\uC81C \uD655\uC815",
+    "Eng": "Delete"
+  },
+  {
+    "Id": 208,
+    "Name": "Schedule.ChangeFailed",
+    "Kor": "\uC77C\uC815 \uBCC0\uACBD\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not change the schedule. {0}"
+  },
+  {
+    "Id": 209,
+    "Name": "Timeline.Weekly",
+    "Kor": "\uC8FC\uAC04 \uBC30\uCE58",
+    "Eng": "Weekly plan"
+  },
+  {
+    "Id": 210,
+    "Name": "Timeline.Workers",
+    "Kor": "\uC791\uC5C5\uC790\uBCC4",
+    "Eng": "By assignee"
+  },
+  {
+    "Id": 211,
+    "Name": "Timeline.Agenda",
+    "Kor": "\uBAA9\uB85D\uD615",
+    "Eng": "Agenda"
+  },
+  {
+    "Id": 212,
+    "Name": "Timeline.PreviousWeek",
+    "Kor": "\uC774\uC804 \uC8FC",
+    "Eng": "Previous week"
+  },
+  {
+    "Id": 213,
+    "Name": "Timeline.PreviousDay",
+    "Kor": "\uD558\uB8E8 \uC804",
+    "Eng": "Previous day"
+  },
+  {
+    "Id": 214,
+    "Name": "Timeline.NextDay",
+    "Kor": "\uD558\uB8E8 \uB4A4",
+    "Eng": "Next day"
+  },
+  {
+    "Id": 215,
+    "Name": "Timeline.NextWeek",
+    "Kor": "\uB2E4\uC74C \uC8FC",
+    "Eng": "Next week"
+  },
+  {
+    "Id": 216,
+    "Name": "Timeline.ChooseFirstDay",
+    "Kor": "\uD45C\uC2DC\uD560 \uCCAB\uB0A0 \uC120\uD0DD",
+    "Eng": "Choose the first day to show"
+  },
+  {
+    "Id": 217,
+    "Name": "Timeline.Undo",
+    "Kor": "\uBC30\uCE58 \uCDE8\uC18C",
+    "Eng": "Undo move"
+  },
+  {
+    "Id": 218,
+    "Name": "Timeline.UndoTip",
+    "Kor": "\uB9C8\uC9C0\uB9C9 \uB4DC\uB798\uADF8\uB97C \uB418\uB3CC\uB9BD\uB2C8\uB2E4",
+    "Eng": "Undoes the last drag"
+  },
+  {
+    "Id": 219,
+    "Name": "Timeline.TeamColumn",
+    "Kor": "\uB2F4\uB2F9 \uD300",
+    "Eng": "Team"
+  },
+  {
+    "Id": 220,
+    "Name": "Timeline.WaitingCount",
+    "Kor": "\uC77C\uC815 \uBBF8\uC815  {0}\uAC74",
+    "Eng": "Unscheduled  {0}"
+  },
+  {
+    "Id": 221,
+    "Name": "Timeline.DropTicketHint",
+    "Kor": "\uC774 \uD300\uC758 \uB0A0\uC9DC \uCE78\uC73C\uB85C \uD2F0\uCF13\uC744 \uB04C\uC5B4\uB2E4 \uB193\uC73C\uC138\uC694",
+    "Eng": "Drag a ticket onto a date for this team"
+  },
+  {
+    "Id": 222,
+    "Name": "Timeline.DragToDate",
+    "Kor": "\uB0A0\uC9DC \uCE78\uC73C\uB85C \uB04C\uC5B4 \uBC30\uCE58",
+    "Eng": "Drag onto a date to schedule"
+  },
+  {
+    "Id": 223,
+    "Name": "Timeline.Due",
+    "Kor": "\uB9C8\uAC10",
+    "Eng": "Due"
+  },
+  {
+    "Id": 224,
+    "Name": "Timeline.Starts",
+    "Kor": "\uC2DC\uC791",
+    "Eng": "Starts"
+  },
+  {
+    "Id": 225,
+    "Name": "Timeline.BlockHint",
+    "Kor": "\uD074\uB9AD\uD574 \uC120\uD0DD  \u00B7  \uAC00\uC6B4\uB370\uB85C \uC774\uB3D9  \u00B7  \uC591\uB05D\uC73C\uB85C \uAE30\uAC04 \uC870\uC808  \u00B7  Enter\uB85C \uD3B8\uC9D1",
+    "Eng": "Click to select  \u00B7  Drag the middle to move  \u00B7  Drag an edge to change dates  \u00B7  Enter to edit"
+  },
+  {
+    "Id": 226,
+    "Name": "Timeline.MoveHint",
+    "Kor": "\uAC00\uC6B4\uB370\uB97C \uB04C\uC5B4 \uC774\uB3D9  \u00B7  \uC591\uB05D\uC73C\uB85C \uAE30\uAC04 \uC870\uC808  \u00B7  \uC544\uB798\uB85C \uB0B4\uB824 \uC77C\uC815 \uD574\uC81C  \u00B7  \uD074\uB9AD\uD574 \uD3B8\uC9D1",
+    "Eng": "Drag the middle to move  \u00B7  Drag an edge to change dates  \u00B7  Drag down to unschedule  \u00B7  Click to edit"
+  },
+  {
+    "Id": 227,
+    "Name": "Timeline.PlaceHint",
+    "Kor": "\uD2F0\uCF13\uC744 \uB0A0\uC9DC \uCE78\uC5D0 \uB193\uC73C\uC138\uC694.   \u00B7   \uAC00\uC6B4\uB370\uB97C \uB04C\uC5B4 \uC774\uB3D9   \u00B7   \uC591\uB05D\uC73C\uB85C \uAE30\uAC04 \uC870\uC808   \u00B7   \uD074\uB9AD\uD574 \uD3B8\uC9D1",
+    "Eng": "Drop a ticket on a date.   \u00B7   Drag the middle to move   \u00B7   Drag an edge to change dates   \u00B7   Click to edit"
+  },
+  {
+    "Id": 228,
+    "Name": "Timeline.DropHint",
+    "Kor": "\uB0A0\uC9DC \uCE78\uC5D0 \uB193\uC73C\uC138\uC694. \uC601\uC5ED \uBC16\uC5D0 \uB193\uAC70\uB098 Esc\uB97C \uB204\uB974\uBA74 \uCDE8\uC18C\uB429\uB2C8\uB2E4.",
+    "Eng": "Drop on a date. Drop outside the area or press Esc to cancel."
+  },
+  {
+    "Id": 229,
+    "Name": "Timeline.DropRowHint",
+    "Kor": "\uAC19\uC740 \uC791\uC5C5 \uC904\uC758 \uB0A0\uC9DC \uCE78\uC5D0 \uB193\uC73C\uC138\uC694. \uC601\uC5ED \uBC16\uC5D0 \uB193\uAC70\uB098 Esc\uB97C \uB204\uB974\uBA74 \uCDE8\uC18C\uB429\uB2C8\uB2E4.",
+    "Eng": "Drop on a date in the same row. Drop outside the area or press Esc to cancel."
+  },
+  {
+    "Id": 230,
+    "Name": "Timeline.UnscheduleHint",
+    "Kor": "\uC5EC\uAE30\uC5D0 \uB193\uC73C\uBA74 \uD300\uC740 \uC720\uC9C0\uD558\uACE0 \uD2F0\uCF13\uC758 \uC2DC\uC791\uC77C\uACFC \uB9C8\uAC10\uC77C\uC744 \uBE44\uC6C1\uB2C8\uB2E4.   \u00B7   Esc \uCDE8\uC18C",
+    "Eng": "Drop here to keep the team and clear the ticket\u0027s start and due dates.   \u00B7   Esc to cancel"
+  },
+  {
+    "Id": 231,
+    "Name": "Timeline.StartRequired",
+    "Kor": "\uD300 \uC77C\uC815\uC5D0\uB294 \uC2DC\uC791\uC77C\uC774 \uD544\uC694\uD569\uB2C8\uB2E4. \uC77C\uC815 \uD574\uC81C\uB294 \uD2F0\uCF13\uB9CC \uAC00\uB2A5\uD569\uB2C8\uB2E4.",
+    "Eng": "Team schedules need a start date. Only tickets can be unscheduled."
+  },
+  {
+    "Id": 232,
+    "Name": "Timeline.TeamRequired",
+    "Kor": "\uD300 \uC77C\uC815\uC740 \uB2F4\uB2F9 \uD300\uC774 \uC788\uB294 \uC904\uC5D0 \uB193\uC73C\uC138\uC694.",
+    "Eng": "Drop team schedules on a row that has a team."
+  },
+  {
+    "Id": 233,
+    "Name": "Timeline.SameTeamOnly",
+    "Kor": "\uAE30\uAC04\uC740 \uAC19\uC740 \uD300\uC5D0\uC11C \uC870\uC808\uD569\uB2C8\uB2E4. \uB2E4\uB978 \uD300\uC73C\uB85C \uC62E\uAE30\uB824\uBA74 \uBE14\uB85D \uAC00\uC6B4\uB370\uB97C \uB04C\uC5B4 \uC8FC\uC138\uC694.",
+    "Eng": "Change dates within the same team. To move to another team, drag the middle of the block."
+  },
+  {
+    "Id": 234,
+    "Name": "Timeline.Unchanged",
+    "Kor": "\uD604\uC7AC \uC704\uCE58\uC785\uB2C8\uB2E4.   \u00B7   Esc \uCDE8\uC18C",
+    "Eng": "This is the current position.   \u00B7   Esc to cancel"
+  },
+  {
+    "Id": 235,
+    "Name": "Timeline.ReleaseHint",
+    "Kor": "{0}    {1}    \u00B7    \uB193\uC73C\uBA74 \uC800\uC7A5    \u00B7    Esc \uCDE8\uC18C",
+    "Eng": "{0}    {1}    \u00B7    Release to save    \u00B7    Esc to cancel"
+  },
+  {
+    "Id": 236,
+    "Name": "Worker.Empty",
+    "Kor": "\uD45C\uC2DC\uD560 \uC791\uC5C5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uD504\uB85C\uC81D\uD2B8, \uAE30\uAC04, \uD300 \uB610\uB294 \uAC80\uC0C9\uC5B4\uB97C \uD655\uC778\uD558\uC138\uC694.",
+    "Eng": "No work to show. Check the project, period, team or search text."
+  },
+  {
+    "Id": 237,
+    "Name": "Worker.Expand",
+    "Kor": "\uD3BC\uCE58\uAE30",
+    "Eng": "Expand"
+  },
+  {
+    "Id": 238,
+    "Name": "Worker.Collapse",
+    "Kor": "\uC811\uAE30",
+    "Eng": "Collapse"
+  },
+  {
+    "Id": 239,
+    "Name": "Worker.HeadingName",
+    "Kor": "{0} \uD2F0\uCF13 {1}\uAC74 {2}",
+    "Eng": "{0}, {1} tickets, {2}"
+  },
+  {
+    "Id": 240,
+    "Name": "Worker.TicketName",
+    "Kor": "{0} {1} {2} {3} \uD3B8\uC9D1",
+    "Eng": "Edit {0} {1} {2} {3}"
+  },
+  {
+    "Id": 241,
+    "Name": "Worker.SelectHint",
+    "Kor": "\uC791\uC5C5\uC790\uB97C \uD3BC\uCE58\uACE0 \uBE14\uB85D\uC744 \uC120\uD0DD\uD558\uBA74 \uD2F0\uCF13\uACFC \uB2E8\uACC4\uBCC4 \uB2F4\uB2F9\uC790\uB97C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Expand an assignee and select a block to see the ticket and who handles each stage."
+  },
+  {
+    "Id": 242,
+    "Name": "Worker.Period",
+    "Kor": "{0} \uAE30\uAC04  {1}",
+    "Eng": "{0} period  {1}"
+  },
+  {
+    "Id": 243,
+    "Name": "Project.Register",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uB4F1\uB85D",
+    "Eng": "Register project"
+  },
+  {
+    "Id": 244,
+    "Name": "Project.FirstTitle",
+    "Kor": "\uCCAB \uD504\uB85C\uC81D\uD2B8\uB97C \uB4F1\uB85D\uD558\uC138\uC694",
+    "Eng": "Register your first project"
+  },
+  {
+    "Id": 245,
+    "Name": "Project.FirstGuide",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uC774\uB984\uACFC \uD3F4\uB354\uB97C \uB4F1\uB85D\uD558\uBA74 \uD2F0\uCF13\uACFC \uD300 \uC77C\uC815\uC744 \uB9CC\uB4E4 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Register a project name and folder to create tickets and team schedules."
+  },
+  {
+    "Id": 246,
+    "Name": "Project.Guide",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8\uC758 \uC791\uC5C5 \uD3F4\uB354\uB97C \uC9C0\uC815\uD558\uC138\uC694. \uBC14\uD1B5\uC758 \uB370\uC774\uD130 \uC800\uC7A5 \uC704\uCE58\uB294 \uADF8\uB300\uB85C \uC720\uC9C0\uB429\uB2C8\uB2E4.",
+    "Eng": "Choose the project\u0027s working folder. Baton keeps its data where it is now."
+  },
+  {
+    "Id": 247,
+    "Name": "Project.AssignExisting",
+    "Kor": "\uB4F1\uB85D\uD558\uBA74 \uAE30\uC874 \uD2F0\uCF13 {0}\uAC74\uACFC \uD300 \uC77C\uC815 {1}\uAC74\uC774 \uC774 \uD504\uB85C\uC81D\uD2B8\uC5D0 \uBC30\uC815\uB429\uB2C8\uB2E4. \uB4F1\uB85D \uD6C4\uC5D0\uB294 \uC18C\uC18D \uD504\uB85C\uC81D\uD2B8\uB97C \uBCC0\uACBD\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Registering assigns {0} existing tickets and {1} team schedules to this project. Their project cannot be changed afterwards."
+  },
+  {
+    "Id": 248,
+    "Name": "Project.Name",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uC774\uB984",
+    "Eng": "Project name"
+  },
+  {
+    "Id": 249,
+    "Name": "Project.NamePlaceholder",
+    "Kor": "\uBAA9\uB85D\uACFC \uC77C\uC815\uC5D0 \uD45C\uC2DC\uD560 \uC774\uB984",
+    "Eng": "Name shown in lists and schedules"
+  },
+  {
+    "Id": 250,
+    "Name": "Project.NameMissing",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a project name."
+  },
+  {
+    "Id": 251,
+    "Name": "Project.Folder",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uD3F4\uB354",
+    "Eng": "Project folder"
+  },
+  {
+    "Id": 252,
+    "Name": "Project.FolderPlaceholder",
+    "Kor": "\uB85C\uCEEC \uD504\uB85C\uC81D\uD2B8 \uD3F4\uB354\uC758 \uC804\uCCB4 \uACBD\uB85C",
+    "Eng": "Full path of the local project folder"
+  },
+  {
+    "Id": 253,
+    "Name": "Project.ChooseFolder",
+    "Kor": "\uD3F4\uB354 \uC120\uD0DD",
+    "Eng": "Choose folder"
+  },
+  {
+    "Id": 254,
+    "Name": "Project.FolderPicker",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uD3F4\uB354 \uC120\uD0DD",
+    "Eng": "Choose the project folder"
+  },
+  {
+    "Id": 255,
+    "Name": "Project.LocalFolderRequired",
+    "Kor": "\uB85C\uCEEC \uD504\uB85C\uC81D\uD2B8 \uD3F4\uB354\uB97C \uC120\uD0DD\uD558\uC138\uC694.",
+    "Eng": "Choose a local project folder."
+  },
+  {
+    "Id": 256,
+    "Name": "Project.FolderMissing",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uD3F4\uB354\uB97C \uC120\uD0DD\uD558\uAC70\uB098 \uC804\uCCB4 \uACBD\uB85C\uB97C \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Choose the project folder or enter its full path."
+  },
+  {
+    "Id": 257,
+    "Name": "Project.Required",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 (\uD544\uC218)",
+    "Eng": "Project (required)"
+  },
+  {
+    "Id": 258,
+    "Name": "Project.Select",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8 \uC120\uD0DD",
+    "Eng": "Choose project"
+  },
+  {
+    "Id": 259,
+    "Name": "Project.Missing",
+    "Kor": "\uD504\uB85C\uC81D\uD2B8\uB97C \uC120\uD0DD\uD558\uC138\uC694.",
+    "Eng": "Choose a project."
+  },
+  {
+    "Id": 260,
+    "Name": "Database.Button",
+    "Kor": "DB \uC120\uD0DD",
+    "Eng": "Database"
+  },
+  {
+    "Id": 261,
+    "Name": "Database.ButtonLabel",
+    "Kor": "\uC800\uC7A5 DB \uC120\uD0DD",
+    "Eng": "Choose where data is stored"
+  },
+  {
+    "Id": 262,
+    "Name": "Database.SqliteButton",
+    "Kor": "SQLite  \u25BE",
+    "Eng": "SQLite  \u25BE"
+  },
+  {
+    "Id": 263,
+    "Name": "Database.MySqlButton",
+    "Kor": "MySQL  \u25BE",
+    "Eng": "MySQL  \u25BE"
+  },
+  {
+    "Id": 264,
+    "Name": "Database.RemoteButton",
+    "Kor": "\uC6D0\uACA9  \u25BE",
+    "Eng": "Remote  \u25BE"
+  },
+  {
+    "Id": 265,
+    "Name": "Database.Title",
+    "Kor": "\uB370\uC774\uD130\uBCA0\uC774\uC2A4 \uC120\uD0DD",
+    "Eng": "Choose database"
+  },
+  {
+    "Id": 266,
+    "Name": "Database.Current",
+    "Kor": "\uD604\uC7AC \uC124\uC815    {0}",
+    "Eng": "Current    {0}"
+  },
+  {
+    "Id": 267,
+    "Name": "Database.LocalOption",
+    "Kor": "\uB85C\uCEEC SQLite",
+    "Eng": "Local SQLite"
+  },
+  {
+    "Id": 268,
+    "Name": "Database.MySqlOption",
+    "Kor": "MySQL",
+    "Eng": "MySQL"
+  },
+  {
+    "Id": 269,
+    "Name": "Database.RemoteOption",
+    "Kor": "\uC6D0\uACA9 \uC11C\uBC84",
+    "Eng": "Remote server"
+  },
+  {
+    "Id": 270,
+    "Name": "Database.LocalPath",
+    "Kor": "\uC791\uC5C5 \uD3F4\uB354\uC758 \uB370\uC774\uD130\uBCA0\uC774\uC2A4",
+    "Eng": "Database in the data folder"
+  },
+  {
+    "Id": 271,
+    "Name": "Database.LocalGuide",
+    "Kor": "\uB85C\uCEEC\uB85C \uC804\uD658\uD558\uBA74 \uC774 \uC791\uC5C5 \uD3F4\uB354\uC5D0 \uC800\uC7A5\uD55C MySQL \uC5F0\uACB0 \uC124\uC815\uC744 \uC0AD\uC81C\uD569\uB2C8\uB2E4.",
+    "Eng": "Switching to local deletes the MySQL connection saved for this data folder."
+  },
+  {
+    "Id": 272,
+    "Name": "Database.Server",
+    "Kor": "\uC11C\uBC84",
+    "Eng": "Server"
+  },
+  {
+    "Id": 273,
+    "Name": "Database.HostPlaceholder",
+    "Kor": "\uD638\uC2A4\uD2B8 \uC774\uB984 \uB610\uB294 IP \uC8FC\uC18C",
+    "Eng": "Host name or IP address"
+  },
+  {
+    "Id": 274,
+    "Name": "Database.Port",
+    "Kor": "\uD3EC\uD2B8",
+    "Eng": "Port"
+  },
+  {
+    "Id": 275,
+    "Name": "Database.PortInvalid",
+    "Kor": "\uD3EC\uD2B8\uB97C \uC22B\uC790\uB85C \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter the port as a number."
+  },
+  {
+    "Id": 276,
+    "Name": "Database.Name",
+    "Kor": "\uB370\uC774\uD130\uBCA0\uC774\uC2A4 \uC774\uB984",
+    "Eng": "Database name"
+  },
+  {
+    "Id": 277,
+    "Name": "Database.NamePlaceholder",
+    "Kor": "\uC11C\uBC84\uC5D0 \uB9CC\uB4E4\uC5B4 \uB454 DB \uC774\uB984",
+    "Eng": "Name of a database that already exists on the server"
+  },
+  {
+    "Id": 278,
+    "Name": "Database.User",
+    "Kor": "\uC0AC\uC6A9\uC790",
+    "Eng": "User"
+  },
+  {
+    "Id": 279,
+    "Name": "Database.Password",
+    "Kor": "\uC554\uD638",
+    "Eng": "Password"
+  },
+  {
+    "Id": 280,
+    "Name": "Database.SavedPassword",
+    "Kor": "\uC800\uC7A5\uB41C \uC554\uD638 \uC0AC\uC6A9",
+    "Eng": "Using the saved password"
+  },
+  {
+    "Id": 281,
+    "Name": "Database.MySqlGuide",
+    "Kor": "\uC804\uD658\uD558\uBA74 \uC774 PC\uC758 Windows \uACC4\uC815\uC73C\uB85C \uC5F0\uACB0 \uC815\uBCF4\uB97C \uC554\uD638\uD654\uD574 \uC791\uC5C5 \uD3F4\uB354\uBCC4\uB85C \uC800\uC7A5\uD569\uB2C8\uB2E4.",
+    "Eng": "Switching encrypts the connection details with this PC\u0027s Windows account and saves them for each data folder."
+  },
+  {
+    "Id": 282,
+    "Name": "Database.RemoteAddress",
+    "Kor": "\uC11C\uBC84 \uC8FC\uC18C",
+    "Eng": "Server address"
+  },
+  {
+    "Id": 283,
+    "Name": "Database.RemoteAddressLabel",
+    "Kor": "\uC6D0\uACA9 \uC11C\uBC84 \uC8FC\uC18C",
+    "Eng": "Remote server address"
+  },
+  {
+    "Id": 284,
+    "Name": "Database.RemotePortLabel",
+    "Kor": "\uC6D0\uACA9 \uC11C\uBC84 \uD3EC\uD2B8",
+    "Eng": "Remote server port"
+  },
+  {
+    "Id": 285,
+    "Name": "Database.AccessKey",
+    "Kor": "\uC811\uC18D \uD0A4",
+    "Eng": "Access key"
+  },
+  {
+    "Id": 286,
+    "Name": "Database.AccessKeyPlaceholder",
+    "Kor": "\uC11C\uBC84 \uCC3D\uC5D0 \uD45C\uC2DC\uB41C \uD0A4",
+    "Eng": "Key shown in the server window"
+  },
+  {
+    "Id": 287,
+    "Name": "Database.SavedAccessKey",
+    "Kor": "\uC800\uC7A5\uB41C \uC811\uC18D \uD0A4 \uC0AC\uC6A9",
+    "Eng": "Using the saved access key"
+  },
+  {
+    "Id": 288,
+    "Name": "Database.RemoteGuide",
+    "Kor": "\uC11C\uBC84\uC758 \uBCF4\uB4DC\uB97C \uADF8\uB300\uB85C \uC5FD\uB2C8\uB2E4. \uC774 PC\uC758 \uC790\uB8CC\uB294 \uBCF5\uC0AC\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC800\uC7A5\uD560 DB\uB294 \uC11C\uBC84 PC\uC5D0\uC11C\uB9CC \uBC14\uAFC0 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Opens the board on the server as it is. Data on this PC is not copied. The database can only be changed on the server PC."
+  },
+  {
+    "Id": 289,
+    "Name": "Database.RemoteSaveGuide",
+    "Kor": "\uC811\uC18D \uC815\uBCF4\uB294 \uC774 PC\uC758 Windows \uACC4\uC815\uC73C\uB85C \uC554\uD638\uD654\uD574 \uC791\uC5C5 \uD3F4\uB354\uBCC4\uB85C \uC800\uC7A5\uD558\uBA70, \uAC19\uC740 \uC791\uC5C5 \uD3F4\uB354\uB97C \uC4F0\uB294 MCP\uC5D0\uB3C4 \uC801\uC6A9\uB429\uB2C8\uB2E4.",
+    "Eng": "Connection details are encrypted with this PC\u0027s Windows account and saved for each data folder. They also apply to MCP when it uses the same data folder."
+  },
+  {
+    "Id": 290,
+    "Name": "Database.SwitchHeading",
+    "Kor": "DB \uC804\uD658 \uC2DC",
+    "Eng": "When you switch databases"
+  },
+  {
+    "Id": 291,
+    "Name": "Database.SwitchGuide",
+    "Kor": "\uBE48 DB\uC5D0\uB294 \uD504\uB85C\uC81D\uD2B8 \uC774\uB984\uACFC \uD3F4\uB354 \uACBD\uB85C, \uD2F0\uCF13, \uC77C\uC815, \uCCA8\uBD80 \uC6D0\uBCF8\uC744 \uBCF5\uC0AC\uD569\uB2C8\uB2E4. \uAE30\uC874 \uBCF4\uB4DC\uC5D0\uB294 \uADF8\uB300\uB85C \uC5F0\uACB0\uD569\uB2C8\uB2E4.",
+    "Eng": "Project names and folder paths, tickets, schedules and original attachments are copied to an empty database. An existing board is opened as it is."
+  },
+  {
+    "Id": 292,
+    "Name": "Database.SwitchCaution",
+    "Kor": "\uBCF5\uC0AC \uC911\uC5D0\uB294 \uB2E4\uB978 PC\uC5D0\uC11C\uB3C4 \uC6D0\uBCF8 \uD3B8\uC9D1\uC744 \uBA48\uCDB0 \uC8FC\uC138\uC694. \uC6D0\uBCF8\uC740 \uC720\uC9C0\uB418\uBA70 \uC5F0\uACB0 \uAC80\uC0AC\uB9CC\uC73C\uB85C\uB294 \uC790\uB8CC\uB098 \uC124\uC815\uC774 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Stop editing the source on every PC while copying. The source is kept, and testing the connection does not change data or settings."
+  },
+  {
+    "Id": 293,
+    "Name": "Database.Inspect",
+    "Kor": "\uC5F0\uACB0 \uAC80\uC0AC",
+    "Eng": "Test connection"
+  },
+  {
+    "Id": 294,
+    "Name": "Database.Inspecting",
+    "Kor": "\uC790\uB8CC\uB97C \uBCC0\uACBD\uD558\uC9C0 \uC54A\uACE0 \uC5F0\uACB0\uC744 \uAC80\uC0AC\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Testing the connection without changing any data."
+  },
+  {
+    "Id": 295,
+    "Name": "Database.Switch",
+    "Kor": "DB \uC804\uD658",
+    "Eng": "Switch database"
+  },
+  {
+    "Id": 296,
+    "Name": "Database.Switching",
+    "Kor": "\uB300\uC0C1 DB\uB97C \uD655\uC778\uD558\uACE0 \uC804\uD658\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Checking the target database and switching."
+  },
+  {
+    "Id": 297,
+    "Name": "Database.Connect",
+    "Kor": "\uC11C\uBC84 \uC5F0\uACB0",
+    "Eng": "Connect"
+  },
+  {
+    "Id": 298,
+    "Name": "Database.Connecting",
+    "Kor": "\uC6D0\uACA9 \uC11C\uBC84\uC5D0 \uC5F0\uACB0\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Connecting to the remote server."
+  },
+  {
+    "Id": 299,
+    "Name": "Database.ConnectionReady",
+    "Kor": "\uC5F0\uACB0\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4. {0}. \uC774 PC\uC758 \uC790\uB8CC\uB294 \uBCF5\uC0AC\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Connection available. {0}. Data on this PC is not copied."
+  },
+  {
+    "Id": 300,
+    "Name": "Database.RemoteSettingsError",
+    "Kor": "\uC6D0\uACA9 \uC11C\uBC84\uAC00 \uC800\uC7A5\uB41C DB \uC124\uC815\uC744 \uC5F4\uC9C0 \uBABB\uD574 \uC5F0\uACB0\uD558\uC9C0 \uC54A\uC558\uC2B5\uB2C8\uB2E4. \uC11C\uBC84 PC\uC758 \uBC14\uD1B5\uC5D0\uC11C DB\uB97C \uB2E4\uC2DC \uC120\uD0DD\uD558\uC138\uC694.",
+    "Eng": "Not connected because the remote server cannot open its saved database settings. Select the database again in Baton on the server PC."
+  }
+]

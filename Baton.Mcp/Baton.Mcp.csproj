@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Product>Baton</Product>
+    <AssemblyTitle>바통 MCP</AssemblyTitle>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Dignus.Sockets" Version="2.0.11" />
+    <!-- 로컬 서버 실행 파일을 MCP 폴더에 함께 둔다. DB 패키지는 서버 프로젝트에만 둔다. -->
+    <ProjectReference Include="../Baton.Server/Baton.Server.csproj" />
+    <Compile Include="../Baton/Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

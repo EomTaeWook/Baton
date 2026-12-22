@@ -1,0 +1,163 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Baton" x:Class="Baton.TicketEditor" Title="{StaticResource Ticket.Edit}"
+        Width="990" Height="820" MinWidth="730" MinHeight="510" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Background="White">
+  <Window.Styles>
+    <Style Selector="TextBlock.role">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.calendar">
+      <Setter Property="Content" Value="{StaticResource Common.Calendar}"/>
+      <Setter Property="Padding" Value="6,3"/>
+      <Setter Property="MinHeight" Value="38"/>
+    </Style>
+    <Style Selector="TextBox.roleDate">
+      <Setter Property="PlaceholderText" Value="yyyy-MM-dd"/>
+      <Setter Property="Padding" Value="6,4"/>
+    </Style>
+    <Style Selector=".largeText TextBlock.role">
+      <Setter Property="FontSize" Value="17"/>
+    </Style>
+    <Style Selector=".largeText TextBox.roleDate, .largeText TextBox.worker">
+      <Setter Property="FontSize" Value="17"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border BorderThickness="0,0,0,1" BorderBrush="#DFE4ED" Padding="24,17">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+        <TextBlock x:Name="Header" FontSize="20" VerticalAlignment="Center" FontWeight="Bold"/>
+        <TextBlock Grid.Column="1" x:Name="NextOwner" Classes="caption" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Classes="caption" Text="{StaticResource Stage.AfterSave}" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="3" x:Name="Status" Width="250" AutomationProperties.Name="{StaticResource Stage.AfterSave}"/>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" x:Name="EditorScroll" Padding="24,17,24,22">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Ticket.TitleRequired}" Classes="section"/>
+          <TextBox x:Name="IssueTitle" PlaceholderText="{StaticResource Ticket.TitlePlaceholder}" FontSize="17"/>
+        </StackPanel>
+        <local:TeamDates x:Name="Assignment"/>
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.Priority}" Classes="section"/>
+            <ComboBox x:Name="Priority"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.FoundBuild}" Classes="section"/>
+            <TextBox x:Name="FoundBuild" PlaceholderText="{StaticResource Ticket.FoundBuildPlaceholder}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.FixedBuild}" Classes="section"/>
+            <TextBox x:Name="FixedBuild" PlaceholderText="{StaticResource Ticket.FixedBuildPlaceholder}"/>
+          </StackPanel>
+        </Grid>
+        <Expander x:Name="Roles" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  AutomationProperties.Name="{StaticResource Role.Heading}">
+          <Expander.Header>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <TextBlock Text="{StaticResource Role.Heading}" Classes="section"/>
+              <TextBlock Grid.Column="1" x:Name="Handoff" Classes="caption" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </Grid>
+          </Expander.Header>
+          <Grid ColumnDefinitions="Auto,1.1*,*,Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+            <TextBlock Classes="caption" Text="{StaticResource Role.Label}"/>
+            <TextBlock Grid.Column="1" Classes="caption" Text="{StaticResource Role.Assignee}"/>
+            <TextBlock Grid.Column="2" Classes="caption" Text="{StaticResource Date.Start}"/>
+            <TextBlock Grid.Column="4" Classes="caption" Text="{StaticResource Date.End}"/>
+
+            <TextBlock Grid.Row="1" Classes="role" Text="{StaticResource Role.Planning}"/>
+            <TextBox Grid.Row="1" Grid.Column="1" Classes="worker" x:Name="Planner" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Planner}"/>
+            <TextBox Grid.Row="1" Grid.Column="2" Classes="roleDate" x:Name="PlanningStart" AutomationProperties.Name="{StaticResource Role.PlanningStart}"/>
+            <Button Grid.Row="1" Grid.Column="3" Classes="calendar" x:Name="PlanningStartPicker" AutomationProperties.Name="{StaticResource Role.PlanningStartCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+            <TextBox Grid.Row="1" Grid.Column="4" Classes="roleDate" x:Name="PlanningEnd" AutomationProperties.Name="{StaticResource Role.PlanningEnd}"/>
+            <Button Grid.Row="1" Grid.Column="5" Classes="calendar" x:Name="PlanningEndPicker" AutomationProperties.Name="{StaticResource Role.PlanningEndCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+
+            <TextBlock Grid.Row="2" Classes="role" Text="{StaticResource Role.Development}"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Classes="worker" x:Name="Assignee" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Developer}"/>
+            <TextBox Grid.Row="2" Grid.Column="2" Classes="roleDate" x:Name="DevelopmentStart" AutomationProperties.Name="{StaticResource Role.DevelopmentStart}"/>
+            <Button Grid.Row="2" Grid.Column="3" Classes="calendar" x:Name="DevelopmentStartPicker" AutomationProperties.Name="{StaticResource Role.DevelopmentStartCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+            <TextBox Grid.Row="2" Grid.Column="4" Classes="roleDate" x:Name="DevelopmentEnd" AutomationProperties.Name="{StaticResource Role.DevelopmentEnd}"/>
+            <Button Grid.Row="2" Grid.Column="5" Classes="calendar" x:Name="DevelopmentEndPicker" AutomationProperties.Name="{StaticResource Role.DevelopmentEndCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+
+            <TextBlock Grid.Row="3" Classes="role" Text="{StaticResource Role.Review}"/>
+            <TextBox Grid.Row="3" Grid.Column="1" Classes="worker" x:Name="Reviewer" PlaceholderText="{StaticResource Role.SameAsPlanner}" AutomationProperties.Name="{StaticResource Role.Reviewer}"/>
+            <TextBox Grid.Row="3" Grid.Column="2" Classes="roleDate" x:Name="ReviewStart" AutomationProperties.Name="{StaticResource Role.ReviewStart}"/>
+            <Button Grid.Row="3" Grid.Column="3" Classes="calendar" x:Name="ReviewStartPicker" AutomationProperties.Name="{StaticResource Role.ReviewStartCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+            <TextBox Grid.Row="3" Grid.Column="4" Classes="roleDate" x:Name="ReviewEnd" AutomationProperties.Name="{StaticResource Role.ReviewEnd}"/>
+            <Button Grid.Row="3" Grid.Column="5" Classes="calendar" x:Name="ReviewEndPicker" AutomationProperties.Name="{StaticResource Role.ReviewEndCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+
+            <TextBlock Grid.Row="4" Classes="role" Text="{StaticResource Role.Qa}"/>
+            <TextBox Grid.Row="4" Grid.Column="1" Classes="worker" x:Name="Tester" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Tester}"/>
+            <TextBox Grid.Row="4" Grid.Column="2" Classes="roleDate" x:Name="QaStart" AutomationProperties.Name="{StaticResource Role.QaStart}"/>
+            <Button Grid.Row="4" Grid.Column="3" Classes="calendar" x:Name="QaStartPicker" AutomationProperties.Name="{StaticResource Role.QaStartCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+            <TextBox Grid.Row="4" Grid.Column="4" Classes="roleDate" x:Name="QaEnd" AutomationProperties.Name="{StaticResource Role.QaEnd}"/>
+            <Button Grid.Row="4" Grid.Column="5" Classes="calendar" x:Name="QaEndPicker" AutomationProperties.Name="{StaticResource Role.QaEndCalendar}">
+              <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
+            </Button>
+            <TextBlock Grid.Row="5" Grid.ColumnSpan="6" Classes="caption" TextWrapping="Wrap"
+                       Text="{StaticResource Role.Guide}"/>
+          </Grid>
+        </Expander>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Ticket.Actual}" Classes="section"/>
+          <TextBox Classes="notes" x:Name="Actual" PlaceholderText="{StaticResource Ticket.ActualPlaceholder}"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.Steps}" Classes="section"/>
+            <TextBox Classes="notes" x:Name="Steps" MinHeight="104" PlaceholderText="{StaticResource Ticket.StepsPlaceholder}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.Expected}" Classes="section"/>
+            <TextBox Classes="notes" x:Name="Expected" MinHeight="104" PlaceholderText="{StaticResource Ticket.ExpectedPlaceholder}"/>
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" Height="222" ColumnSpacing="14">
+          <local:EvidenceView x:Name="Before"/>
+          <local:EvidenceView Grid.Column="1" x:Name="After"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.Fix}" Classes="section"/>
+            <TextBox Classes="notes" x:Name="Fix" MinHeight="98" PlaceholderText="{StaticResource Ticket.FixPlaceholder}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="{StaticResource Ticket.ReviewInput}" Classes="section" TextWrapping="Wrap"/>
+            <TextBox Classes="notes" x:Name="Review" MinHeight="98" PlaceholderText="{StaticResource Ticket.ReviewPlaceholder}"/>
+          </StackPanel>
+        </Grid>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Ticket.WorkNotes}" Classes="section"/>
+          <TextBox Classes="notes" x:Name="WorkNotes" MinHeight="108" PlaceholderText="{StaticResource Ticket.WorkNotesPlaceholder}"/>
+        </StackPanel>
+        <StackPanel x:Name="HistoryPanel" Spacing="6">
+          <TextBlock Text="{StaticResource Common.History}" Classes="section"/>
+          <SelectableTextBlock Classes="body" x:Name="History"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="#DFE4ED" BorderThickness="0,1,0,0" Padding="24,14">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock x:Name="Notice" TextWrapping="Wrap" Foreground="#AF3140" MaxLines="4" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Content="{StaticResource Common.Cancel}" Click="CancelEdit"/>
+        <Button Grid.Column="2" x:Name="SaveButton" Classes="primary" Click="SaveTicket" Content="{StaticResource Common.Save}" ToolTip.Tip="Ctrl+S" MinWidth="100"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

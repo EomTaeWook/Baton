@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Baton.TeamDates">
+  <UserControl.Styles>
+    <Style Selector="Button.clear">
+      <Setter Property="MinHeight" Value="28"/>
+      <Setter Property="Padding" Value="6,2"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="#5145CD"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector="Button.picker">
+      <Setter Property="Padding" Value="8,4"/>
+      <Setter Property="MinHeight" Value="38"/>
+    </Style>
+    <Style Selector=".largeText TextBox.date, .largeText ComboBox.team, .largeText Button.picker">
+      <Setter Property="FontSize" Value="17"/>
+    </Style>
+    <Style Selector=".largeText Button.clear">
+      <Setter Property="FontSize" Value="16"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="*,*,1.12*,1.12*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="5">
+    <TextBlock Classes="section" Text="{StaticResource Project.Required}" VerticalAlignment="Center"/>
+    <ComboBox Grid.Row="1" x:Name="ProjectInput" Classes="team" AutomationProperties.Name="{StaticResource Project.Select}" PlaceholderText="{StaticResource Project.Select}"/>
+    <TextBlock Grid.Column="1" x:Name="TeamLabel" Classes="section" Text="{StaticResource Team.Label}" VerticalAlignment="Center"/>
+    <ComboBox Grid.Column="1" Grid.Row="1" x:Name="TeamInput" Classes="team" IsEditable="True" AutomationProperties.Name="{StaticResource Team.Label}"
+              PlaceholderText="{StaticResource Team.Placeholder}" ToolTip.Tip="{StaticResource Team.Tip}"/>
+    <Button Grid.Column="1" x:Name="ClearTeam" Classes="clear" Content="{StaticResource Team.Clear}" AutomationProperties.Name="{StaticResource Team.ClearLabel}"
+            ToolTip.Tip="{StaticResource Team.ClearTip}" Click="ClearTeamClicked"/>
+    <TextBlock Grid.Column="2" x:Name="StartLabel" Classes="section" Text="{StaticResource Date.Start}" VerticalAlignment="Center"/>
+    <Grid Grid.Column="2" Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="5">
+      <TextBox x:Name="StartInput" Classes="date" PlaceholderText="yyyy-MM-dd" AutomationProperties.Name="{StaticResource Date.Start}"/>
+      <Button Grid.Column="1" x:Name="StartPicker" Classes="picker" Content="{StaticResource Common.Calendar}" AutomationProperties.Name="{StaticResource Date.StartCalendar}">
+        <Button.Flyout>
+          <Flyout>
+            <Calendar SelectionMode="SingleDate"/>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+    <Button Grid.Column="2" x:Name="ClearStart" Classes="clear" Content="{StaticResource Common.Clear}" AutomationProperties.Name="{StaticResource Date.ClearStart}"/>
+    <TextBlock Grid.Column="3" x:Name="EndLabel" Classes="section" Text="{StaticResource Date.Due}" VerticalAlignment="Center"/>
+    <Grid Grid.Column="3" Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="5">
+      <TextBox x:Name="EndInput" Classes="date" PlaceholderText="yyyy-MM-dd"/>
+      <Button Grid.Column="1" x:Name="EndPicker" Classes="picker" Content="{StaticResource Common.Calendar}">
+        <Button.Flyout>
+          <Flyout>
+            <Calendar SelectionMode="SingleDate"/>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+    <Button Grid.Column="3" x:Name="ClearEnd" Classes="clear" Content="{StaticResource Common.Clear}"/>
+  </Grid>
+</UserControl>

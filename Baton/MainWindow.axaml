@@ -1,0 +1,468 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Baton" xmlns:core="clr-namespace:Baton.Core;assembly=Baton"
+        x:Class="Baton.MainWindow" Title="{StaticResource App.Name}" Width="1320" Height="860"
+        MinWidth="940" MinHeight="510" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <DataTemplate x:Key="BoardCard" x:DataType="core:Ticket">
+      <Button Classes="issue" Margin="1,0,1,9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+              VerticalContentAlignment="Top" Padding="13" CornerRadius="9" Click="OpenCard">
+        <StackPanel Spacing="9">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Id}" Classes="number"/>
+            <TextBlock Grid.Column="1" Text="{Binding Priority}" Classes="pill"/>
+          </Grid>
+          <TextBlock Text="{Binding ProjectName}" Classes="number" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}"/>
+          <TextBlock Text="{Binding Title}" Classes="ticketName"/>
+          <TextBlock Text="{Binding TeamAndDates}" Classes="caption" Foreground="#3A5190" TextWrapping="Wrap" IsVisible="{Binding TeamAndDates, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          <TextBlock Text="{Binding FoundBuild}" Classes="caption build" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding CurrentAssignee}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HandoffText}"/>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="ScheduledTicket" x:DataType="core:Ticket">
+      <Button Classes="agenda" Click="ShowScheduledTicket" ToolTip.Tip="{StaticResource Ticket.Open}">
+        <Grid ColumnDefinitions="235,85,*,118,96" ColumnSpacing="12">
+          <Panel VerticalAlignment="Center">
+            <TextBlock Classes="caption" Text="{Binding ScheduleText}" Foreground="#3A5190" TextWrapping="Wrap"/>
+            <TextBlock Classes="caption" Text="{StaticResource Common.Unscheduled}" IsVisible="{Binding ScheduleText, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+          </Panel>
+          <TextBlock Grid.Column="1" Classes="number" Text="{Binding Id}"/>
+          <StackPanel Grid.Column="2" Spacing="3">
+            <TextBlock Text="{Binding ProjectName}" Classes="number" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}"/>
+            <TextBlock Text="{Binding Title}" Classes="ticketName"/>
+          </StackPanel>
+          <TextBlock Grid.Column="3" Text="{Binding CurrentAssignee}" Classes="caption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HandoffText}"/>
+          <TextBlock Grid.Column="4" Text="{Binding StageLabel}" Classes="pill" HorizontalAlignment="Right"/>
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="ScheduleEntry" x:DataType="core:TeamSchedule">
+      <Border BorderBrush="#E5EAF1" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <Button Classes="agenda" BorderThickness="0" Click="EditSchedule" ToolTip.Tip="{StaticResource Schedule.Edit}">
+            <Grid ColumnDefinitions="235,85,*,96" ColumnSpacing="12">
+              <TextBlock Classes="caption" Text="{Binding ScheduleText}" VerticalAlignment="Center" Foreground="#126655" TextWrapping="Wrap"/>
+              <TextBlock Grid.Column="1" Text="{StaticResource Common.TeamSchedule}" Classes="pill" HorizontalAlignment="Left" Foreground="#106451" Background="#DFF6ED"/>
+              <StackPanel Grid.Column="2" Spacing="4">
+                <TextBlock Classes="number" Text="{Binding ProjectName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}"/>
+                <TextBlock Classes="ticketName" Text="{Binding Title}"/>
+                <local:TipText Classes="caption" Text="{Binding NotesPreview}" IsVisible="{Binding NotesPreview, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <TextBlock Grid.Column="3" Text="{StaticResource Common.Edit}" Classes="caption" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#5145CD"/>
+            </Grid>
+          </Button>
+          <Button Grid.Column="1" Classes="mode" Content="{StaticResource Schedule.Delete}" Foreground="#AF3140" FontSize="14" Padding="9,4" Margin="0,0,12,0">
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel MaxWidth="420" Spacing="12">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="section" Text="{StaticResource Schedule.DeleteQuestion}" Foreground="#AF3140"/>
+                    <TextBlock Classes="caption" Text="{Binding Description}" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                    <Button Content="{StaticResource Schedule.DeleteCancel}" Click="CancelScheduleDelete" ToolTip.Tip="Esc"/>
+                    <Button Classes="confirmDelete" Content="{StaticResource Schedule.DeleteConfirm}" Click="DeleteSchedule"/>
+                  </StackPanel>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Border.timeBlock">
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Background" Value="#EBECFF"/>
+      <Setter Property="BorderBrush" Value="#C5C9FA"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="SizeAll"/>
+    </Style>
+    <Style Selector="Border.timeBlock.event">
+      <Setter Property="Background" Value="#DCF6ED"/>
+      <Setter Property="BorderBrush" Value="#9DDCCA"/>
+    </Style>
+    <Style Selector="Border.timeBlock.waiting">
+      <Setter Property="Background" Value="#F8FAFF"/>
+      <Setter Property="BorderBrush" Value="#D8DFEC"/>
+    </Style>
+    <Style Selector="Border.timeBlock:pointerover, Border.timeBlock:focus-visible">
+      <Setter Property="BorderBrush" Value="#5145CD"/>
+      <Setter Property="Background" Value="#E0E3FF"/>
+    </Style>
+    <Style Selector="Border.timeBlock.event:pointerover, Border.timeBlock.event:focus-visible">
+      <Setter Property="BorderBrush" Value="#14745D"/>
+      <Setter Property="Background" Value="#C4F0E0"/>
+    </Style>
+    <Style Selector="Border.timeBlock Border.grip">
+      <Setter Property="Background" Value="#756ED4"/>
+    </Style>
+    <Style Selector="Border.timeBlock.selected">
+      <Setter Property="Background" Value="#5145CD"/>
+      <Setter Property="BorderBrush" Value="#5145CD"/>
+    </Style>
+    <Style Selector="Border.timeBlock.selected > Grid TextBlock">
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Border.timeBlock.selected Border.grip">
+      <Setter Property="Background" Value="White"/>
+    </Style>
+    <Style Selector=".largeText TextBlock.blockTitle">
+      <Setter Property="FontSize" Value="17"/>
+    </Style>
+    <Style Selector="Button.step">
+      <Setter Property="Padding" Value="9,4"/>
+      <Setter Property="MinWidth" Value="32"/>
+      <Setter Property="MinHeight" Value="32"/>
+    </Style>
+    <Style Selector="Button.agenda">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+      <Setter Property="BorderBrush" Value="#E5EAF1"/>
+      <Setter Property="Padding" Value="18,14"/>
+    </Style>
+    <Style Selector="Button.agenda:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F1F2FF"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#EDEEFF"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected TextBlock.ticketName">
+      <Setter Property="Foreground" Value="#302885"/>
+    </Style>
+    <Style Selector="ToggleButton#LargeText:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#E9E9FF"/>
+      <Setter Property="Foreground" Value="#332897"/>
+      <Setter Property="BorderBrush" Value="#7B73D9"/>
+    </Style>
+    <Style Selector="TextBlock.build" x:DataType="core:Ticket">
+      <Setter Property="IsVisible" Value="{Binding FoundBuild, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+    </Style>
+    <Style Selector=".sameBuild TextBlock.build">
+      <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="GridSplitter:pointerover">
+      <Setter Property="Background" Value="#D5D6F6"/>
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <Border Background="White" Padding="20,11" BorderBrush="#DFE4ED" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+        <Border Background="#5145CD" Width="36" Height="36" CornerRadius="10">
+          <PathIcon Width="21" Height="21" Foreground="White" Data="M 1 2 H 9 V 4 H 3 V 18 H 17 V 12 H 19 V 20 H 1 Z M 5 10 L 6.6 8.4 L 10 11.8 L 19 2.8 L 20.6 4.4 L 10 15 Z"/>
+        </Border>
+        <TextBlock Grid.Column="1" Text="{StaticResource App.Name}" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
+        <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <Button x:Name="WorkspaceButton" Click="ChooseWorkspace" AutomationProperties.Name="{StaticResource Board.ChangeDataFolder}" HorizontalAlignment="Left" Padding="6,5" Background="Transparent" BorderThickness="0" Foreground="#475467">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+            <PathIcon Width="17" Height="17" Data="M1 5A2 2 0 0 1 3 3H10L13 6H21A2 2 0 0 1 23 8V19A2 2 0 0 1 21 21H3A2 2 0 0 1 1 19ZM3 5V19H21V8H12L9 5Z"/>
+            <TextBlock Grid.Column="1" x:Name="WorkspaceLabel" MaxWidth="176" TextTrimming="CharacterEllipsis"/>
+          </Grid>
+        </Button>
+        <Button Grid.Column="1" x:Name="DatabaseButton" Click="ChooseDatabase" Content="{StaticResource Database.Button}" MinWidth="86" Padding="8,5" Foreground="#4336B0" AutomationProperties.Name="{StaticResource Database.ButtonLabel}"/>
+        </Grid>
+        <ComboBox x:Name="ProjectFilter" Grid.Column="3" Width="162" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
+        <Button x:Name="AddProjectButton" Grid.Column="4" Width="64" Height="38" Padding="0" Click="AddProject" AutomationProperties.Name="{StaticResource Project.Register}" ToolTip.Tip="{StaticResource Project.Register}" Foreground="#4336B0" BorderBrush="#BFBBF2">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <PathIcon Width="11" Height="11" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
+            <TextBlock Text="{StaticResource Common.Register}"/>
+          </StackPanel>
+        </Button>
+        <ComboBox x:Name="TeamFilter" Grid.Column="5" Width="138" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Team.Select}" ToolTip.Tip="{StaticResource Team.FilterTip}"/>
+        <ToggleButton Grid.Column="6" x:Name="LargeText" Click="ToggleTextSize" Padding="9,7" CornerRadius="7" Cursor="Hand"
+                      Foreground="#344054" Background="White" BorderBrush="#D9DFE9" ToolTip.Tip="{StaticResource Board.LargeTextTip}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Width="17" Height="15" Data="M1 1H14V4H9V19H6V4H1ZM13 8H22V10H19V19H16V10H13Z"/>
+            <TextBlock Text="{StaticResource Board.LargeText}"/>
+          </StackPanel>
+        </ToggleButton>
+        <Button Grid.Column="7" Click="RefreshBoard" ToolTip.Tip="{StaticResource Board.RefreshTip}" AutomationProperties.Name="{StaticResource Board.Refresh}" Width="39" Padding="0">
+          <PathIcon Width="17" Height="17" Data="M18.4 5.6 A9 9 0 1 0 21 14H18.7A7 7 0 1 1 16.9 7L13 11H22V2Z"/>
+        </Button>
+        <Button Grid.Column="8" x:Name="NewTicketButton" Classes="primary" Click="NewTicket" Padding="14,8" ToolTip.Tip="Ctrl+N">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <PathIcon Width="13" Height="13" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
+            <TextBlock Text="{StaticResource Ticket.New}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1" x:Name="FilterBar" Margin="20,12,20,13" ColumnSpacing="8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*" MaxWidth="188"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <Border Background="#E5E9F1" CornerRadius="9" Padding="3" Margin="0,0,6,0">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="mode chosen" x:Name="ListMode" Click="ShowList">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Width="15" Height="14" Data="M0 1H3V4H0ZM5 1H17V4H5ZM0 7H3V10H0ZM5 7H17V10H5ZM0 13H3V16H0ZM5 13H17V16H5Z"/>
+              <TextBlock Text="{StaticResource Board.List}"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="mode" x:Name="BoardMode" Click="ShowBoard">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Width="15" Height="14" Data="M0 1H4V14H0ZM6 1H10V10H6ZM12 1H16V16H12Z"/>
+              <TextBlock Text="{StaticResource Board.Board}"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="mode" x:Name="ScheduleMode" Click="ShowSchedules">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <PathIcon Width="16" Height="16" Data="M4 0H6V2H12V0H14V2H18V18H0V2H4ZM2 7V16H16V7ZM4 9H8V13H4Z"/>
+              <TextBlock Text="{StaticResource Common.TeamSchedule}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+      <TextBox Grid.Column="1" x:Name="SearchBox" PlaceholderText="{StaticResource Search.Placeholder}" ToolTip.Tip="{StaticResource Search.Tip}" VerticalAlignment="Center">
+        <TextBox.InnerLeftContent>
+          <PathIcon Width="16" Height="16" Margin="12,0,2,0" Foreground="#818DA1" Data="M10 2A8 8 0 1 0 14.9 16.35L20.6 22L22 20.6L16.35 14.9A8 8 0 0 0 10 2ZM10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4Z"/>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <ComboBox Grid.Column="2" x:Name="StatusFilter" Width="128" VerticalAlignment="Center"/>
+      <ComboBox Grid.Column="3" x:Name="PriorityFilter" Width="140" VerticalAlignment="Center"/>
+      <ComboBox Grid.Column="4" x:Name="BuildFilter" VerticalAlignment="Center"/>
+      <ComboBox Grid.Column="5" x:Name="TicketSort" Width="160" SelectedIndex="0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Sort.Label}">
+        <ComboBoxItem Content="{StaticResource Sort.Number}"/>
+        <ComboBoxItem Content="{StaticResource Sort.PriorityDescending}"/>
+        <ComboBoxItem Content="{StaticResource Sort.PriorityAscending}"/>
+      </ComboBox>
+      <StackPanel Grid.Column="5" x:Name="ScheduleActions" Orientation="Horizontal" Spacing="10" IsVisible="False">
+        <Border Background="#E5E9F1" CornerRadius="9" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="TimelineMode" Classes="mode chosen" Content="{StaticResource Timeline.Weekly}" Click="ChangeScheduleView" Padding="11,5"/>
+            <Button x:Name="WorkerMode" Classes="mode" Content="{StaticResource Timeline.Workers}" Click="ChangeScheduleView" Padding="11,5"/>
+            <Button x:Name="AgendaMode" Classes="mode" Content="{StaticResource Timeline.Agenda}" Click="ChangeScheduleView" Padding="11,5"/>
+          </StackPanel>
+        </Border>
+        <ComboBox x:Name="DateFilter" Width="112" SelectedIndex="0" AutomationProperties.Name="{StaticResource Filter.Period}" IsVisible="False">
+          <ComboBoxItem Content="{StaticResource Filter.AllPeriods}"/>
+          <ComboBoxItem Content="{StaticResource Filter.Today}"/>
+          <ComboBoxItem Content="{StaticResource Common.ThisWeek}"/>
+          <ComboBoxItem Content="{StaticResource Filter.ThisMonth}"/>
+          <ComboBoxItem Content="{StaticResource Common.Unscheduled}"/>
+        </ComboBox>
+        <Button x:Name="NewScheduleButton" Click="NewSchedule" Foreground="#4336B0" BorderBrush="#BFBBF2" Content="{StaticResource Schedule.Add}" Padding="9,7"/>
+      </StackPanel>
+    </Grid>
+    <Border Grid.Row="2" x:Name="Notice" IsVisible="False" Margin="24,0,24,12" Background="#FFF0D7" Padding="12,8" CornerRadius="8">
+      <ScrollViewer MaxHeight="72">
+        <TextBlock x:Name="NoticeText" Foreground="#824605" TextWrapping="Wrap"/>
+      </ScrollViewer>
+    </Border>
+    <Border Grid.Row="3" x:Name="EmptyProjects" Classes="surface" Margin="20,0,20,16" IsVisible="False">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+        <TextBlock Text="{StaticResource Project.FirstTitle}" FontSize="21" FontWeight="Bold" HorizontalAlignment="Center"/>
+        <TextBlock Text="{StaticResource Project.FirstGuide}" Classes="caption"/>
+        <Button x:Name="FirstProjectButton" Classes="primary" Content="{StaticResource Project.Register}" Click="AddProject" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="3" x:Name="ContentArea" Margin="20,0,20,16">
+      <Grid x:Name="ListPanel">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1*" MinWidth="325" MaxWidth="680"/>
+          <ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="2*" MinWidth="510"/>
+        </Grid.ColumnDefinitions>
+        <Border Classes="surface">
+          <Grid RowDefinitions="Auto,*">
+            <Grid Margin="19,13,14,10" ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="CountTitle" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <Button Grid.Column="1" Click="ClearFilters" Classes="mode" Padding="7,3" MinHeight="24" FontSize="14" Content="{StaticResource Common.ClearFilters}"/>
+            </Grid>
+            <ListBox Grid.Row="1" x:Name="Tickets" Background="Transparent" Margin="5,0,5,7" Padding="0"
+                     BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectTicket">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="core:Ticket">
+                  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="9">
+                      <TextBlock Classes="number" Text="{Binding Id}"/>
+                      <TextBlock Grid.Column="1" Classes="pill" Text="{Binding Priority}"/>
+                      <TextBlock Grid.Column="2" Classes="caption" Text="{Binding CurrentAssignee}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HandoffText}"/>
+                      <TextBlock Grid.Column="3" Classes="pill" Text="{Binding StageLabel}"/>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Classes="number" Text="{Binding ProjectName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}" Margin="0,5,0,0"/>
+                    <TextBlock Grid.Row="2" Text="{Binding Title}" Classes="ticketName" Margin="0,3,0,0" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
+                    <TextBlock Grid.Row="3" Classes="caption build" Text="{Binding FoundBuild}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                    <TextBlock Grid.Row="4" Classes="caption" Text="{Binding TeamAndDates}" Foreground="#3A5190" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TeamAndDates}" Margin="0,3,0,0" IsVisible="{Binding TeamAndDates, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Grid.Row="1" x:Name="NoResults" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#667085"/>
+          </Grid>
+        </Border>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ToolTip.Tip="{StaticResource Board.ResizeTip}"/>
+        <Border Grid.Column="1" Width="4" Height="36" CornerRadius="2" Background="#B4BED0" IsHitTestVisible="False"/>
+        <Border Grid.Column="2" Classes="surface">
+          <Grid>
+            <TextBlock x:Name="BlankDetail" Text="{StaticResource Ticket.SelectHint}" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#667085"/>
+            <Grid x:Name="Detail" RowDefinitions="Auto,*" IsVisible="False">
+              <Border Padding="22,13,22,15" BorderBrush="#E0E6EE" BorderThickness="0,0,0,1">
+                <StackPanel Spacing="7">
+                  <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                    <TextBlock Classes="number" x:Name="TicketNumber"/>
+                    <TextBlock Grid.Column="1" Classes="pill" x:Name="TicketPriority"/>
+                    <TextBlock Grid.Column="2" Classes="pill" x:Name="TicketStatus"/>
+                    <Button Grid.Column="4" Click="EditTicket" Content="{StaticResource Common.Edit}"/>
+                    <Button Grid.Column="5" Click="AdvanceTicket" x:Name="Advance" Classes="primary"/>
+                  </Grid>
+                  <SelectableTextBlock x:Name="TicketTitle" Classes="ticketHeading" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock x:Name="Handoff" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Foreground="#40349B"/>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock x:Name="Summary" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                    <Button Grid.Column="1" x:Name="WorkCardButton" Content="{StaticResource WorkCard.Label}" Click="ToggleWorkCard" FontSize="14" MinHeight="28"
+                            Foreground="#4438AB" Background="#F1F0FF" BorderThickness="0" Padding="10,4" ToolTip.Tip="{StaticResource WorkCard.Tip}"/>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <ScrollViewer Grid.Row="1" x:Name="DetailScroll" Padding="22,18,22,24">
+                <StackPanel Spacing="20">
+                  <Grid x:Name="Overview" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="20" SizeChanged="ResizeOverview">
+                    <StackPanel x:Name="DescriptionPanel" Grid.ColumnSpan="2" Spacing="16">
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="{StaticResource Ticket.Actual}" Classes="section"/>
+                        <SelectableTextBlock x:Name="Actual" Classes="body"/>
+                      </StackPanel>
+                      <Border Background="#EEF8F5" CornerRadius="8" Padding="15,12,15,14">
+                        <StackPanel Spacing="5">
+                          <TextBlock Text="{StaticResource Ticket.Expected}" Classes="section" Foreground="#10624F"/>
+                          <SelectableTextBlock x:Name="Expected" Classes="body" Foreground="#204B43"/>
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                    <Grid Grid.Row="1" Grid.ColumnSpan="2" x:Name="EvidencePanel" ColumnDefinitions="*,*" VerticalAlignment="Top" ColumnSpacing="12">
+                      <local:EvidenceView x:Name="Before"/>
+                      <local:EvidenceView x:Name="After" Grid.Column="1"/>
+                    </Grid>
+                  </Grid>
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{StaticResource Ticket.Steps}" Classes="section"/>
+                    <SelectableTextBlock x:Name="Steps" Classes="body"/>
+                  </StackPanel>
+                  <StackPanel Spacing="6" x:Name="FixPanel">
+                    <TextBlock Text="{StaticResource Ticket.Fix}" Classes="section"/>
+                    <SelectableTextBlock x:Name="Fix" Classes="body"/>
+                  </StackPanel>
+                  <StackPanel Spacing="6" x:Name="ReviewPanel">
+                    <TextBlock Text="{StaticResource Ticket.Review}" Classes="section"/>
+                    <SelectableTextBlock x:Name="Review" Classes="body"/>
+                  </StackPanel>
+                  <Border Background="#F6F7FA" Padding="14,11" CornerRadius="8">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{StaticResource Common.History}" Classes="section"/>
+                      <SelectableTextBlock x:Name="History" Classes="body"/>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </ScrollViewer>
+              <Grid x:Name="WorkCardPanel" Grid.Row="1" RowDefinitions="Auto,*,Auto" Margin="20,14,20,16" RowSpacing="10" IsVisible="False">
+                <TextBlock x:Name="WorkCardHint" Classes="caption" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                <Border Grid.Row="1" Background="#F7F8FC" CornerRadius="8" BorderBrush="#DDE3EE" BorderThickness="1">
+                  <ScrollViewer x:Name="WorkCardScroll" Padding="16,12,20,16">
+                    <SelectableTextBlock x:Name="WorkCardText" Classes="body"/>
+                  </ScrollViewer>
+                </Border>
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                  <TextBlock x:Name="CopyNotice" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                  <Button Grid.Column="1" Content="{StaticResource WorkCard.Back}" Click="ToggleWorkCard"/>
+                  <Button Grid.Column="2" x:Name="CopyWorkCardButton" Classes="primary" Content="{StaticResource WorkCard.Copy}" Click="CopyWorkCard"/>
+                </Grid>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+      <Grid x:Name="BoardPanel" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="12" IsVisible="False"/>
+      <Grid x:Name="SchedulePanel" RowDefinitions="Auto,*" IsVisible="False">
+        <Grid ColumnDefinitions="*,Auto" Margin="4,0,0,10">
+          <TextBlock x:Name="ScheduleSummary" Classes="section" VerticalAlignment="Center" IsVisible="False"/>
+          <Grid x:Name="TimelineActions" ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Button x:Name="PreviousWeek" Classes="step" Click="ShiftTimeline" ToolTip.Tip="{StaticResource Timeline.PreviousWeek}" AutomationProperties.Name="{StaticResource Timeline.PreviousWeek}" Content="&#x00AB;" FontSize="18"/>
+              <Button x:Name="PreviousDay" Classes="step" Click="ShiftTimeline" ToolTip.Tip="{StaticResource Timeline.PreviousDay}" AutomationProperties.Name="{StaticResource Timeline.PreviousDay}" Content="&#x2039;" FontSize="18"/>
+              <Button x:Name="PeriodButton" Classes="step" ToolTip.Tip="{StaticResource Timeline.ChooseFirstDay}" Background="Transparent" BorderThickness="0">
+                <TextBlock x:Name="PeriodLabel" Classes="section"/>
+                <Button.Flyout>
+                  <Flyout Opening="PrepareCalendar">
+                    <Calendar SelectionMode="SingleDate" SelectedDatesChanged="GoToDate"/>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button x:Name="NextDay" Classes="step" Click="ShiftTimeline" ToolTip.Tip="{StaticResource Timeline.NextDay}" AutomationProperties.Name="{StaticResource Timeline.NextDay}" Content="&#x203A;" FontSize="18"/>
+              <Button x:Name="NextWeek" Classes="step" Click="ShiftTimeline" ToolTip.Tip="{StaticResource Timeline.NextWeek}" AutomationProperties.Name="{StaticResource Timeline.NextWeek}" Content="&#x00BB;" FontSize="18"/>
+              <Button x:Name="CurrentWeek" Classes="step" Click="ShiftTimeline" Content="{StaticResource Common.ThisWeek}" Margin="5,0,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="TimelineLegend" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="7" VerticalAlignment="Center">
+              <Border Background="#6557D7" CornerRadius="3" Width="11" Height="11"/>
+              <TextBlock Text="{StaticResource Ticket.Label}" Classes="caption"/>
+              <Border Background="#139676" CornerRadius="3" Width="11" Height="11" Margin="10,0,0,0"/>
+              <TextBlock Text="{StaticResource Common.TeamSchedule}" Classes="caption"/>
+            </StackPanel>
+            <Button x:Name="UndoPlacement" Grid.Column="2" Classes="step" IsEnabled="False" Content="{StaticResource Timeline.Undo}" Click="UndoLastPlacement" ToolTip.Tip="{StaticResource Timeline.UndoTip}"/>
+          </Grid>
+          <Button Grid.Column="1" Click="ClearFilters" Classes="mode" Content="{StaticResource Common.ClearFilters}" FontSize="14"/>
+        </Grid>
+        <ScrollViewer Grid.Row="1" x:Name="ScheduleScroll" IsVisible="False">
+          <StackPanel x:Name="TeamGroups" Spacing="16" Margin="0,0,8,0"/>
+        </ScrollViewer>
+        <TextBlock Grid.Row="1" x:Name="EmptySchedule" Classes="caption" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Text="{StaticResource Schedule.Empty}"/>
+        <Grid x:Name="WorkerPanel" Grid.Row="1" RowDefinitions="Auto,*,Auto" IsVisible="False">
+          <Border Classes="surface" CornerRadius="10,10,0,0" ClipToBounds="True">
+            <Grid x:Name="WorkerHeader" Height="46" Background="#F9FAFC"/>
+          </Border>
+          <Border Classes="surface" Grid.Row="1" CornerRadius="0,0,10,10" BorderThickness="1,0,1,1" ClipToBounds="True">
+            <ScrollViewer x:Name="WorkerScroll" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel x:Name="WorkerRows"/>
+            </ScrollViewer>
+          </Border>
+          <Border Classes="surface" x:Name="WorkerDetail" Grid.Row="2" Margin="0,10,0,0" BorderBrush="#B4B0F3" Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+              <TextBlock x:Name="WorkerSelection" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+              <Button x:Name="WorkerEdit" Grid.Column="1" Click="EditWorkerTicket" Content="{StaticResource Ticket.Edit}" Classes="primary"/>
+            </Grid>
+          </Border>
+        </Grid>
+        <Grid x:Name="TimelinePanel" Grid.Row="1" RowDefinitions="*,Auto" RowSpacing="10" SizeChanged="AdjustTray">
+          <Border Classes="surface" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,*">
+              <Grid x:Name="TimelineHeader" Height="46" Background="#F9FAFC"/>
+              <ScrollViewer Grid.Row="1" x:Name="TimelineScroll" HorizontalScrollBarVisibility="Disabled">
+                <Grid x:Name="TimelineTeams"/>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+          <Border Grid.Row="1" x:Name="WaitingTray" Classes="surface" Padding="10,7,10,8">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="4">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="5,0">
+                <TextBlock x:Name="WaitingCount" Classes="section" VerticalAlignment="Center"/>
+                <TextBlock x:Name="PlacementHint" Classes="caption" VerticalAlignment="Center" Grid.Column="1" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+              <ScrollViewer x:Name="WaitingScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled" MaxHeight="155">
+                <WrapPanel x:Name="WaitingTickets"/>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Baton.EvidenceView" SizeChanged="ViewSizeChanged">
+    <UserControl.Styles>
+        <Style Selector="Button.compact">
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <Border Background="White" BorderBrush="#DFE4ED" BorderThickness="1" CornerRadius="9">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Border BorderBrush="#DFE4ED" BorderThickness="0,0,0,1" Padding="6,6">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                    <TextBlock x:Name="Heading" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15"
+                               Foreground="#242B40" TextTrimming="CharacterEllipsis" />
+                    <StackPanel x:Name="Navigation" Grid.Column="1" Orientation="Horizontal" IsVisible="False">
+                        <Button x:Name="PreviousButton" Classes="compact" Width="30" Click="PreviousClicked"
+                                Background="#F5F6FB" Foreground="#5145CD"
+                                AutomationProperties.Name="{StaticResource Evidence.Previous}" ToolTip.Tip="{StaticResource Evidence.Previous}">
+                            <PathIcon Width="9" Height="14" Data="M 6,0 L 1,5 L 6,10 L 7.5,8.5 L 4,5 L 7.5,1.5 Z" />
+                        </Button>
+                        <TextBlock x:Name="PageNumber" VerticalAlignment="Center" Margin="4,0" MinWidth="32" TextAlignment="Center"
+                                   FontSize="14" FontWeight="SemiBold" Foreground="#344054" />
+                        <Button x:Name="NextButton" Classes="compact" Width="30" Click="NextClicked"
+                                Background="#F5F6FB" Foreground="#5145CD"
+                                AutomationProperties.Name="{StaticResource Evidence.Next}" ToolTip.Tip="{StaticResource Evidence.Next}">
+                            <PathIcon Width="9" Height="14" Data="M 1,0 L 6,5 L 1,10 L -0.5,8.5 L 3,5 L -0.5,1.5 Z" />
+                        </Button>
+                    </StackPanel>
+                    <Button x:Name="ExpandButton" Grid.Column="2" Classes="compact" Content="{StaticResource Evidence.Expand}"
+                            Margin="4,0,0,0" Padding="5,0" Click="PreviewClicked" IsVisible="False"
+                            Background="#F1F0FF" Foreground="#5145CD" BorderThickness="0"
+                            AutomationProperties.Name="{StaticResource Evidence.ExpandTip}" ToolTip.Tip="{StaticResource Evidence.ExpandTip}" />
+                    <StackPanel x:Name="EditActions" Grid.Column="3" Margin="6,0,0,0" Orientation="Horizontal" Spacing="4" IsVisible="False">
+                        <Button Classes="compact" Width="44" Content="{StaticResource Evidence.Add}" Click="AddClicked"
+                                Background="White" Foreground="#5145CD" BorderBrush="#DFE4ED" ToolTip.Tip="{StaticResource Evidence.AddTip}" />
+                        <Button x:Name="RemoveButton" Classes="compact" Width="44" Content="{StaticResource Evidence.Remove}" Click="RemoveClicked"
+                                Background="White" Foreground="#475467" BorderBrush="#DFE4ED" BorderThickness="1"
+                                ToolTip.Tip="{StaticResource Evidence.RemoveTip}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Button x:Name="PreviewButton" Grid.Row="1" Margin="5" Padding="0" MinHeight="0" MinWidth="0"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Cursor="Hand"
+                    IsVisible="False" Click="PreviewClicked" ToolTip.Tip="{StaticResource Evidence.ExpandTip}" AutomationProperties.Name="{StaticResource Evidence.ExpandTip}">
+                <Image x:Name="Preview" Stretch="Uniform" />
+            </Button>
+            <TextBlock x:Name="Placeholder" Grid.Row="1" Margin="12,6" VerticalAlignment="Center" TextAlignment="Center"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="4" Foreground="#667085" FontSize="14" />
+            <TextBlock x:Name="Notice" Grid.Row="2" Margin="8,0,8,6" FontSize="14" TextWrapping="Wrap"
+                       Foreground="#A03D24" IsVisible="False" />
+        </Grid>
+    </Border>
+</UserControl>

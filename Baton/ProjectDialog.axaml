@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Baton.ProjectDialog" Title="{StaticResource Project.Register}" Width="590" Height="386"
+        MinWidth="480" MinHeight="345" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Padding="24,20,24,10">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Project.Register}" FontSize="20" FontWeight="Bold"/>
+          <TextBlock x:Name="Description" Text="{StaticResource Project.Guide}" Classes="caption" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Project.Name}" Classes="section"/>
+          <TextBox x:Name="ProjectName" AutomationProperties.Name="{StaticResource Project.Name}" PlaceholderText="{StaticResource Project.NamePlaceholder}"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Project.Folder}" Classes="section"/>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox x:Name="ProjectDirectory" AutomationProperties.Name="{StaticResource Project.Folder}" PlaceholderText="{StaticResource Project.FolderPlaceholder}"/>
+            <Button Grid.Column="1" x:Name="BrowseProject" Content="{StaticResource Project.ChooseFolder}" Click="ChooseDirectory"/>
+          </Grid>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#DFE4ED" Padding="24,14">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock x:Name="Notice" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" Foreground="#AF3140" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Content="{StaticResource Common.Cancel}" IsCancel="True" Click="Cancel"/>
+        <Button Grid.Column="2" x:Name="RegisterProject" Content="{StaticResource Common.Register}" Classes="primary" IsDefault="True" Click="Register"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
