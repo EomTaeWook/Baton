@@ -56,10 +56,10 @@ Get-NetFirewallApplicationFilter -Program "C:\Apps\Baton\Baton.exe" | Get-NetFir
 
 ### 리눅스 서버
 
-앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 각 PC의 바통과 같은 버전의 저장소를 내려받아 실행한다. `v1.0.0`은 쓰는 버전으로 바꾼다. 통신 형식이 다른 버전의 서버에는 접속할 수 없다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
+앱을 켜 둘 PC 대신 리눅스 서버에 보드를 둘 때 쓴다. 화면이 없는 서버 프로그램만 실행하며, 각 PC의 바통에서 원격 서버로 접속한다. Docker와 Docker Compose가 있는 서버에서 각 PC의 바통과 같은 버전의 저장소를 내려받아 실행한다. `v1.0.1`은 쓰는 버전으로 바꾼다. 통신 형식이 다른 버전의 서버에는 접속할 수 없다. 바통 서버는 내려받은 소스로 만들고 MySQL 8.4는 Docker Hub에서 받는다.
 
 ```sh
-git clone https://github.com/EomTaeWook/Baton.git && cd Baton && git checkout v1.0.0
+git clone https://github.com/EomTaeWook/Baton.git && cd Baton && git checkout v1.0.1
 ```
 
 Windows에서 쓰던 보드를 옮기려면 서버를 켜기 전에 [쓰던 보드 옮기기](#쓰던-보드-옮기기)를 따른다. 새 보드로 시작하면 바로 켠다.
@@ -87,7 +87,7 @@ MySQL은 바통 서버만 쓴다. 포트를 밖으로 열지 않고, 바통 서�
 
 #### 쓰던 보드 옮기기
 
-Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 앱을 닫고 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
+Windows에서 쓰던 보드는 서버를 처음 켜기 전에 옮긴다. 옮기는 동안 티켓이 바뀌지 않게 Codex와 Claude Code를 닫아 MCP를 끄고 바통도 닫는다. 다른 PC의 접속을 허용했으면 작업 표시줄의 바통 아이콘 메뉴에서 **종료**를 눌러야 완전히 꺼진다. 그다음 `tickets.sqlite3`와 `attachments/`를 리눅스 서버의 한 폴더에 둔 뒤, 아래 첫 명령의 `/path/to/board`를 그 폴더로 바꿔 실행한다. 서버를 켜면 이 자료를 MySQL에 복사하고 내용을 대조한다. 원본은 `workspace` 볼륨에 그대로 남는다.
 
 ```sh
 docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps --build -u root -v /path/to/board:/from:ro --entrypoint sh server -c 'cd /from && cp -r tickets.sqlite3 $(ls -d attachments 2>/dev/null) /workspace/ && chown -R $APP_UID:$APP_UID /workspace'
@@ -115,6 +115,33 @@ docker compose -p baton start server
 ```
 
 첨부 하나의 크기는 300MB를 넘지 않게 한다. 백업에서는 첨부가 두 배로 늘어나며 MySQL은 한 번에 1GB까지만 받는다.
+
+#### MySQL이 켜지지 않을 때
+
+`docker compose -f Baton.Server/docker-compose.yaml logs mysql`로 원인을 먼저 확인한다. 디스크 공간 부족처럼 고칠 수 있는 문제면 고친 뒤 `up`으로 다시 켠다. 자료가 깨져 켤 수 없으면 아래 방법 중 하나를 쓴다. 어느 쪽이든 고장 난 MySQL에만 있던 내용은 되살리지 못한다.
+
+**백업이 있으면** MySQL을 새로 만들어 되돌린다. 먼저 서버를 끄고 고장 난 자료를 `mysql-volume.tar`로 복사한다.
+
+```sh
+docker compose -f Baton.Server/docker-compose.yaml down
+docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro baton-server -C /from -cf - . > mysql-volume.tar
+```
+
+사본이 만들어졌는지 확인한 뒤 고장 난 자료를 지우고 새 MySQL을 켠다. 이어서 [백업과 복원](#백업과-복원)의 되돌리는 명령을 실행한다. 접속 키는 그대로 남아 있으므로 `settings.tar`를 넣는 줄은 뺀다.
+
+```sh
+docker volume rm baton_mysql
+docker compose -f Baton.Server/docker-compose.yaml up -d
+```
+
+**이미 바통 보드가 있는 다른 DB가 있으면** 그 DB로 바꿀 수 있다. [DB를 바꾸는 명령](#저장할-db-바꾸기)은 함께 받은 MySQL이 준비될 때까지 기다리므로 `--no-deps`를 붙이고, 바꾼 뒤에는 서버만 켠다.
+
+```sh
+docker compose -f Baton.Server/docker-compose.yaml run --rm --no-deps server --database
+docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server
+```
+
+빈 DB로는 바꿀 수 없다. 지금 보드를 복사해야 하는데 고장 난 MySQL을 읽을 수 없기 때문이다. 작업 폴더의 SQLite에 보드가 있어도 그 내용은 MySQL로 옮기기 전의 것이다. 바꾸기 전에 표시되는 티켓과 팀 일정의 건수를 확인한다.
 
 #### Docker 없이 실행하기
 
@@ -167,7 +194,7 @@ dotnet Baton.Server.dll /srv/baton 7070
 docker compose -f Baton.Server/docker-compose.yaml run --rm server --database
 ```
 
-서버를 켤 때는 함께 받은 MySQL이 준비될 때까지 기다린다. SQLite나 따로 운영하는 MySQL로 바꾼 뒤에는 `docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server`로 서버만 켤 수 있다.
+서버를 켤 때는 함께 받은 MySQL이 준비될 때까지 기다린다. SQLite나 따로 운영하는 MySQL로 바꾼 뒤에는 `docker compose -f Baton.Server/docker-compose.yaml up -d --no-deps server`로 서버만 켤 수 있다. 함께 받은 MySQL이 고장 나 위 명령이 끝나지 않거나 실패하면 [MySQL이 켜지지 않을 때](#mysql이-켜지지-않을-때)를 따른다.
 
 사설 인증 기관을 쓰면 인증 기관의 인증서를 컨테이너에 연결하고 `docker-compose.yaml`의 `environment`에 `SSL_CERT_FILE`로 그 경로를 지정한다.
 

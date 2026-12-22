@@ -125,12 +125,12 @@ C:\Apps\Baton\Baton.exe "D:\QA\Tickets"
    docker compose version
    ```
 
-2. 각 PC에 설치할 바통과 같은 버전의 저장소를 내려받습니다. `v1.0.0`은 내려받은 릴리스의 버전으로 바꾸세요. 설치한 바통의 버전은 앱 왼쪽 위 **바통**을 누르면 나옵니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. `detached HEAD` 안내가 나와도 그대로 진행하면 됩니다.
+2. 각 PC에 설치할 바통과 같은 버전의 저장소를 내려받습니다. `v1.0.1`은 내려받은 릴리스의 버전으로 바꾸세요. 설치한 바통의 버전은 앱 왼쪽 위 **바통**을 누르면 나옵니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. `detached HEAD` 안내가 나와도 그대로 진행하면 됩니다.
 
    ```sh
    git clone https://github.com/EomTaeWook/Baton.git
    cd Baton
-   git checkout v1.0.0
+   git checkout v1.0.1
    ```
 
 3. Windows에서 쓰던 보드를 이 서버로 옮기려면 **서버를 켜기 전에** [쓰던 보드 옮기기](Docs/Usage.md#쓰던-보드-옮기기)를 먼저 따라 하세요. 서버를 먼저 켜면 빈 보드가 만들어져 쓰던 티켓을 가져오지 않습니다. 새 보드로 시작하면 이 단계를 건너뜁니다.
@@ -158,7 +158,7 @@ C:\Apps\Baton\Baton.exe "D:\QA\Tickets"
 | 멈추기 | `docker compose -f Baton.Server/docker-compose.yaml stop` |
 | 다시 켜기 | `docker compose -f Baton.Server/docker-compose.yaml start` |
 
-새 버전으로 바꿀 때는 새 버전의 태그를 받아 서버를 다시 켜고, 각 PC의 `Baton.exe`도 같은 버전으로 바꿉니다. `v새버전`은 `v1.0.0`처럼 바꿀 버전의 태그입니다.
+새 버전으로 바꿀 때는 새 버전의 태그를 받아 서버를 다시 켜고, 각 PC의 `Baton.exe`도 같은 버전으로 바꿉니다. `v새버전`은 `v1.0.1`처럼 바꿀 버전의 태그입니다.
 
 ```sh
 git fetch --tags
