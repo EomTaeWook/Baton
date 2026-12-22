@@ -68,6 +68,10 @@ namespace Baton.Core
             {
                 throw new IOException("저장된 서버 접속 설정을 읽을 권한이 없습니다.");
             }
+            catch (IOException exception)
+            {
+                throw new IOException("저장된 서버 접속 설정을 읽을 수 없습니다. 다른 프로그램이 파일을 쓰고 있을 수 있으니 잠시 뒤 다시 시도하세요.", exception);
+            }
         }
 
         internal void Save(string directory)

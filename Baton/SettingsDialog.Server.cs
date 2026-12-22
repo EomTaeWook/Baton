@@ -17,6 +17,8 @@ namespace Baton
         private bool _useSavedKey;
         // 새로 고른 작업 폴더에 원격 서버 설정이 저장되어 있다.
         private bool _folderHasServer;
+        // 작업 폴더에 저장된 접속 설정을 읽지 못한 이유다. 로컬 서버로 연결하면 그 설정을 지우므로 먼저 알린다.
+        private string _savedServerFailure = string.Empty;
 
         // 보드를 열 서버다. 바꾸지 않았으면 null이다.
         internal BoardClient Target { get; private set; }
@@ -49,9 +51,10 @@ namespace Baton
             CurrentServer.Text = StringHelper.Format("Server.Current", current.Label);
             ToolTip.SetTip(CurrentServer, CurrentServer.Text);
             RemotePort.Text = ConnectionSelection.DefaultPort.ToString(CultureInfo.InvariantCulture);
-            if (current.Connection.IsRemote == true)
+            var saved = ReadCurrentServer();
+            if (saved.IsRemote == true)
             {
-                ShowSavedServer(current.Connection);
+                ShowSavedServer(saved);
             }
 
             ShowServerSettings();
@@ -59,6 +62,38 @@ namespace Baton
             foreach (var field in new[] { RemoteHost, RemotePort, RemoteKey })
             {
                 field.TextChanging += (_, _) => ForgetSavedKey();
+            }
+        }
+
+        // 저장된 설정을 읽지 못하면 앱은 로컬 서버로 열려 있다. 그 설정을 모르고 지우지 않도록 다시 읽는다.
+        private ConnectionSelection ReadCurrentServer()
+        {
+            if (_current.Connection.IsRemote == true)
+            {
+                return _current.Connection;
+            }
+            try
+            {
+                (var saved, _savedServerFailure) = ReadSavedServer(_current.WorkspacePath);
+                return saved;
+            }
+            catch (IOException exception)
+            {
+                _savedServerFailure = exception.Message;
+                return _current.Connection;
+            }
+        }
+
+        // 손상된 설정은 다시 읽을 수 없다. 새로 연결해 바꿀 수 있도록 저장된 서버가 없는 것으로 다루고 이유를 돌려준다.
+        private static (ConnectionSelection Server, string Failure) ReadSavedServer(string directory)
+        {
+            try
+            {
+                return (ConnectionSelection.Load(directory), string.Empty);
+            }
+            catch (InvalidDataException exception)
+            {
+                return (new(), exception.Message);
             }
         }
 
@@ -89,17 +124,22 @@ namespace Baton
             ServerNotice.Foreground = Brush.Parse("#4134B0");
             ServerNotice.Text = string.Empty;
             InspectButton.IsEnabled = true;
-            if (IsFolderChanged == false)
-            {
-                return;
-            }
             if (RemoteSettings.IsVisible == true)
             {
                 ShowRemoteFolder();
                 return;
             }
             // 연결 검사도 보드를 읽으므로 빈 폴더에는 새 보드가 생긴다. 새로 고른 폴더는 연결할 때만 연다.
-            InspectButton.IsEnabled = false;
+            InspectButton.IsEnabled = IsFolderChanged == false;
+            if (_savedServerFailure.Length > 0)
+            {
+                ShowServerFailure($"{_savedServerFailure}\n{StringHelper.GetString("Server.SavedServerRemoved")}");
+                return;
+            }
+            if (IsFolderChanged == false)
+            {
+                return;
+            }
             ServerNotice.Text = StringHelper.GetString("Server.WorkspaceChanged");
             if (_folderHasServer == true)
             {
@@ -110,6 +150,10 @@ namespace Baton
         // 원격 서버를 고르면 작업 폴더가 화면에 없으므로 어느 폴더를 바꾸는지 알린다.
         private void ShowRemoteFolder()
         {
+            if (IsFolderChanged == false)
+            {
+                return;
+            }
             ServerNotice.Text = StringHelper.Format("Server.RemoteWorkspaceChanged", WorkspacePath.Text);
             if (_folderHasServer == false)
             {
@@ -139,35 +183,21 @@ namespace Baton
             }
             catch (Exception exception)
             {
-                ShowServerFailure(exception);
+                ShowServerFailure(exception.Message);
             }
         }
 
-        // 저장된 접속 설정을 읽은 뒤에 폴더를 바꾼다. 읽지 못한 폴더로 바꾸면 로컬 서버로 연결할 때 그 설정을 모르고 지우게 된다.
+        // 저장된 접속 설정을 읽은 뒤에 폴더를 바꾼다. 파일에 접근하지 못하면 폴더를 바꾸지 않는다.
         private void OpenFolder(string directory)
         {
-            ConnectionSelection saved = new();
-            Exception failure = null;
-            try
-            {
-                saved = ConnectionSelection.Load(directory);
-            }
-            catch (InvalidDataException exception)
-            {
-                // 손상된 설정은 다시 읽을 수 없다. 새로 연결해 바꿀 수 있도록 폴더는 고르고 이유를 알린다.
-                failure = exception;
-            }
+            (var saved, _savedServerFailure) = ReadSavedServer(directory);
             WorkspacePath.Text = directory;
-            _folderHasServer = saved.IsRemote || failure != null;
+            _folderHasServer = saved.IsRemote;
             TeamServer.ChangeDirectory(directory, IsFolderOpened);
             ClearServer();
             if (saved.IsRemote == true)
             {
                 ShowSavedServer(saved);
-            }
-            if (failure != null)
-            {
-                ShowServerFailure(failure);
             }
         }
 
@@ -181,10 +211,10 @@ namespace Baton
             ForgetSavedKey();
         }
 
-        private void ShowServerFailure(Exception exception)
+        private void ShowServerFailure(string failure)
         {
             ServerNotice.Foreground = Brush.Parse("#AF3140");
-            ServerNotice.Text = exception.Message;
+            ServerNotice.Text = failure;
         }
 
         private ConnectionSelection ReadSelection()
@@ -229,7 +259,7 @@ namespace Baton
             }
             catch (Exception exception)
             {
-                ShowServerFailure(exception);
+                ShowServerFailure(exception.Message);
                 return;
             }
             finally

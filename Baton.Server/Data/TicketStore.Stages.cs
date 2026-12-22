@@ -11,12 +11,15 @@ namespace Baton.Server.Data
         private const string CreateStages = "CREATE TABLE IF NOT EXISTS Stages (Status TEXT NOT NULL PRIMARY KEY, Name TEXT NOT NULL, Color TEXT NOT NULL, Hidden TEXT NOT NULL, Position INTEGER NOT NULL)";
         private const string MySqlStageFields = "Status VARCHAR(20) PRIMARY KEY, Name VARCHAR(20) NOT NULL, Color VARCHAR(7) NOT NULL, Hidden VARCHAR(1) NOT NULL, Position INT NOT NULL";
         private const string MySqlTableOptions = "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin";
+        // 앱의 상태 필터에서 전체 보기로 쓰는 이름이다. 서버에는 화면 문구가 없으므로 String.xlsx의 Filter.AllStages와 같은 값을 둔다.
+        private const string FilterName = "모든 상태";
 
         internal void SaveStages(string[] values, string[] originalValues)
         {
             using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
             CheckSelection();
             var stages = BoardStages.Read(values);
+            RejectFilterName(stages);
             if (Selection.IsMySql)
             {
                 SaveMySqlStages(stages, originalValues);
@@ -27,6 +30,15 @@ namespace Baton.Server.Data
                 CheckStages(ReadStages(database), originalValues);
                 WriteStages(database, stages);
             });
+        }
+
+        // 앱을 거치지 않은 저장도 막는다. 이미 저장된 단계는 읽을 수 있어야 하므로 저장할 때만 확인한다.
+        private static void RejectFilterName(BoardStages stages)
+        {
+            if (stages.Items.Any(stage => stage.Name == FilterName) == true)
+            {
+                throw new FormatException($"상태 필터의 '{FilterName}'와 같은 이름은 쓸 수 없습니다.");
+            }
         }
 
         private static void CheckStages(BoardStages current, string[] originalValues)
