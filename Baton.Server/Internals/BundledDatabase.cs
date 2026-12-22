@@ -11,47 +11,60 @@ namespace Baton.Server.Internals
         // docker-compose.yaml의 MYSQL_DATABASE, MYSQL_USER와 같아야 한다.
         private const string Name = "baton";
 
-        // 함께 받은 MySQL이 없으면 null이다.
-        internal static DatabaseSelection Find()
+        private static string Folder => Environment.GetEnvironmentVariable(FolderVariable) ?? string.Empty;
+
+        internal static bool IsProvided => Folder.Length > 0;
+
+        // 다른 DB를 쓰면 암호 파일이 없을 수 있으므로, 이 MySQL에 접속할 때만 부른다.
+        internal static DatabaseSelection Load()
         {
-            var folder = Environment.GetEnvironmentVariable(FolderVariable);
-            if (string.IsNullOrEmpty(folder) == true)
+            return Create(File.ReadAllText(Path.Combine(Folder, "password")).Trim());
+        }
+
+        // 이름표에는 암호를 뺀 연결 정보가 들어 있다.
+        internal static bool IsSelected(DatabaseSelection selection)
+        {
+            if (IsProvided == false)
             {
-                return null;
+                return false;
             }
-            var password = File.ReadAllText(Path.Combine(folder, "password")).Trim();
-            return new(Path.Combine(folder, "mysqld.sock"), 3306, Name, Name, password);
+            return selection.Label == Create(string.Empty).Label;
+        }
+
+        private static DatabaseSelection Create(string password)
+        {
+            return new(Path.Combine(Folder, "mysqld.sock"), 3306, Name, Name, password);
         }
 
         // 이번에 바꿨으면 true를 돌려준다.
         internal static bool Prepare(string directory)
         {
-            var bundled = Find();
-            if (bundled == null)
+            if (IsProvided == false)
             {
                 return false;
             }
             TicketStore current = new(directory);
+            if (IsSelected(current.Selection) == true)
+            {
+                RefreshPassword(directory, current.Selection);
+                return false;
+            }
             if (current.Selection.IsMySql == true)
             {
-                RefreshPassword(directory, current.Selection, bundled);
                 return false;
             }
             if (File.Exists(LocalChoicePath(directory)) == true)
             {
                 return false;
             }
-            current.SwitchToBundled(new(directory, bundled));
+            current.SwitchToBundled(new(directory, Load()));
             return true;
         }
 
-        // 다른 서버에서 백업한 설정을 가져오면 암호가 이 MySQL의 암호와 다르다. 이름표에는 암호를 뺀 연결 정보가 들어 있다.
-        private static void RefreshPassword(string directory, DatabaseSelection saved, DatabaseSelection bundled)
+        // 다른 서버에서 백업한 설정을 가져오면 암호가 이 MySQL의 암호와 다르다.
+        private static void RefreshPassword(string directory, DatabaseSelection saved)
         {
-            if (saved.Label != bundled.Label)
-            {
-                return;
-            }
+            var bundled = Load();
             if (saved.ConnectionString != bundled.ConnectionString)
             {
                 bundled.Save(directory);

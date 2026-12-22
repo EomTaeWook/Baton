@@ -14,12 +14,11 @@ namespace Baton.Server.Internals
         internal static void Run(string directory)
         {
             var current = OpenCurrent(directory, out var settingsError);
-            var bundled = BundledDatabase.Find();
             var saved = "1";
             if (current.Selection.IsMySql == true)
             {
                 saved = "2";
-                if (current.Selection.ConnectionString == bundled?.ConnectionString)
+                if (BundledDatabase.IsSelected(current.Selection) == true)
                 {
                     saved = "3";
                 }
@@ -35,11 +34,11 @@ namespace Baton.Server.Internals
             }
             Console.WriteLine("1. 로컬 SQLite");
             Console.WriteLine("2. MySQL");
-            if (bundled != null)
+            if (BundledDatabase.IsProvided == true)
             {
                 Console.WriteLine("3. 함께 받은 MySQL");
             }
-            TicketStore target = new(directory, ReadSelection(current.Selection, bundled, saved));
+            TicketStore target = new(directory, ReadSelection(current.Selection, saved));
             Console.WriteLine();
             Console.WriteLine($"{target.Selection.Label}에 연결해 자료를 바꾸지 않고 검사합니다.");
             if (settingsError.Length == 0)
@@ -92,7 +91,7 @@ namespace Baton.Server.Internals
             }
         }
 
-        private static DatabaseSelection ReadSelection(DatabaseSelection current, DatabaseSelection bundled, string savedChoice)
+        private static DatabaseSelection ReadSelection(DatabaseSelection current, string savedChoice)
         {
             var choice = Ask("저장할 DB의 번호", savedChoice);
             if (choice == "1")
@@ -101,9 +100,9 @@ namespace Baton.Server.Internals
             }
             if (choice == "3")
             {
-                if (bundled != null)
+                if (BundledDatabase.IsProvided == true)
                 {
-                    return bundled;
+                    return BundledDatabase.Load();
                 }
             }
             if (choice != "2")
