@@ -156,7 +156,7 @@ docker compose -p baton start server
 
 ```sh
 docker compose down
-docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro trim0917/baton-server:v1.0.7 -C /from -cf - . > mysql-volume.tar
+docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro trim0917/baton-server:v1.0.8 -C /from -cf - . > mysql-volume.tar
 ```
 
 지우기 전에 `mysql-volume.tar`가 만들어졌는지 보고, `tail -n 1 baton.sql`을 실행해 `-- Dump completed`로 시작하는 줄이 나오는지 확인한다. 이 표시는 백업이 끝까지 써졌다는 뜻일 뿐이므로, 가능하면 별도의 MySQL에 복원해 자료가 정상인지도 확인한다. 백업 상태가 불확실하면 `baton_mysql`을 지우지 않는다.
