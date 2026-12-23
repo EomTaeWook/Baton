@@ -93,7 +93,7 @@ namespace Baton.Core
             return $"{Connection.Label} · MySQL";
         }
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams) LoadBoardData(List<string> errors)
         {
             // DB를 읽지 못해도 화면에 현재 저장소를 표시할 수 있도록 상태를 먼저 확인한다.
             ApplyState(ReadStatus());
@@ -112,7 +112,7 @@ namespace Baton.Core
                 ticket.ProjectDirectory = projects.Find(project => project.Name == ticket.ProjectName)?.DirectoryPath ?? string.Empty;
                 DownloadAttachments(ticket, response.Digests, true, errors);
             }
-            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages, people);
+            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages, people, BoardTeams.Read(response.Teams));
         }
 
         internal void Save(Ticket ticket)
@@ -189,6 +189,15 @@ namespace Baton.Core
         {
             VerifyConnection();
             return Write(new() { Operation = ServerOperation.SavePerson, Values = person.Values, OriginalValues = original?.Values ?? [], ConfirmedTickets = confirmedTickets }).Values;
+        }
+
+        // original은 고칠 팀이고, 없으면 새로 만든다. 티켓에만 적혀 있던 이름으로 만들 때는 그 이름을 usedName에 넣는다. team이 없으면 지운다.
+        // 이름을 바꾸면 서버가 그 팀의 티켓과 일정도 함께 고친다.
+        internal TeamSnapshot SaveTeam(BoardTeam team, BoardTeam original, string usedName)
+        {
+            VerifyConnection();
+            var response = Write(new() { Operation = ServerOperation.SaveTeam, Values = team?.Values ?? [], OriginalValues = original?.Values ?? [], Name = usedName });
+            return ReadSaved(() => new TeamSnapshot { Teams = BoardTeams.Read(response.Teams), People = BoardPeople.Read(response.People), UsedNames = response.Values });
         }
 
         // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다.

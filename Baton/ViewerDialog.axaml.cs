@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Baton.Core;
@@ -5,7 +6,7 @@ using Baton.Localization;
 
 namespace Baton
 {
-    // 내 이름과 고유 아이디를 보드에 등록한다. 등록한 사람을 돌려주고, 취소하면 null을 돌려준다.
+    // 내 이름이나 팀 멤버의 이름과 고유 아이디를 보드에 등록한다. 등록한 사람을 돌려주고, 취소하면 null을 돌려준다.
     public partial class ViewerDialog : Window
     {
         private readonly BoardClient _store;
@@ -40,6 +41,16 @@ namespace Baton
                 ViewerName.Focus();
                 ViewerName.SelectAll();
             };
+        }
+
+        // 팀에 넣을 다른 사람을 등록한다.
+        internal ViewerDialog(BoardClient store) : this(store, null, string.Empty)
+        {
+            Title = StringHelper.GetString("Person.Register");
+            Header.Text = Title;
+            Guide.Text = StringHelper.GetString("Person.RegisterGuide");
+            NameLabel.Text = StringHelper.GetString("Person.Name");
+            AutomationProperties.SetName(ViewerName, NameLabel.Text);
         }
 
         private async void Register(object sender, RoutedEventArgs arguments)

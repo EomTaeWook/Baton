@@ -54,7 +54,7 @@ claude mcp get baton
 
 | 도구 | 사용 방법 |
 | --- | --- |
-| `list_projects` | 등록된 프로젝트의 이름과 폴더, 등록된 사람의 이름과 고유 아이디를 조회한다. 등록은 화면 앱에서 한다. |
+| `list_projects` | 등록된 프로젝트의 이름과 폴더, 등록된 사람의 이름과 고유 아이디, [팀과 멤버](Usage.md#팀과-멤버)를 조회한다. 등록은 화면 앱에서 한다. |
 | `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. [보드 단계](Usage.md#보드-단계-바꾸기)를 바꾼 보드에서는 상태값마다 화면에 보이는 이름도 받는다. |
 | `get_ticket` | `id`에 `QA-002` 같은 번호를 전달한다. 작업 카드 전문, 캡처 수, 다음 상태와 현재 `revision`을 받는다. |
 | `get_screenshot` | `id`, `stage`(수정 전 `before`, 수정 후 `after`), `index`(첫 장은 1)로 해당 티켓의 캡처 한 장을 읽는다. |

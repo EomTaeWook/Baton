@@ -14,7 +14,11 @@ namespace Baton
     public partial class MainWindow
     {
         private List<TeamSchedule> _schedules = new();
+        // 보드에 만든 팀과 티켓이나 일정에만 적힌 팀의 이름이다.
         private string[] _teams = [];
+        private BoardTeams _boardTeams = BoardTeams.Empty;
+
+        private string[] UsedTeams => BoardTeams.ListNames(_tickets.Select(ticket => ticket.GroupName).Concat(_schedules.Select(schedule => schedule.Team)));
 
         private string SelectedTeam
         {
@@ -32,8 +36,7 @@ namespace Baton
         {
             var selected = SelectedTeam;
             var index = Math.Max(0, TeamFilter.SelectedIndex);
-            _teams = _tickets.Select(ticket => ticket.GroupName).Concat(_schedules.Select(schedule => schedule.Team))
-                .Where(team => team.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
+            _teams = BoardTeams.ListNames(_boardTeams.Items.Select(team => team.Name).Concat(UsedTeams));
             if (index >= 2)
             {
                 var found = Array.FindIndex(_teams, team => string.Equals(team, selected, StringComparison.OrdinalIgnoreCase));
@@ -43,8 +46,27 @@ namespace Baton
                     index = found + 2;
                 }
             }
-            TeamFilter.ItemsSource = new[] { StringHelper.GetString("Team.All"), StringHelper.GetString("Team.None") }.Concat(_teams).ToArray();
+            List<object> choices = new() { StringHelper.GetString("Team.All"), StringHelper.GetString("Team.None") };
+            choices.AddRange(_teams);
+            ComboBoxItem manage = new() { Content = StringHelper.GetString("Team.Manage"), ContentTemplate = (IDataTemplate)Resources["RegisterItem"] };
+            manage.Classes.Add("register");
+            choices.Add(manage);
+            TeamFilter.ItemsSource = choices;
             TeamFilter.SelectedIndex = index;
+        }
+
+        private void TeamChanged(object sender, SelectionChangedEventArgs arguments)
+        {
+            if (_loading == true)
+            {
+                return;
+            }
+            if (TeamFilter.SelectedItem is ComboBoxItem)
+            {
+                OpenFromFilter(TeamFilter, arguments.RemovedItems, OpenTeamSettings);
+                return;
+            }
+            FilterChanged(sender, arguments);
         }
 
         private bool MatchesTeam(string team)

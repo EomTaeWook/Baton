@@ -13,6 +13,9 @@ namespace Baton
         private bool _schedule;
         private string _validationMessage;
 
+        // 팀을 고르거나 이름을 입력할 때마다 발생한다.
+        internal event Action TeamChanged;
+
         internal string ProjectName => ProjectInput.SelectedItem as string ?? string.Empty;
         internal string Team => TeamInput.Text?.Trim() ?? string.Empty;
         internal string StartDate => StartInput.Text?.Trim() ?? string.Empty;
@@ -23,6 +26,13 @@ namespace Baton
             InitializeComponent();
             ConnectCalendar(StartInput, EndInput, StartPicker, ClearStart);
             ConnectCalendar(EndInput, StartInput, EndPicker, ClearEnd);
+            TeamInput.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == ComboBox.TextProperty)
+                {
+                    TeamChanged?.Invoke();
+                }
+            };
         }
 
         internal void SetValues(List<BoardProject> projects, string projectName, bool existing, string[] teams, string team, string startDate, string endDate, bool schedule, TextBlock notice)

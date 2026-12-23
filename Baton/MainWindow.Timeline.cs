@@ -171,7 +171,9 @@ namespace Baton
             var query = SearchBox.Text?.Trim();
             var tickets = ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)).ToList();
             var schedules = ViewerSchedules.Where(schedule => MatchesTeam(schedule.Team)).Where(MatchesScheduleText).ToList();
-            var teams = ViewerTickets.Select(ticket => ticket.GroupName).Concat(ViewerSchedules.Select(schedule => schedule.Team)).Where(team => team.Length > 0)
+            // 만든 팀은 티켓이 없어도 줄을 보여 티켓을 끌어 놓을 수 있게 한다. 내 것만 볼 때는 내 티켓이 있는 팀만 남긴다.
+            var boardTeams = _boardTeams.Items.Where(team => MineFilter.IsChecked == false).Select(team => team.Name);
+            var teams = boardTeams.Concat(ViewerTickets.Select(ticket => ticket.GroupName)).Concat(ViewerSchedules.Select(schedule => schedule.Team)).Where(team => team.Length > 0)
                 .Where(MatchesTeam).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
             if (tickets.Any(ticket => ticket.GroupName.Length == 0))
             {

@@ -56,7 +56,7 @@ namespace Baton
             BuildFilter.SelectionChanged += FilterChanged;
             TicketSort.SelectionChanged += (_, _) => ShowTickets((Tickets.SelectedItem as Ticket)?.Number ?? 0);
             ProjectFilter.SelectionChanged += ProjectChanged;
-            TeamFilter.SelectionChanged += FilterChanged;
+            TeamFilter.SelectionChanged += TeamChanged;
             DateFilter.SelectionChanged += FilterChanged;
             Deactivated += (_, _) => CancelPlacement();
             _scrollTimer.Tick += ScrollWhileDragging;
@@ -178,7 +178,7 @@ namespace Baton
             List<string> errors = new();
             try
             {
-                var (items, schedules, projects, stages, people) = await store.RunAsync(() => store.LoadBoardData(errors));
+                var (items, schedules, projects, stages, people, teams) = await store.RunAsync(() => store.LoadBoardData(errors));
                 if (store.Source != _loadedSource)
                 {
                     _firstDay = Monday();
@@ -221,6 +221,7 @@ namespace Baton
                 SetDataAvailable(true);
                 _tickets = items.OrderBy(ticket => ticket.Number).ToList();
                 _schedules = schedules;
+                _boardTeams = teams;
                 UpdateTeamChoices();
                 UpdateBuildChoices();
                 ShowTickets(selected?.Number ?? 0);
@@ -372,7 +373,7 @@ namespace Baton
             }
             if (ProjectFilter.SelectedItem is ComboBoxItem)
             {
-                OpenProjectRegistration(arguments.RemovedItems);
+                OpenFromFilter(ProjectFilter, arguments.RemovedItems, () => AddProject(ProjectFilter, new RoutedEventArgs()));
                 return;
             }
             CancelPlacement();
@@ -382,22 +383,22 @@ namespace Baton
             FilterChanged(sender, arguments);
         }
 
-        // 목록의 마지막 항목은 고르는 프로젝트가 아니라 등록 창을 여는 자리이므로 앞의 선택으로 되돌린다.
-        private void OpenProjectRegistration(IList previous)
+        // 프로젝트와 팀 목록의 마지막 항목은 고르는 값이 아니라 등록하거나 관리하는 창을 여는 자리이므로 앞의 선택으로 되돌린다.
+        private void OpenFromFilter(ComboBox filter, IList previous, Action open)
         {
             // 목록을 펼치지 않고 방향키나 휠로 지나갈 때는 창을 열지 않는다.
-            var isOpen = ProjectFilter.IsDropDownOpen;
+            var isOpen = filter.IsDropDownOpen;
             _loading = true;
-            ProjectFilter.SelectedIndex = 0;
+            filter.SelectedIndex = 0;
             if (previous.Count > 0)
             {
-                ProjectFilter.SelectedItem = previous[0];
+                filter.SelectedItem = previous[0];
             }
             _loading = false;
             if (isOpen == true)
             {
-                ProjectFilter.IsDropDownOpen = false;
-                Dispatcher.UIThread.Post(() => AddProject(ProjectFilter, new RoutedEventArgs()));
+                filter.IsDropDownOpen = false;
+                Dispatcher.UIThread.Post(open);
             }
         }
 
@@ -930,7 +931,7 @@ namespace Baton
             var isNew = draft.Number == 0;
             try
             {
-                TicketEditor dialog = new(_store, draft, advance, _teams, _projects);
+                TicketEditor dialog = new(_store, draft, advance, _teams, _boardTeams, _projects);
                 dialog.Width = Math.Min(dialog.Width, Bounds.Width);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var result = await dialog.ShowDialog<Ticket>(this);

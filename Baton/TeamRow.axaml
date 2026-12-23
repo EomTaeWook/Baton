@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Baton.TeamRow">
+  <Border Classes="surface" Padding="16,12">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+      <StackPanel Spacing="4" VerticalAlignment="Center">
+        <TextBlock x:Name="TeamName" Classes="section" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="Members" Classes="caption" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Button Grid.Column="1" x:Name="EditButton" VerticalAlignment="Center" Click="Edit"/>
+    </Grid>
+  </Border>
+</UserControl>

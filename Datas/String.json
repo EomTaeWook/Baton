@@ -2530,5 +2530,155 @@
     "Name": "App.RunningElevated",
     "Kor": "\uAD00\uB9AC\uC790 \uAD8C\uD55C\uC73C\uB85C \uCF20 \uBC14\uD1B5\uC774 \uC774\uBBF8 \uC2E4\uD589 \uC911\uC774\uC5B4\uC11C \uCC3D\uC744 \uC5F4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC791\uC5C5 \uD45C\uC2DC\uC904\uC774\uB098 \uC54C\uB9BC \uC601\uC5ED\uC5D0\uC11C \uADF8 \uBC14\uD1B5\uC744 \uC5EC\uC138\uC694.",
     "Eng": "Baton is already running as administrator, so the window could not open. Open that Baton from the taskbar or the notification area."
+  },
+  {
+    "Id": 454,
+    "Name": "Team.Manage",
+    "Kor": "\uD300\u00B7\uBA64\uBC84 \uAD00\uB9AC",
+    "Eng": "Manage teams"
+  },
+  {
+    "Id": 455,
+    "Name": "Team.Create",
+    "Kor": "\uD300 \uB9CC\uB4E4\uAE30",
+    "Eng": "Create team"
+  },
+  {
+    "Id": 456,
+    "Name": "Team.Edit",
+    "Kor": "\uD300 \uD3B8\uC9D1",
+    "Eng": "Edit team"
+  },
+  {
+    "Id": 457,
+    "Name": "Team.Guide",
+    "Kor": "\uD300\uC744 \uB9CC\uB4E4\uACE0 \uBA64\uBC84\uB97C \uB123\uC2B5\uB2C8\uB2E4. \uD55C \uC0AC\uB78C\uC774 \uC5EC\uB7EC \uD300\uC5D0 \uB4E4\uC5B4\uAC08 \uC218 \uC788\uACE0, \uAC19\uC740 \uBCF4\uB4DC\uB97C \uC4F0\uB294 \uBAA8\uB450\uC5D0\uAC8C \uC801\uC6A9\uB429\uB2C8\uB2E4. \uD2F0\uCF13\uC5D0\uC11C \uD300\uC744 \uACE0\uB974\uBA74 \uB2F4\uB2F9\uC790 \uBAA9\uB85D\uC5D0 \uADF8 \uD300\uC758 \uBA64\uBC84\uAC00 \uBA3C\uC800 \uB098\uC635\uB2C8\uB2E4.",
+    "Eng": "Create teams and add members. A person can be in several teams, and teams apply to everyone who uses this board. When you choose a team on a ticket, its members come first in the assignee list."
+  },
+  {
+    "Id": 458,
+    "Name": "Team.Empty",
+    "Kor": "\uC544\uC9C1 \uB9CC\uB4E0 \uD300\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "No teams yet."
+  },
+  {
+    "Id": 459,
+    "Name": "Team.Unregistered",
+    "Kor": "\uD2F0\uCF13\uACFC \uC77C\uC815\uC5D0\uB9CC \uC801\uD78C \uD300",
+    "Eng": "Teams only written on tickets and schedules"
+  },
+  {
+    "Id": 460,
+    "Name": "Team.UnregisteredGuide",
+    "Kor": "\uD300\uC73C\uB85C \uB9CC\uB4E4\uBA74 \uBA64\uBC84\uB97C \uB123\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uC801\uD600 \uC788\uB358 \uD2F0\uCF13\uACFC \uC77C\uC815\uC740 \uADF8\uB300\uB85C \uADF8 \uD300\uC758 \uAC83\uC774 \uB429\uB2C8\uB2E4.",
+    "Eng": "Create the team to add members. Its existing tickets and schedules stay with the team."
+  },
+  {
+    "Id": 461,
+    "Name": "Team.Name",
+    "Kor": "\uD300 \uC774\uB984",
+    "Eng": "Team name"
+  },
+  {
+    "Id": 462,
+    "Name": "Team.NamePlaceholder",
+    "Kor": "\uC608\uC2DC \uC11C\uBC84\uD300",
+    "Eng": "e.g. Server team"
+  },
+  {
+    "Id": 463,
+    "Name": "Team.NameMissing",
+    "Kor": "\uD300 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a team name."
+  },
+  {
+    "Id": 464,
+    "Name": "Team.RenameGuide",
+    "Kor": "\uC774\uB984\uC744 \uBC14\uAFB8\uBA74 \uC774 \uD300\uC758 \uD2F0\uCF13\uACFC \uC77C\uC815\uC5D0\uB3C4 \uC0C8 \uC774\uB984\uC744 \uC801\uC6A9\uD569\uB2C8\uB2E4.",
+    "Eng": "If you change the name, the tickets and schedules of this team get the new name too."
+  },
+  {
+    "Id": 465,
+    "Name": "Team.Members",
+    "Kor": "\uBA64\uBC84 {0}\uBA85",
+    "Eng": "{0} members"
+  },
+  {
+    "Id": 466,
+    "Name": "Team.NoMembers",
+    "Kor": "\uBA64\uBC84 \uC5C6\uC74C",
+    "Eng": "No members"
+  },
+  {
+    "Id": 467,
+    "Name": "Team.NoPeople",
+    "Kor": "\uBCF4\uB4DC\uC5D0 \uB4F1\uB85D\uD55C \uC0AC\uB78C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uC0AC\uB78C \uB4F1\uB85D\uC744 \uB20C\uB7EC \uD300\uC5D0 \uB123\uC744 \uC0AC\uB78C\uC744 \uB4F1\uB85D\uD558\uC138\uC694.",
+    "Eng": "No one is registered on this board yet. Choose Register person to add someone to the team."
+  },
+  {
+    "Id": 468,
+    "Name": "Team.Delete",
+    "Kor": "\uD300 \uC0AD\uC81C",
+    "Eng": "Delete team"
+  },
+  {
+    "Id": 469,
+    "Name": "Team.DeleteQuestion",
+    "Kor": "\u0027{0}\u0027 \uD300\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?",
+    "Eng": "Delete the team \u0027{0}\u0027?"
+  },
+  {
+    "Id": 470,
+    "Name": "Team.DeleteGuide",
+    "Kor": "\uBA64\uBC84 \uAD6C\uC131\uB9CC \uC9C0\uC6C1\uB2C8\uB2E4. \uD2F0\uCF13\uACFC \uC77C\uC815\uC5D0 \uC801\uD78C \uD300 \uC774\uB984\uC740 \uB0A8\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Only the member list is deleted. Tickets and schedules keep the team name."
+  },
+  {
+    "Id": 471,
+    "Name": "Team.DeleteCancel",
+    "Kor": "\uC0AD\uC81C \uCDE8\uC18C",
+    "Eng": "Keep team"
+  },
+  {
+    "Id": 472,
+    "Name": "Team.ChangeFailed",
+    "Kor": "\uD300\uC744 \uBC14\uAFB8\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not change the team. {0}"
+  },
+  {
+    "Id": 473,
+    "Name": "Team.EditLabel",
+    "Kor": "{0} \uD300 \uD3B8\uC9D1",
+    "Eng": "Edit the team {0}"
+  },
+  {
+    "Id": 474,
+    "Name": "Team.CreateLabel",
+    "Kor": "{0} \uD300 \uB9CC\uB4E4\uAE30",
+    "Eng": "Create the team {0}"
+  },
+  {
+    "Id": 475,
+    "Name": "Person.Register",
+    "Kor": "\uC0AC\uB78C \uB4F1\uB85D",
+    "Eng": "Register person"
+  },
+  {
+    "Id": 476,
+    "Name": "Person.RegisterGuide",
+    "Kor": "\uD300\uC5D0 \uB123\uC744 \uC0AC\uB78C\uC758 \uC774\uB984\uACFC \uACE0\uC720 \uC544\uC774\uB514\uB97C \uC785\uB825\uD558\uC138\uC694. \uC774\uB984\uC774 \uAC19\uC740 \uC0AC\uB78C\uC740 \uC544\uC774\uB514\uB85C \uAD6C\uBD84\uD569\uB2C8\uB2E4. \uC544\uC774\uB514\uB294 \uB4F1\uB85D\uD55C \uB4A4 \uBC14\uAFC0 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Enter the name and unique ID of the person to add to the team. People with the same name are told apart by ID. An ID cannot be changed after registration."
+  },
+  {
+    "Id": 477,
+    "Name": "Person.Name",
+    "Kor": "\uC774\uB984",
+    "Eng": "Name"
+  },
+  {
+    "Id": 478,
+    "Name": "Worker.HiddenTickets",
+    "Kor": "\uC9C0\uAE08 \uD544\uD130\uC5D0\uC11C \uBE60\uC9C4 \uD2F0\uCF13 {0}\uAC74\uC744 \uB9E1\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Has {0} tickets hidden by the current filters."
   }
 ]

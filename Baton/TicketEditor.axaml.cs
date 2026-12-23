@@ -11,6 +11,7 @@ namespace Baton
         private static readonly string MissingTitle = StringHelper.GetString("Ticket.TitleMissing");
         private readonly BoardClient _store;
         private readonly Ticket _draft;
+        private readonly BoardTeams _boardTeams = BoardTeams.Empty;
         private readonly List<string> _choices = new();
         private bool _saving;
 
@@ -19,10 +20,11 @@ namespace Baton
             InitializeComponent();
         }
 
-        internal TicketEditor(BoardClient store, Ticket draft, bool advance, string[] teams, List<BoardProject> projects) : this()
+        internal TicketEditor(BoardClient store, Ticket draft, bool advance, string[] teams, BoardTeams boardTeams, List<BoardProject> projects) : this()
         {
             _store = store;
             _draft = draft;
+            _boardTeams = boardTeams;
             Header.Text = $"{draft.Id}  ·  {StringHelper.GetString("Ticket.Edit")}";
             if (draft.Number == 0)
             {
@@ -114,11 +116,12 @@ namespace Baton
             {
                 Roles.IsExpanded = true;
             }
-            var people = _draft.People.Items.Select(person => person.FullName).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
-            ShowWorker(Planner, people, _draft.Planner);
-            ShowWorker(Assignee, people, _draft.Assignee);
-            ShowWorker(Reviewer, people, _draft.Reviewer);
-            ShowWorker(Tester, people, _draft.Tester);
+            ShowWorker(Planner, _draft.Planner);
+            ShowWorker(Assignee, _draft.Assignee);
+            ShowWorker(Reviewer, _draft.Reviewer);
+            ShowWorker(Tester, _draft.Tester);
+            ShowCandidates();
+            Assignment.TeamChanged += ShowCandidates;
             SetPeriod(PlanningStart, PlanningEnd, PlanningStartPicker, PlanningEndPicker, _draft.PlanningStart, _draft.PlanningEnd);
             SetPeriod(DevelopmentStart, DevelopmentEnd, DevelopmentStartPicker, DevelopmentEndPicker, _draft.DevelopmentStart, _draft.DevelopmentEnd);
             SetPeriod(ReviewStart, ReviewEnd, ReviewStartPicker, ReviewEndPicker, _draft.ReviewStart, _draft.ReviewEnd);
@@ -139,11 +142,31 @@ namespace Baton
             TeamDates.ConnectCalendar(endInput, startInput, endPicker);
         }
 
-        // 등록한 사람은 이름이나 아이디의 일부를 입력해 고른다. 등록하지 않은 사람은 이름을 그대로 적는다.
-        private void ShowWorker(AutoCompleteBox input, List<string> people, string worker)
+        // 등록한 사람은 빈칸을 눌러 목록에서 고르거나 이름이나 아이디의 일부를 입력해 고른다. 등록하지 않은 사람은 이름을 그대로 적는다.
+        private void ShowWorker(AutoCompleteBox input, string worker)
         {
-            input.ItemsSource = people;
             input.Text = _draft.People.Describe(worker);
+            input.Tapped += (_, _) =>
+            {
+                if (string.IsNullOrEmpty(input.Text) == true)
+                {
+                    input.IsDropDownOpen = true;
+                }
+            };
+        }
+
+        // 고른 팀의 멤버를 먼저 보인다. 다른 팀 사람도 맡을 수 있으므로 나머지도 그 아래에 둔다.
+        private void ShowCandidates()
+        {
+            var team = _boardTeams.Find(Assignment.Team);
+            var people = _draft.People.Items.OrderBy(person => team?.Members.Contains(person.Id) != true).ThenBy(person => person.FullName, StringComparer.CurrentCultureIgnoreCase).Select(person => person.FullName).ToList();
+            foreach (var input in new[] { Planner, Assignee, Reviewer, Tester })
+            {
+                // 목록에서 고른 담당자는 목록을 바꿀 때 지워지므로 다시 넣는다.
+                var worker = input.Text;
+                input.ItemsSource = people;
+                input.Text = worker;
+            }
         }
 
         private string ReadWorker(AutoCompleteBox input)

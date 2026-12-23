@@ -5,11 +5,11 @@
     <ScrollViewer Padding="24,20,24,10">
       <StackPanel Spacing="16">
         <StackPanel Spacing="6">
-          <TextBlock Text="{StaticResource Viewer.Register}" FontSize="20" FontWeight="Bold"/>
-          <TextBlock Text="{StaticResource Viewer.RegisterGuide}" Classes="caption" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Header" Text="{StaticResource Viewer.Register}" FontSize="20" FontWeight="Bold"/>
+          <TextBlock x:Name="Guide" Text="{StaticResource Viewer.RegisterGuide}" Classes="caption" TextWrapping="Wrap"/>
         </StackPanel>
         <StackPanel Spacing="6">
-          <TextBlock Text="{StaticResource Viewer.Name}" Classes="section"/>
+          <TextBlock x:Name="NameLabel" Text="{StaticResource Viewer.Name}" Classes="section"/>
           <TextBox x:Name="ViewerName" AutomationProperties.Name="{StaticResource Viewer.Name}"/>
         </StackPanel>
         <StackPanel Spacing="6">

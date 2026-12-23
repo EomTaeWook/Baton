@@ -56,7 +56,8 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 - **List and board**: search, filters for status, priority and build, sorting by number or priority
 - **내 것만** (Mine only): show only the tickets assigned to you, or only those waiting for you now, in the list, board and team schedule, and tell people with the same name apart by unique ID
 - **Board stages**: change names, colors and order, and hide stages you do not use
-- **Team schedule**: weekly plan, view by person and list view, plus meetings, maintenance and releases that are separate from tickets
+- **Teams**: create teams and add members, put one person in several teams, and see a team's members first when you choose who works on its ticket
+- **Team schedule**: weekly plan, view by person and list view, team members with no tickets, plus meetings, maintenance and releases that are separate from tickets
 - **Projects**: register several projects on one board and narrow the view by project or team
 - **Storage**: SQLite that a team can share with nothing to install, MySQL when you need it, MySQL that starts with the Linux server, and copying data to an empty database
 - **Server**: a server built into the app, the same board on other PCs with an access key and TLS, and a separate server for Linux

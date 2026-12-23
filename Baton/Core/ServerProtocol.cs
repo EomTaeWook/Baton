@@ -87,7 +87,8 @@ namespace Baton.Core
         AddProject,
         Shutdown,
         SaveStages,
-        SavePerson
+        SavePerson,
+        SaveTeam
     }
 
     internal enum ServerError
@@ -130,6 +131,7 @@ namespace Baton.Core
         public List<string[]> Projects { get; set; } = new();
         public string[] Stages { get; set; } = [];
         public string[] People { get; set; } = [];
+        public string[] Teams { get; set; } = [];
         public List<string> Warnings { get; set; } = new();
         public Dictionary<string, string> Digests { get; set; } = new();
         public string[] Values { get; set; } = [];

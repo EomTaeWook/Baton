@@ -10,6 +10,7 @@
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button x:Name="ServerTab" Classes="mode" MinWidth="86" Content="{StaticResource Server.Title}" Click="ShowServerPage"/>
             <Button x:Name="StageTab" Classes="mode" MinWidth="86" Content="{StaticResource Stage.Title}" Click="ShowStagePage"/>
+            <Button x:Name="TeamTab" Classes="mode" MinWidth="86" Content="{StaticResource Team.Label}" Click="ShowTeamPage"/>
             <Button x:Name="UpdateTab" Classes="mode" MinWidth="86" Content="{StaticResource Update.Title}" Click="ShowUpdatePage"/>
           </StackPanel>
         </Border>
@@ -69,6 +70,18 @@
         <TextBlock x:Name="StageNotice" TextWrapping="Wrap" Foreground="#AF3140"/>
       </StackPanel>
     </ScrollViewer>
+    <ScrollViewer Grid.Row="1" x:Name="TeamPage" Padding="24,16,24,20" IsVisible="False">
+      <StackPanel Spacing="14">
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Team.Guide}"/>
+        <TextBlock x:Name="NoTeams" Classes="caption" Text="{StaticResource Team.Empty}" HorizontalAlignment="Center" Margin="0,20"/>
+        <StackPanel x:Name="TeamRows" Spacing="8"/>
+        <StackPanel x:Name="UnregisteredTeams" Spacing="8" Margin="0,8,0,0">
+          <TextBlock Classes="section" Text="{StaticResource Team.Unregistered}"/>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{StaticResource Team.UnregisteredGuide}"/>
+          <StackPanel x:Name="UnregisteredRows" Spacing="8"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
     <ScrollViewer Grid.Row="1" x:Name="UpdatePage" Padding="24,20" IsVisible="False">
       <Border Classes="surface" Padding="16,14" VerticalAlignment="Top">
         <StackPanel Spacing="14">
@@ -104,6 +117,7 @@
         <Grid ColumnDefinitions="Auto,*">
           <Button x:Name="InspectButton" Content="{StaticResource Server.Inspect}" Click="InspectServer"/>
           <Button x:Name="ResetButton" Content="{StaticResource Stage.Reset}" Click="ResetStages"/>
+          <Button x:Name="AddTeamButton" Content="{StaticResource Team.Create}" Classes="primary" Click="AddTeam"/>
           <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
             <Button x:Name="CloseButton" Content="{StaticResource Common.Close}" MinWidth="86" IsCancel="True" Click="CloseSettings" ToolTip.Tip="Esc"/>
             <Button x:Name="ConnectButton" Content="{StaticResource Server.Connect}" Classes="primary" MinWidth="100" Click="ConnectServer"/>

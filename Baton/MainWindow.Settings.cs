@@ -61,6 +61,11 @@ namespace Baton
             OpenSettings(SettingsPage.Stages);
         }
 
+        private void OpenTeamSettings()
+        {
+            OpenSettings(SettingsPage.Teams);
+        }
+
         private void OpenUpdateSettings(object sender, RoutedEventArgs arguments)
         {
             OpenSettings(SettingsPage.Update);
@@ -76,11 +81,13 @@ namespace Baton
             try
             {
                 BoardStages stages = null;
+                BoardTeams teams = null;
                 if (_isBoardLoaded == true)
                 {
                     stages = _stages;
+                    teams = _boardTeams;
                 }
-                SettingsDialog dialog = new(_store, _teamServer, stages, _release, page);
+                SettingsDialog dialog = new(_store, _teamServer, stages, _people, teams, UsedTeams, _release, page);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 await dialog.ShowDialog(this);
                 ShowUpdate(dialog.Release);
@@ -105,6 +112,11 @@ namespace Baton
                     return;
                 }
                 if (dialog.StagesChanged == true)
+                {
+                    await LoadBoard(_store, Tickets.SelectedItem as Ticket);
+                    return;
+                }
+                if (dialog.TeamsChanged == true)
                 {
                     await LoadBoard(_store, Tickets.SelectedItem as Ticket);
                 }

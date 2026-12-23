@@ -62,7 +62,7 @@
             <TextBlock Grid.Column="4" Classes="caption" Text="{StaticResource Date.End}"/>
 
             <TextBlock Grid.Row="1" Classes="role" Text="{StaticResource Role.Planning}"/>
-            <AutoCompleteBox Grid.Row="1" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="1" x:Name="Planner" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Planner}"/>
+            <AutoCompleteBox Grid.Row="1" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="0" x:Name="Planner" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Planner}"/>
             <TextBox Grid.Row="1" Grid.Column="2" Classes="roleDate" x:Name="PlanningStart" AutomationProperties.Name="{StaticResource Role.PlanningStart}"/>
             <Button Grid.Row="1" Grid.Column="3" Classes="calendar" x:Name="PlanningStartPicker" AutomationProperties.Name="{StaticResource Role.PlanningStartCalendar}">
               <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
@@ -73,7 +73,7 @@
             </Button>
 
             <TextBlock Grid.Row="2" Classes="role" Text="{StaticResource Role.Development}"/>
-            <AutoCompleteBox Grid.Row="2" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="1" x:Name="Assignee" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Developer}"/>
+            <AutoCompleteBox Grid.Row="2" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="0" x:Name="Assignee" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Developer}"/>
             <TextBox Grid.Row="2" Grid.Column="2" Classes="roleDate" x:Name="DevelopmentStart" AutomationProperties.Name="{StaticResource Role.DevelopmentStart}"/>
             <Button Grid.Row="2" Grid.Column="3" Classes="calendar" x:Name="DevelopmentStartPicker" AutomationProperties.Name="{StaticResource Role.DevelopmentStartCalendar}">
               <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
@@ -84,7 +84,7 @@
             </Button>
 
             <TextBlock Grid.Row="3" Classes="role" Text="{StaticResource Role.Review}"/>
-            <AutoCompleteBox Grid.Row="3" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="1" x:Name="Reviewer" PlaceholderText="{StaticResource Role.SameAsPlanner}" AutomationProperties.Name="{StaticResource Role.Reviewer}"/>
+            <AutoCompleteBox Grid.Row="3" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="0" x:Name="Reviewer" PlaceholderText="{StaticResource Role.SameAsPlanner}" AutomationProperties.Name="{StaticResource Role.Reviewer}"/>
             <TextBox Grid.Row="3" Grid.Column="2" Classes="roleDate" x:Name="ReviewStart" AutomationProperties.Name="{StaticResource Role.ReviewStart}"/>
             <Button Grid.Row="3" Grid.Column="3" Classes="calendar" x:Name="ReviewStartPicker" AutomationProperties.Name="{StaticResource Role.ReviewStartCalendar}">
               <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>
@@ -95,7 +95,7 @@
             </Button>
 
             <TextBlock Grid.Row="4" Classes="role" Text="{StaticResource Role.Qa}"/>
-            <AutoCompleteBox Grid.Row="4" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="1" x:Name="Tester" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Tester}"/>
+            <AutoCompleteBox Grid.Row="4" Grid.Column="1" FilterMode="Contains" MinimumPrefixLength="0" x:Name="Tester" PlaceholderText="{StaticResource Common.Unassigned}" AutomationProperties.Name="{StaticResource Role.Tester}"/>
             <TextBox Grid.Row="4" Grid.Column="2" Classes="roleDate" x:Name="QaStart" AutomationProperties.Name="{StaticResource Role.QaStart}"/>
             <Button Grid.Row="4" Grid.Column="3" Classes="calendar" x:Name="QaStartPicker" AutomationProperties.Name="{StaticResource Role.QaStartCalendar}">
               <Button.Flyout><Flyout><Calendar/></Flyout></Button.Flyout>

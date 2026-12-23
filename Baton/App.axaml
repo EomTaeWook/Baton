@@ -78,6 +78,10 @@
     <Style Selector="AutoCompleteBox /template/ TextBox">
       <Setter Property="AutomationProperties.Name" Value="{Binding $parent[AutoCompleteBox].(AutomationProperties.Name)}"/>
     </Style>
+    <!-- 담당자 목록이 열려 있어도 다른 칸이나 단추를 한 번에 누를 수 있게 한다. -->
+    <Style Selector="AutoCompleteBox /template/ Popup#PART_Popup">
+      <Setter Property="OverlayDismissEventPassThrough" Value="True"/>
+    </Style>
     <Style Selector="TextBox.notes">
       <Setter Property="AcceptsReturn" Value="True"/>
       <Setter Property="TextWrapping" Value="Wrap"/>

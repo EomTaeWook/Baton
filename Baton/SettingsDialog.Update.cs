@@ -97,6 +97,7 @@ namespace Baton
             ProceedButton.IsEnabled = isDownloading == false;
             ServerTab.IsEnabled = isDownloading == false;
             StageTab.IsEnabled = isDownloading == false && _stages != null;
+            TeamTab.IsEnabled = isDownloading == false && _teams != null;
             Progress.IsVisible = isDownloading;
             CloseButton.Content = StringHelper.GetString("Common.Close");
             if (isDownloading == true)

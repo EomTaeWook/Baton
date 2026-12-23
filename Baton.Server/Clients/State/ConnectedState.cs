@@ -38,6 +38,8 @@ namespace Baton.Server.Clients.State
                     return _boardPacketHandler.SaveStagesAsync(_clientActor, request);
                 case ServerOperation.SavePerson:
                     return _boardPacketHandler.SavePersonAsync(_clientActor, request);
+                case ServerOperation.SaveTeam:
+                    return _boardPacketHandler.SaveTeamAsync(_clientActor, request);
                 case ServerOperation.Shutdown:
                     _administrationPacketHandler.Shutdown(_clientActor);
                     return ValueTask.CompletedTask;

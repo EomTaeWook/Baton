@@ -54,10 +54,11 @@ namespace Baton.Server.Data
         private static readonly string InsertTicket = "INSERT INTO Tickets (" + Columns + ") VALUES (" + string.Join(", ", Enumerable.Repeat("?", TicketColumns.Length)) + ")";
         private static readonly string UpdateTicket = "UPDATE Tickets SET " + string.Join(", ", TicketColumns.Skip(1).Select((column, index) => $"{column} = ?{index + 2}")) + " WHERE Number = ?1";
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams) LoadBoardData(List<string> errors)
         {
             var stages = BoardStages.Default;
             var people = BoardPeople.Empty;
+            var teams = BoardTeams.Empty;
             List<string[]> projectRows = new();
             List<string[]> ticketRows = new();
             List<string[]> scheduleRows = new();
@@ -71,6 +72,7 @@ namespace Baton.Server.Data
                     scheduleRows = Query(transaction, MySqlScheduleQuery + " ORDER BY StartDate, Number");
                     stages = ReadStages(transaction);
                     people = ReadPeople(transaction);
+                    teams = ReadTeams(transaction);
                     DownloadAttachments(transaction, ticketRows);
                     transaction.Commit();
                 });
@@ -84,6 +86,7 @@ namespace Baton.Server.Data
                     scheduleRows = ReadScheduleRows(database);
                     stages = ReadStages(database);
                     people = ReadPeople(database);
+                    teams = ReadTeams(database);
                 });
             }
             var projects = projectRows.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -116,7 +119,7 @@ namespace Baton.Server.Data
             {
                 errors.Add("기존 자료에 프로젝트가 없습니다. 처음 등록하는 프로젝트에 기존 티켓과 일정이 모두 배정됩니다.");
             }
-            return (tickets, schedules, projects, stages, people);
+            return (tickets, schedules, projects, stages, people, teams);
         }
 
         internal void Save(Ticket ticket)

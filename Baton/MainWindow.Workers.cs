@@ -38,8 +38,75 @@ namespace Baton
             WorkerRows.Children.Clear();
             _selectedWorkerBlock = null;
             var query = SearchBox.Text?.Trim();
+            var entries = FindWork(ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)));
+            var groups = entries.ToLookup(entry => _people.Key(entry.Name), StringComparer.OrdinalIgnoreCase);
+            List<string> workers = groups.Select(group => group.Key).ToList();
+            if (string.IsNullOrEmpty(query) == true)
+            {
+                // 맡은 티켓이 없는 팀 멤버도 보여 누가 비어 있는지 알 수 있게 한다. 검색할 때는 찾는 티켓만 남긴다.
+                workers.AddRange(TeamMembers.Where(member => groups.Contains(member) == false));
+            }
+
+            if (workers.Count == 0)
+            {
+                WorkerRows.Children.Add(new TextBlock { Classes = { "caption" }, Text = StringHelper.GetString("Worker.Empty"), Margin = new(22), HorizontalAlignment = HorizontalAlignment.Center });
+            }
+            Border firstBlock = null;
+            foreach (var worker in workers.OrderBy(worker => worker.Length == 0).ThenBy(_people.Label, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var group = groups[worker].ToList();
+                if (group.Count == 0)
+                {
+                    WorkerRows.Children.Add(CreateIdleRow(worker));
+                    continue;
+                }
+                if (!_workersInitialized)
+                {
+                    _expandedWorkers.Add(worker);
+                    _workersInitialized = true;
+                }
+                var summary = CreateDayRow(WorkerColumns);
+                summary.Height = LaneHeight;
+                summary.Children.Add(WorkerHeading(worker, group.Select(entry => entry.Ticket.Number).Distinct().Count()));
+                for (var day = 0; day < DaysShown; day++)
+                {
+                    // 같은 티켓의 기획과 기획 확인을 한 사람이 맡아도 하루에 한 건으로 센다.
+                    var count = group.Where(entry => !entry.Waiting).Where(entry => entry.Left <= day).Where(entry => entry.Right >= day).Select(entry => entry.Ticket.Number).Distinct().Count();
+                    ShowDayCount(summary, day, count);
+                }
+                WorkerRows.Children.Add(summary);
+                if (!_expandedWorkers.Contains(worker))
+                {
+                    continue;
+                }
+                foreach (var entry in group.OrderBy(entry => entry.Waiting).ThenBy(entry => entry.Left).ThenBy(entry => entry.Ticket.Number))
+                {
+                    var row = CreateDayRow(WorkerColumns);
+                    row.Height = LaneHeight + 8;
+                    var block = CreateBlock(entry.Ticket, entry.Waiting, entry.Left < 0, entry.Right >= DaysShown, entry.Role);
+                    PositionBlock(block, entry.Left, entry.Right, 0);
+                    row.Children.Add(WorkerTicketHeading(entry.Ticket, entry.Role, block));
+                    row.Children.Add(block);
+                    WorkerRows.Children.Add(row);
+                    firstBlock ??= block;
+                    if (_workerSelection == (entry.Ticket.Number, entry.Role))
+                    {
+                        _selectedWorkerBlock = block;
+                    }
+                }
+            }
+            SelectWorkerBlock(_selectedWorkerBlock ?? firstBlock);
+        }
+
+        // 보고 있는 팀에 등록한 멤버다. 모든 팀을 볼 때는 어느 팀이든 들어 있는 사람이다.
+        private IEnumerable<string> TeamMembers => _boardTeams.Items.Where(team => MatchesTeam(team.Name)).SelectMany(team => team.Members)
+            .Select(member => new BoardPerson { Id = member }.Reference).Distinct().Where(MatchesViewer);
+
+        // 표시하는 날짜에 걸친 작업과 날짜를 정하지 않은 작업을 담당 역할마다 하나씩 찾는다.
+        private List<(Ticket Ticket, string Name, string Role, int Left, int Right, bool Waiting)> FindWork(IEnumerable<Ticket> tickets)
+        {
             List<(Ticket Ticket, string Name, string Role, int Left, int Right, bool Waiting)> entries = new();
-            foreach (var ticket in ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)))
+            foreach (var ticket in tickets)
             {
                 foreach (var assignment in ticket.Assignments())
                 {
@@ -76,57 +143,41 @@ namespace Baton
                     }
                 }
             }
+            return entries;
+        }
 
-            if (entries.Count == 0)
+        // 이 화면에서 맡은 티켓이 없는 팀 멤버의 줄이다. 다른 팀이나 프로젝트의 티켓을 맡고 있으면 비어 있는 것으로 보이지 않게 알린다.
+        private Grid CreateIdleRow(string worker)
+        {
+            var row = CreateDayRow(WorkerColumns);
+            row.Height = LaneHeight;
+            var heading = WorkerLabel(string.Empty, _people.Label(worker), 0);
+            row.Children.Add(new Border { Child = heading, Padding = new(12, 0), BorderThickness = new(0, 1, 0, 0), BorderBrush = Brush.Parse("#E1E6EF") });
+            var hidden = FindWork(_tickets).Where(entry => string.Equals(_people.Key(entry.Name), worker, StringComparison.OrdinalIgnoreCase)).Select(entry => entry.Ticket.Number).Distinct().Count();
+            if (hidden > 0)
             {
-                WorkerRows.Children.Add(new TextBlock { Classes = { "caption" }, Text = StringHelper.GetString("Worker.Empty"), Margin = new(22), HorizontalAlignment = HorizontalAlignment.Center });
+                TextBlock notice = new() { Text = StringHelper.Format("Worker.HiddenTickets", hidden), Classes = { "caption" }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(notice, 1);
+                Grid.SetColumnSpan(notice, DaysShown);
+                row.Children.Add(notice);
+                return row;
             }
-            Border firstBlock = null;
-            var groups = entries.GroupBy(entry => _people.Key(entry.Name), StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key.Length == 0).ThenBy(group => _people.Label(group.Key), StringComparer.CurrentCultureIgnoreCase);
-            foreach (var group in groups)
+            for (var day = 0; day < DaysShown; day++)
             {
-                if (!_workersInitialized)
-                {
-                    _expandedWorkers.Add(group.Key);
-                    _workersInitialized = true;
-                }
-                var summary = CreateDayRow(WorkerColumns);
-                summary.Height = LaneHeight;
-                summary.Children.Add(WorkerHeading(group.Key, group.Select(entry => entry.Ticket.Number).Distinct().Count()));
-                for (var day = 0; day < DaysShown; day++)
-                {
-                    // 같은 티켓의 기획과 기획 확인을 한 사람이 맡아도 하루에 한 건으로 센다.
-                    var count = group.Where(entry => !entry.Waiting).Where(entry => entry.Left <= day).Where(entry => entry.Right >= day).Select(entry => entry.Ticket.Number).Distinct().Count();
-                    TextBlock total = new() { Text = StringHelper.Format("Common.Count", count), Classes = { "section" }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                    if (count == 0)
-                    {
-                        total.Foreground = Brush.Parse("#929BB0");
-                    }
-                    Grid.SetColumn(total, day + 1);
-                    summary.Children.Add(total);
-                }
-                WorkerRows.Children.Add(summary);
-                if (!_expandedWorkers.Contains(group.Key))
-                {
-                    continue;
-                }
-                foreach (var entry in group.OrderBy(entry => entry.Waiting).ThenBy(entry => entry.Left).ThenBy(entry => entry.Ticket.Number))
-                {
-                    var row = CreateDayRow(WorkerColumns);
-                    row.Height = LaneHeight + 8;
-                    var block = CreateBlock(entry.Ticket, entry.Waiting, entry.Left < 0, entry.Right >= DaysShown, entry.Role);
-                    PositionBlock(block, entry.Left, entry.Right, 0);
-                    row.Children.Add(WorkerTicketHeading(entry.Ticket, entry.Role, block));
-                    row.Children.Add(block);
-                    WorkerRows.Children.Add(row);
-                    firstBlock ??= block;
-                    if (_workerSelection == (entry.Ticket.Number, entry.Role))
-                    {
-                        _selectedWorkerBlock = block;
-                    }
-                }
+                ShowDayCount(row, day, 0);
             }
-            SelectWorkerBlock(_selectedWorkerBlock ?? firstBlock);
+            return row;
+        }
+
+        private static void ShowDayCount(Grid row, int day, int count)
+        {
+            TextBlock total = new() { Text = StringHelper.Format("Common.Count", count), Classes = { "section" }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            if (count == 0)
+            {
+                total.Foreground = Brush.Parse("#929BB0");
+            }
+            Grid.SetColumn(total, day + 1);
+            row.Children.Add(total);
         }
 
         private Button WorkerHeading(string worker, int count)
@@ -143,6 +194,23 @@ namespace Baton
                 command = StringHelper.GetString("Worker.Collapse");
                 arrow = "⌄";
             }
+            var button = WorkerRowButton(WorkerLabel(arrow, display, count));
+            AutomationProperties.SetName(button, StringHelper.Format("Worker.HeadingName", display, count, command));
+            ToolTip.SetTip(button, $"{display}  ·  {command}");
+            button.Click += (_, _) =>
+            {
+                if (!_expandedWorkers.Remove(worker))
+                {
+                    _expandedWorkers.Add(worker);
+                }
+                FillSchedules();
+            };
+            return button;
+        }
+
+        // arrow가 비어 있으면 펼칠 티켓이 없는 줄이다.
+        private static Grid WorkerLabel(string arrow, string display, int count)
+        {
             Grid heading = new() { ColumnDefinitions = new("16,30,*,Auto"), ColumnSpacing = 7 };
             heading.Children.Add(new TextBlock { Text = arrow, FontSize = 20, VerticalAlignment = VerticalAlignment.Center });
             TextBlock initial = new() { Text = StringInfo.GetNextTextElement(display), Foreground = Brush.Parse("#5145CD"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -155,18 +223,7 @@ namespace Baton
             Border badge = new() { Child = new TextBlock { Text = StringHelper.Format("Ticket.Count", count), Classes = { "number" } }, Padding = new(7, 3), Background = Brush.Parse("#F1F2FF"), CornerRadius = new(5), VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(badge, 3);
             heading.Children.Add(badge);
-            var button = WorkerRowButton(heading);
-            AutomationProperties.SetName(button, StringHelper.Format("Worker.HeadingName", display, count, command));
-            ToolTip.SetTip(button, $"{display}  ·  {command}");
-            button.Click += (_, _) =>
-            {
-                if (!_expandedWorkers.Remove(worker))
-                {
-                    _expandedWorkers.Add(worker);
-                }
-                FillSchedules();
-            };
-            return button;
+            return heading;
         }
 
         private Button WorkerTicketHeading(Ticket ticket, string role, Border block)

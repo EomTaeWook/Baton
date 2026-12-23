@@ -5,6 +5,7 @@ namespace Baton
     {
         Server,
         Stages,
+        Teams,
         Update
     }
 }

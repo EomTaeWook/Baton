@@ -62,5 +62,10 @@ namespace Baton.Server.Clients.Handlers
         {
             clientActor.Send(await _boardService.SavePersonAsync(request));
         }
+
+        internal async ValueTask SaveTeamAsync(ClientActor clientActor, ServerRequest request)
+        {
+            clientActor.Send(await _boardService.SaveTeamAsync(request));
+        }
     }
 }
