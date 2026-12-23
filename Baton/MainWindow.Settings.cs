@@ -41,6 +41,11 @@ namespace Baton
             {
                 return;
             }
+            // 여러 곳에서 확인하므로 먼저 보낸 확인이 늦게 끝날 수 있다. 이미 찾은 더 새 버전은 그대로 둔다.
+            if (release.Version < _release?.Version)
+            {
+                return;
+            }
             _release = release;
             UpdateButton.Content = StringHelper.Format("Update.Available", release.Version);
             UpdateButton.IsVisible = release.Version > ReleaseClient.CurrentVersion;

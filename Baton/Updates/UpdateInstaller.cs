@@ -17,12 +17,17 @@ namespace Baton.Updates
         private const string HelperName = "helper.exe";
         private const string FilePrefix = ".baton-update-";
         private const string BackupExtension = ".old";
+        // 이전 앱은 접수한 저장을 마치고 서버를 닫은 뒤에 끝난다.
+        private static readonly TimeSpan ExitLimit = TimeSpan.FromSeconds(60);
 
         // 바꾸지 못해 이전 버전을 다시 켠 이유다.
         internal static string Failure { get; private set; } = string.Empty;
 
         // 설치를 마치고 다시 켠 앱이다.
         internal static bool IsRestarted { get; private set; }
+
+        // 새 버전으로 바꾸고 다시 켠 앱이다.
+        internal static bool IsUpdated => IsRestarted == true && Failure.Length == 0;
 
         // 소스에서 빌드한 앱은 옆에 있는 Baton.dll을 실행하므로 Baton.exe만 바꿀 수 없다.
         internal static bool IsSupported => File.Exists(Path.Combine(AppContext.BaseDirectory, "Baton.dll")) == false;
@@ -76,7 +81,7 @@ namespace Baton.Updates
             }
         }
 
-        // 서버까지 모두 닫은 뒤 앱이 끝나기 직전에 부른다.
+        // 창을 모두 닫은 뒤 서버를 닫기 전에 부른다. 서버를 닫다가 멈춰도 사본이 알린다.
         internal static void Start(PreparedUpdate update, string[] arguments)
         {
             // 업데이트를 누른 사용자가 결과를 볼 수 있게 창을 연다.
@@ -97,13 +102,17 @@ namespace Baton.Updates
             var executablePath = arguments[1];
             var directory = Path.GetDirectoryName(Environment.ProcessPath);
             var executableDirectory = Path.GetDirectoryName(executablePath);
-            UpdateLog.Write(executableDirectory, UpdateStep.Wait);
-            WaitForExit(arguments[0], executablePath, Timeout.InfiniteTimeSpan);
             var backupPath = CreatePath(executablePath, BackupExtension);
             var failure = string.Empty;
-            UpdateLog.Write(executableDirectory, UpdateStep.Replace);
+            UpdateLog.Write(executableDirectory, UpdateStep.Wait);
             try
             {
+                if (WaitForExit(arguments[0], executablePath, ExitLimit) == false)
+                {
+                    DefinitionDataLoader.Load();
+                    throw new TimeoutException(StringHelper.GetString("Update.StillRunning"));
+                }
+                UpdateLog.Write(executableDirectory, UpdateStep.Replace);
                 Replace(Path.Combine(directory, CandidateName), executablePath, backupPath, arguments[2]);
             }
             catch (Exception exception)
@@ -163,18 +172,14 @@ namespace Baton.Updates
             IsRestarted = false;
         }
 
-        // 파일은 바꿨지만 창을 열지 못했다고 바로 알릴 때 부른다. 다음에 켤 때 업데이트를 마치지 못했다고 다시 알리지 않는다.
+        // 다시 켠 앱이 창을 열지 못했다고 바로 알릴 때 부른다. 다음에 켤 때 업데이트를 마치지 못했다고 다시 알리지 않는다.
         internal static void SkipNotice()
         {
             if (IsRestarted == false)
             {
                 return;
             }
-            if (Failure.Length > 0)
-            {
-                return;
-            }
-            UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Reported, ReleaseClient.CurrentVersion.ToString());
+            UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Reported, $"{ReleaseClient.CurrentVersion} {Failure}".TrimEnd());
         }
 
         // 앱을 끄기 전에 실행 파일을 바꿀 수 있는 폴더인지 확인한다.
@@ -216,7 +221,8 @@ namespace Baton.Updates
             return Convert.ToHexString(SHA256.HashData(stream));
         }
 
-        private static void WaitForExit(string processNumber, string executableName, TimeSpan limit)
+        // limit 안에 끝나지 않으면 false를 돌려준다.
+        private static bool WaitForExit(string processNumber, string executableName, TimeSpan limit)
         {
             try
             {
@@ -224,13 +230,14 @@ namespace Baton.Updates
                 // 이미 끝났으면 같은 번호를 다른 프로그램이 받았을 수 있다.
                 if (string.Equals(process.ProcessName, Path.GetFileNameWithoutExtension(executableName), StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    process.WaitForExit(limit);
+                    return process.WaitForExit(limit);
                 }
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
             {
                 // 기다릴 프로세스가 이미 끝났다.
             }
+            return true;
         }
 
         // MCP로 실행 중인 이전 파일은 지울 수 없다. 남은 파일은 다음에 앱을 켤 때 지운다.

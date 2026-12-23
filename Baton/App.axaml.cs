@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -14,13 +15,18 @@ namespace Baton
 {
     public partial class App : Application
     {
+        // 창을 열라고 요청한 프로세스는 기다리는 동안 계속 요청한다. 마지막 요청이 이보다 오래됐으면 창을 열지 못했다고 이미 알린 뒤다.
+        private static readonly TimeSpan ShowRequestLifetime = TimeSpan.FromSeconds(1);
+
         private IClassicDesktopStyleApplicationLifetime _desktop;
         private ServerController _teamServer;
         private MainWindow _window;
         private TrayIcon _trayIcon;
-
         // 앱이 끝난 뒤 설치할 새 버전이다.
-        internal PreparedUpdate Update { get; private set; }
+        private PreparedUpdate _update;
+        private bool _isClosed;
+        private long _showRequestedAt;
+        private bool _isShowRequested;
 
         public override void Initialize()
         {
@@ -49,18 +55,22 @@ namespace Baton
             // 다른 PC의 접속을 받는 동안에는 창을 닫아도 트레이에 남는다.
             _desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             _desktop.ShutdownRequested += KeepSwitchingDatabase;
-            _desktop.Exit += (_, _) => StopServers();
+            _desktop.Exit += (_, _) => Finish(arguments);
             _teamServer = new();
             WindowIcon icon = new(AssetLoader.Open(new Uri("avares://Baton/Assets/Baton.ico")));
             var workspace = GetWorkspace(directory, out var folderFailure);
             _window = new(workspace, _teamServer, folderFailure) { Icon = icon };
-            // 창이 닫히는 도중이므로 그 처리가 끝난 뒤 종료한다.
-            _window.Closed += (_, _) => Dispatcher.UIThread.Post(() => _desktop.Shutdown());
+            _window.Closed += (_, _) =>
+            {
+                _isClosed = true;
+                // 창이 닫히는 도중이므로 그 처리가 끝난 뒤 종료한다.
+                Dispatcher.UIThread.Post(() => _desktop.Shutdown());
+            };
             CreateTrayIcon(icon);
             _teamServer.Changed += ShowTeamServer;
             if (Program.ShowRequest != null)
             {
-                ThreadPool.RegisterWaitForSingleObject(Program.ShowRequest, (_, _) => Dispatcher.UIThread.Post(ShowWindow), null, Timeout.Infinite, false);
+                ThreadPool.RegisterWaitForSingleObject(Program.ShowRequest, (_, _) => ReceiveShowRequest(), null, Timeout.Infinite, false);
             }
             if (directory.Length == 0)
             {
@@ -94,20 +104,30 @@ namespace Baton
         internal bool ExitForUpdate(PreparedUpdate update)
         {
             UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Exit);
-            Update = update;
+            _update = update;
             if (_desktop.TryShutdown() == true)
             {
                 return true;
             }
-            Update = null;
+            _update = null;
             UpdateInstaller.Discard(update, UpdateStep.Failed, $"Shutdown refused. Windows: {string.Join(", ", _desktop.Windows.Select(window => window.GetType().Name))}");
             return false;
         }
 
-        private void StopServers()
+        private void Finish(string[] arguments)
         {
-            _teamServer.Shutdown();
-            LocalServer.StopAll();
+            try
+            {
+                if (_update != null)
+                {
+                    UpdateInstaller.Start(_update, arguments);
+                }
+            }
+            finally
+            {
+                _teamServer.Shutdown();
+                LocalServer.StopAll();
+            }
         }
 
         private void CreateTrayIcon(WindowIcon icon)
@@ -133,6 +153,35 @@ namespace Baton
             {
                 ShowWindow();
             }
+        }
+
+        // 다시 실행한 프로세스가 창을 열라고 요청했다. 화면 스레드가 아닌 곳에서 부른다.
+        private void ReceiveShowRequest()
+        {
+            Volatile.Write(ref _showRequestedAt, Stopwatch.GetTimestamp());
+            // 화면이 멈춘 동안 요청이 쌓이지 않게 하나만 남긴다.
+            if (Interlocked.Exchange(ref _isShowRequested, true) == true)
+            {
+                return;
+            }
+            Dispatcher.UIThread.Post(AnswerShowRequest);
+        }
+
+        // 화면이 멈춰 있으면 여기까지 오지 못해 답하지 않으므로, 요청한 프로세스가 창을 열지 못했다고 알린다.
+        private void AnswerShowRequest()
+        {
+            Interlocked.Exchange(ref _isShowRequested, false);
+            // 닫은 창은 다시 열 수 없다.
+            if (_isClosed == true)
+            {
+                return;
+            }
+            if (Stopwatch.GetElapsedTime(Volatile.Read(ref _showRequestedAt)) > ShowRequestLifetime)
+            {
+                return;
+            }
+            ShowWindow();
+            Program.AnswerShowRequest();
         }
 
         private void ShowWindow()
