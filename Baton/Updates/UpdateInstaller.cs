@@ -21,6 +21,9 @@ namespace Baton.Updates
         // 바꾸지 못해 이전 버전을 다시 켠 이유다.
         internal static string Failure { get; private set; } = string.Empty;
 
+        // 설치를 마치고 다시 켠 앱이다.
+        internal static bool IsRestarted { get; private set; }
+
         // 소스에서 빌드한 앱은 옆에 있는 Baton.dll을 실행하므로 Baton.exe만 바꿀 수 없다.
         internal static bool IsSupported => File.Exists(Path.Combine(AppContext.BaseDirectory, "Baton.dll")) == false;
 
@@ -133,14 +136,7 @@ namespace Baton.Updates
                 return arguments;
             }
             Failure = arguments[3];
-            var step = UpdateStep.Done;
-            if (Failure.Length > 0)
-            {
-                step = UpdateStep.Failed;
-            }
-            UpdateLog.Write(AppContext.BaseDirectory, step, $"{ReleaseClient.CurrentVersion} {Failure}".TrimEnd());
-            // 사본을 켜지 못한 이전 앱이 직접 켰으면 그 앱이 끝나야 한다. 그 전에는 이미 실행 중인 앱이 있는 것으로 보여 창을 열지 않는다.
-            WaitForExit(arguments[1], Environment.ProcessPath, TimeSpan.FromSeconds(30));
+            IsRestarted = true;
             _ = Task.Run(() =>
             {
                 WaitForExit(arguments[1], HelperName, TimeSpan.FromSeconds(30));
@@ -148,6 +144,23 @@ namespace Baton.Updates
                 DeleteBackups();
             });
             return arguments[FinishArgumentCount..];
+        }
+
+        // 창을 연 뒤에 부른다. 그 전에 꺼지면 끝내지 못한 업데이트로 남아 다음에 켤 때 알린다.
+        internal static void Complete()
+        {
+            if (IsRestarted == false)
+            {
+                return;
+            }
+            var step = UpdateStep.Done;
+            if (Failure.Length > 0)
+            {
+                step = UpdateStep.Failed;
+            }
+            UpdateLog.Write(AppContext.BaseDirectory, step, $"{ReleaseClient.CurrentVersion} {Failure}".TrimEnd());
+            // 숨긴 창을 다시 열 때도 불리므로 한 번만 적는다.
+            IsRestarted = false;
         }
 
         // 앱을 끄기 전에 실행 파일을 바꿀 수 있는 폴더인지 확인한다.

@@ -209,7 +209,7 @@ If the file cannot be replaced, Baton starts the previous version again and tell
 
 **Update by hand**
 
-Version 1.0.1 and earlier cannot update themselves, so you have to replace the file by hand once. Also do this if you do not have permission to write to the folder that contains `Baton.exe`.
+Replace the file by hand once if you have version 1.0.6 or earlier. Version 1.0.1 and earlier cannot update themselves. In versions 1.0.2 to 1.0.6, **업데이트 후 재시작** (Update and restart) may only close Baton and leave the version unchanged. From version 1.0.7 on, the button updates Baton. Also do this if you do not have permission to write to the folder that contains `Baton.exe`.
 
 1. Close the Baton window, Codex and Claude Code. If you allowed access from other PCs, choose **종료** (Exit) from the menu of the Baton icon in the taskbar.
 2. Overwrite the existing file with the new `Baton.exe` and run it. If the downloaded file has another name, such as `Baton (1).exe`, rename it to `Baton.exe` first.
@@ -229,7 +229,8 @@ Baton has no installer, so it does not appear in the Windows list of apps. To re
 
 | Problem | What to check |
 | --- | --- |
-| There is a new version but no **업데이트** (Update) button. | Check your internet connection and click **업데이트 확인** (Check for updates) in **설정** (Settings) → **앱 업데이트** (App updates). Update version 1.0.1 and earlier by hand. |
+| There is a new version but no **업데이트** (Update) button. | Check your internet connection and click **업데이트 확인** (Check for updates) in **설정** (Settings) → **앱 업데이트** (App updates). [Update version 1.0.1 and earlier by hand](#update-and-uninstall). |
+| **업데이트 후 재시작** (Update and restart) closes Baton but the version stays the same. | This is a problem in version 1.0.6 and earlier. Download the new `Baton.exe` and [replace the file by hand](#update-and-uninstall) once. |
 | The version did not change after an update. | Start Baton again and read the reason shown at the top of the window. If it happens again, [update by hand](#update-and-uninstall). |
 | Windows says the file is in use when you overwrite it. | Choose **종료** (Exit) from the Baton icon in the taskbar, and close Codex and Claude Code. |
 | Baton cannot find the data folder. | Connect the drive that contains the data folder and press `F5`. If you moved the folder, choose the new location in **설정** (Settings). |

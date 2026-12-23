@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Baton.Core;
 using Baton.Localization;
 using Baton.Updates;
@@ -73,6 +74,8 @@ namespace Baton
                 ShowUpdate(dialog.Release);
                 if (dialog.Update != null)
                 {
+                    // 단추를 마우스로 누르면 설정 창이 닫히는 도중에 여기로 이어진다. 그 창이 아직 열린 것으로 보여 종료가 거절되므로 다 닫힌 뒤에 끝낸다.
+                    await Dispatcher.Yield();
                     if (((App)Application.Current).ExitForUpdate(dialog.Update) == false)
                     {
                         ShowFailure(StringHelper.GetString("Update.ExitRefused"));

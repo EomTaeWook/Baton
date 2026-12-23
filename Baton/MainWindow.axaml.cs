@@ -85,6 +85,7 @@ namespace Baton
 
         private async void OpenBoard(object sender, EventArgs arguments)
         {
+            UpdateInstaller.Complete();
             // 먼저 읽으면 로컬 서버를 켰다가 팀 서버에 바로 넘기게 된다.
             await _teamServer.LastStart;
             await RefreshBoard();

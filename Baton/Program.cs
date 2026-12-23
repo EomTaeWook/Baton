@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,6 +13,7 @@ namespace Baton
     {
         // 로그인할 때 자동으로 켠 앱이다. 다른 PC의 접속만 받고, 문제가 없으면 창을 띄우지 않는다.
         internal const string BackgroundOption = "--background";
+        private static readonly TimeSpan RestartLimit = TimeSpan.FromSeconds(30);
 
         // 같은 실행 폴더에서 다시 실행하면 새로 켜지 않고 이 이벤트로 실행 중인 창을 연다. 작업 폴더를 지정해 실행한 앱에서는 null이다.
         internal static EventWaitHandle ShowRequest { get; private set; }
@@ -45,7 +47,7 @@ namespace Baton
             {
                 return Run(arguments);
             }
-            using EventWaitHandle showRequest = new(false, EventResetMode.AutoReset, @"Local\" + InstanceName, out var isFirst);
+            using var showRequest = CreateShowRequest(out var isFirst);
             if (isFirst == false)
             {
                 if (background == false)
@@ -69,6 +71,30 @@ namespace Baton
                 UpdateInstaller.Start(app.Update, arguments);
             }
             return exitCode;
+        }
+
+        // 업데이트하고 다시 켰으면 이전 앱이 아직 끝나는 중일 수 있다. 그 앱의 이벤트가 사라질 때까지 기다리지 않으면 이미 실행 중인 앱이 있는 것으로 보여 창을 열지 않는다.
+        private static EventWaitHandle CreateShowRequest(out bool isFirst)
+        {
+            var waiting = Stopwatch.StartNew();
+            while (true)
+            {
+                EventWaitHandle showRequest = new(false, EventResetMode.AutoReset, @"Local\" + InstanceName, out isFirst);
+                if (isFirst == true)
+                {
+                    return showRequest;
+                }
+                if (UpdateInstaller.IsRestarted == false)
+                {
+                    return showRequest;
+                }
+                if (waiting.Elapsed > RestartLimit)
+                {
+                    return showRequest;
+                }
+                showRequest.Dispose();
+                Thread.Sleep(100);
+            }
         }
 
         private static string CreateInstanceName()
