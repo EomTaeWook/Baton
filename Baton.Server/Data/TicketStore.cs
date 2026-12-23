@@ -54,9 +54,10 @@ namespace Baton.Server.Data
         private static readonly string InsertTicket = "INSERT INTO Tickets (" + Columns + ") VALUES (" + string.Join(", ", Enumerable.Repeat("?", TicketColumns.Length)) + ")";
         private static readonly string UpdateTicket = "UPDATE Tickets SET " + string.Join(", ", TicketColumns.Skip(1).Select((column, index) => $"{column} = ?{index + 2}")) + " WHERE Number = ?1";
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People) LoadBoardData(List<string> errors)
         {
             var stages = BoardStages.Default;
+            var people = BoardPeople.Empty;
             List<string[]> projectRows = new();
             List<string[]> ticketRows = new();
             List<string[]> scheduleRows = new();
@@ -69,6 +70,7 @@ namespace Baton.Server.Data
                     ticketRows = Query(transaction, $"SELECT {Columns} FROM WorkboardTickets ORDER BY Number DESC");
                     scheduleRows = Query(transaction, MySqlScheduleQuery + " ORDER BY StartDate, Number");
                     stages = ReadStages(transaction);
+                    people = ReadPeople(transaction);
                     DownloadAttachments(transaction, ticketRows);
                     transaction.Commit();
                 });
@@ -81,6 +83,7 @@ namespace Baton.Server.Data
                     ticketRows = Execute(database, "SELECT " + Columns + " FROM Tickets ORDER BY Number DESC");
                     scheduleRows = ReadScheduleRows(database);
                     stages = ReadStages(database);
+                    people = ReadPeople(database);
                 });
             }
             var projects = projectRows.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -113,7 +116,7 @@ namespace Baton.Server.Data
             {
                 errors.Add("기존 자료에 프로젝트가 없습니다. 처음 등록하는 프로젝트에 기존 티켓과 일정이 모두 배정됩니다.");
             }
-            return (tickets, schedules, projects, stages);
+            return (tickets, schedules, projects, stages, people);
         }
 
         internal void Save(Ticket ticket)
@@ -179,6 +182,7 @@ namespace Baton.Server.Data
                     previous = ReadTicket(current);
                     statement = UpdateTicket;
                 }
+                ResolveWorkers(saved, previous, ReadPeople(database));
                 saved.History = AppendHistory(saved, previous);
                 saved.Before = ImportImages(saved.Before);
                 saved.After = ImportImages(saved.After);
@@ -405,10 +409,10 @@ namespace Baton.Server.Data
             var history = previous.History;
             AddChange("상태", previous.Status, ticket.Status);
             AddChange("팀", previous.GroupName, ticket.GroupName);
-            AddChange("기획", previous.Planner, ticket.Planner);
-            AddChange("개발", previous.Assignee, ticket.Assignee);
-            AddChange("기획 확인", previous.Reviewer, ticket.Reviewer);
-            AddChange("QA", previous.Tester, ticket.Tester);
+            AddChange("기획", ticket.People.Label(previous.Planner), ticket.People.Label(ticket.Planner));
+            AddChange("개발", ticket.People.Label(previous.Assignee), ticket.People.Label(ticket.Assignee));
+            AddChange("기획 확인", ticket.People.Label(previous.Reviewer), ticket.People.Label(ticket.Reviewer));
+            AddChange("QA", ticket.People.Label(previous.Tester), ticket.People.Label(ticket.Tester));
             if (previous.Status != ticket.Status)
             {
                 changes.Add($"{ticket.StageLabel} · {Shorten(ticket.CurrentAssignee)}".TrimEnd(' ', '·'));

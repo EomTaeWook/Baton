@@ -118,7 +118,7 @@ namespace Baton
             }
             List<(string Team, string Date, object Item)> rows = new();
             var query = SearchBox.Text?.Trim();
-            foreach (var ticket in ProjectTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)).Where(ticket => MatchesPeriod(ticket.StartDate, ticket.DueDate)))
+            foreach (var ticket in ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)).Where(ticket => MatchesPeriod(ticket.StartDate, ticket.DueDate)))
             {
                 var date = ticket.StartDate;
                 if (date.Length == 0)
@@ -128,13 +128,13 @@ namespace Baton
                 rows.Add((ticket.GroupName, date, ticket));
             }
             var ticketCount = rows.Count;
-            foreach (var schedule in ProjectSchedules.Where(schedule => MatchesTeam(schedule.Team)).Where(MatchesScheduleText).Where(schedule => MatchesPeriod(schedule.StartDate, schedule.EndDate)))
+            foreach (var schedule in ViewerSchedules.Where(schedule => MatchesTeam(schedule.Team)).Where(MatchesScheduleText).Where(schedule => MatchesPeriod(schedule.StartDate, schedule.EndDate)))
             {
                 rows.Add((schedule.Team, schedule.StartDate, schedule));
             }
 
             TeamGroups.Children.Clear();
-            ScheduleSummary.Text = StringHelper.Format("Schedule.Counts", ticketCount, rows.Count - ticketCount);
+            ScheduleSummary.Text = ScheduleCounts("Schedule.Counts", ticketCount, rows.Count - ticketCount);
             EmptySchedule.IsVisible = rows.Count == 0;
             var groups = rows.GroupBy(row => row.Team, StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key.Length == 0).ThenBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase);
             foreach (var group in groups)
@@ -150,7 +150,7 @@ namespace Baton
                 if (group.Count() < rows.Count)
                 {
                     var tickets = group.Count(row => row.Item is Ticket);
-                    TextBlock counts = new() { Text = StringHelper.Format("Schedule.GroupCounts", tickets, group.Count() - tickets), Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
+                    TextBlock counts = new() { Text = ScheduleCounts("Schedule.GroupCounts", tickets, group.Count() - tickets), Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
                     Grid.SetColumn(counts, 1);
                     heading.Children.Add(counts);
                 }
@@ -166,6 +166,16 @@ namespace Baton
                 }
                 TeamGroups.Children.Add(new Border { Classes = { "surface" }, Child = section, ClipToBounds = true });
             }
+        }
+
+        // 내 것만 볼 때는 팀 일정을 숨기므로 없는 것처럼 0건이라고 적지 않는다.
+        private string ScheduleCounts(string key, int tickets, int schedules)
+        {
+            if (MineFilter.IsChecked == true)
+            {
+                return StringHelper.Format("Ticket.Count", tickets);
+            }
+            return StringHelper.Format(key, tickets, schedules);
         }
 
         private void ShowSchedules(object sender, RoutedEventArgs arguments)
@@ -281,6 +291,7 @@ namespace Baton
                     {
                         TeamFilter.SelectedIndex = 0;
                     }
+                    ShowEveryone();
                     if (MatchesPeriod(saved.StartDate, saved.EndDate) == false)
                     {
                         DateFilter.SelectedIndex = 0;

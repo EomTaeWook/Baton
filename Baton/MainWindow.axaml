@@ -4,6 +4,23 @@
         x:Class="Baton.MainWindow" Title="{StaticResource App.Name}" Width="1320" Height="860"
         MinWidth="940" MinHeight="510" WindowStartupLocation="CenterScreen">
   <Window.Resources>
+    <SolidColorBrush x:Key="SplitButtonBackground" Color="White"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundPointerOver" Color="#F5F7FA"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundPressed" Color="#E9ECF3"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundDisabled" Color="White"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundChecked" Color="#F0EFFF"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundCheckedPointerOver" Color="#E6E4FF"/>
+    <SolidColorBrush x:Key="SplitButtonBackgroundCheckedPressed" Color="#DAD7FB"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrush" Color="#D9DFE9"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushPointerOver" Color="#B9C2D0"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushPressed" Color="#B9C2D0"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushDisabled" Color="#D9DFE9"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushChecked" Color="#BFBBF2"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushCheckedPointerOver" Color="#A49EEA"/>
+    <SolidColorBrush x:Key="SplitButtonBorderBrushCheckedPressed" Color="#A49EEA"/>
+    <SolidColorBrush x:Key="SplitButtonForegroundChecked" Color="#4336B0"/>
+    <SolidColorBrush x:Key="SplitButtonForegroundCheckedPointerOver" Color="#4336B0"/>
+    <SolidColorBrush x:Key="SplitButtonForegroundCheckedPressed" Color="#4336B0"/>
     <DataTemplate x:Key="RegisterItem" x:DataType="x:String">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <PathIcon Width="11" Height="11" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
@@ -216,15 +233,32 @@
         </Button>
       </Grid>
     </Border>
-    <Grid Grid.Row="1" x:Name="FilterBar" Margin="20,12,20,13" ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" SizeChanged="ResizeFilters">
+    <Grid Grid.Row="1" x:Name="FilterBar" Margin="20,12,20,13" ColumnDefinitions="Auto,Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" SizeChanged="ResizeFilters">
       <ComboBox x:Name="ProjectFilter" Width="150" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Filter.Project}" PlaceholderText="{StaticResource Filter.AllProjects}"/>
       <ComboBox Grid.Column="1" x:Name="TeamFilter" Width="114" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Team.Select}" ToolTip.Tip="{StaticResource Team.FilterTip}"/>
-      <TextBox Grid.Column="2" x:Name="SearchBox" PlaceholderText="{StaticResource Search.Placeholder}" ToolTip.Tip="{StaticResource Search.Tip}" VerticalAlignment="Center">
+      <ToggleSplitButton Grid.Column="2" x:Name="MineFilter" Click="ToggleMine" MinHeight="38" CornerRadius="7" VerticalAlignment="Center">
+        <ToggleSplitButton.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="PrepareViewers">
+            <MenuItem Header="{StaticResource Viewer.Name}" IsEnabled="False"/>
+            <Separator/>
+            <MenuItem Header="{StaticResource Viewer.AllRoles}" ToggleType="Radio" GroupName="Scope" Click="ShowAssigned"/>
+            <MenuItem Header="{StaticResource Viewer.TurnOnly}" ToggleType="Radio" GroupName="Scope" Click="ShowTurn"/>
+            <Separator/>
+            <MenuItem Header="{StaticResource Viewer.Register}" Click="RegisterViewer">
+              <MenuItem.Icon>
+                <PathIcon Width="11" Height="11" Data="M5 0H7V5H12V7H7V12H5V7H0V5H5Z"/>
+              </MenuItem.Icon>
+            </MenuItem>
+          </MenuFlyout>
+        </ToggleSplitButton.Flyout>
+        <TextBlock x:Name="MineLabel" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
+      </ToggleSplitButton>
+      <TextBox Grid.Column="3" x:Name="SearchBox" PlaceholderText="{StaticResource Search.Placeholder}" ToolTip.Tip="{StaticResource Search.Tip}" VerticalAlignment="Center">
         <TextBox.InnerLeftContent>
           <PathIcon Width="16" Height="16" Margin="12,0,2,0" Foreground="#818DA1" Data="M10 2A8 8 0 1 0 14.9 16.35L20.6 22L22 20.6L16.35 14.9A8 8 0 0 0 10 2ZM10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4Z"/>
         </TextBox.InnerLeftContent>
       </TextBox>
-      <Grid Grid.Column="3" x:Name="TicketFilters" ColumnDefinitions="Auto,Auto,*,Auto">
+      <Grid Grid.Column="4" x:Name="TicketFilters" ColumnDefinitions="Auto,Auto,*,Auto">
         <ComboBox x:Name="StatusFilter" Width="128" Margin="0,0,8,0" VerticalAlignment="Center"/>
         <ComboBox Grid.Column="1" x:Name="PriorityFilter" Width="140" Margin="0,0,8,0" VerticalAlignment="Center"/>
         <ComboBox Grid.Column="2" x:Name="BuildFilter" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -234,7 +268,7 @@
           <ComboBoxItem Content="{StaticResource Sort.PriorityAscending}"/>
         </ComboBox>
       </Grid>
-      <StackPanel Grid.Column="3" x:Name="ScheduleActions" Orientation="Horizontal" Spacing="10" IsVisible="False">
+      <StackPanel Grid.Column="4" x:Name="ScheduleActions" Orientation="Horizontal" Spacing="10" IsVisible="False">
         <Border Background="#E5E9F1" CornerRadius="9" Padding="3">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button x:Name="TimelineMode" Classes="mode chosen" Content="{StaticResource Timeline.Weekly}" Click="ChangeScheduleView" Padding="11,5"/>
@@ -296,7 +330,7 @@
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
-            <TextBlock Grid.Row="1" x:Name="NoResults" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#667085"/>
+            <TextBlock Grid.Row="1" x:Name="NoResults" Margin="24,0" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#667085"/>
           </Grid>
         </Border>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ToolTip.Tip="{StaticResource Board.ResizeTip}"/>

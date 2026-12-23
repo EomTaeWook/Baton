@@ -54,7 +54,7 @@ claude mcp get baton
 
 | 도구 | 사용 방법 |
 | --- | --- |
-| `list_projects` | 등록된 이름과 프로젝트 폴더를 조회한다. 등록은 화면 앱에서 한다. |
+| `list_projects` | 등록된 프로젝트의 이름과 폴더, 등록된 사람의 이름과 고유 아이디를 조회한다. 등록은 화면 앱에서 한다. |
 | `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. [보드 단계](Usage.md#보드-단계-바꾸기)를 바꾼 보드에서는 상태값마다 화면에 보이는 이름도 받는다. |
 | `get_ticket` | `id`에 `QA-002` 같은 번호를 전달한다. 작업 카드 전문, 캡처 수, 다음 상태와 현재 `revision`을 받는다. |
 | `get_screenshot` | `id`, `stage`(수정 전 `before`, 수정 후 `after`), `index`(첫 장은 1)로 해당 티켓의 캡처 한 장을 읽는다. |
@@ -65,7 +65,7 @@ claude mcp get baton
 | `create_schedule` | `team`, `title`, `startDate`를 지정한다. `endDate`, `notes`는 선택이다. |
 | `update_schedule` | 독립 일정의 `number`, `revision`과 바꿀 항목을 지정한다. `endDate`에 빈 문자열을 주면 당일 일정이 된다. 삭제는 앱에서만 지원한다. |
 
-`create_ticket`과 `update_ticket`에서 `planner`, `assignee`, `reviewer`, `tester`로 역할을 지정한다. 각 단계의 날짜는 `planningStart`·`planningEnd`, `developmentStart`·`developmentEnd`, `reviewStart`·`reviewEnd`, `qaStart`·`qaEnd`로 기록한다. 날짜는 `yyyy-MM-dd` 형식이며 빈 문자열로 비울 수 있다.
+`create_ticket`과 `update_ticket`에서 `planner`, `assignee`, `reviewer`, `tester`로 역할을 지정한다. 이름이나 `@고유아이디`를 쓴다. 이름이 같은 사람이 여럿이면 저장하지 않고 후보를 알려 주므로 아이디로 다시 지정한다. `유진 @yujin`처럼 함께 적으면 이름과 아이디가 맞아야 저장한다. 등록된 사람과 아이디는 `list_projects`에서 확인하며, 등록은 앱에서만 한다. 각 단계의 날짜는 `planningStart`·`planningEnd`, `developmentStart`·`developmentEnd`, `reviewStart`·`reviewEnd`, `qaStart`·`qaEnd`로 기록한다. 날짜는 `yyyy-MM-dd` 형식이며 빈 문자열로 비울 수 있다.
 
 `status`에는 화면의 단계 이름이 아니라 상태값 `미처리`, `작업 중`, `수정 완료`, `재검수`, `종료`를 쓴다. 보드에서 단계 이름을 바꿔도 상태값은 그대로다. 단계는 앱의 설정에서만 바꾼다.
 

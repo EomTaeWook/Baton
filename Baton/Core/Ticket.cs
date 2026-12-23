@@ -55,6 +55,8 @@ namespace Baton.Core
         internal string[] OriginalValues { get; set; } = [];
         // 이 티켓을 읽은 보드의 단계 이름이다. 한 앱이 서로 다른 보드를 열 수 있어 티켓마다 가지고 있는다.
         internal BoardStages Stages { get; set; } = BoardStages.Default;
+        // 담당자 칸의 고유 아이디를 이름으로 바꿔 보일 때 쓴다.
+        internal BoardPeople People { get; set; } = BoardPeople.Empty;
 
         public string StageLabel => Stages.NameOf(Status);
 
@@ -76,23 +78,33 @@ namespace Baton.Core
 
         internal string AssigneeFor(string status)
         {
+            if (status == "종료")
+            {
+                return string.Empty;
+            }
+            return DisplayName(WorkerFor(status));
+        }
+
+        // 그 단계를 맡은 사람의 담당자 칸에 저장된 값이다. 맡은 사람이 없거나 종료됐으면 비어 있다.
+        internal string WorkerFor(string status)
+        {
             return status switch
             {
-                "미처리" or "작업 중" => DisplayName(Assignee),
-                "수정 완료" => DisplayName(ReviewOwner),
-                "재검수" => DisplayName(Tester),
+                "미처리" or "작업 중" => Assignee,
+                "수정 완료" => ReviewOwner,
+                "재검수" => Tester,
                 "종료" => string.Empty,
                 _ => throw new ArgumentException($"알 수 없는 상태입니다. {status}")
             };
         }
 
-        private static string DisplayName(string name)
+        internal string DisplayName(string worker)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            if (string.IsNullOrWhiteSpace(worker))
             {
                 return "미지정";
             }
-            return name;
+            return People.Label(worker);
         }
 
         internal IEnumerable<(string Role, string Name, string Start, string End)> Assignments()
@@ -173,7 +185,7 @@ namespace Baton.Core
             {
                 return true;
             }
-            var fields = new[] { Id, Title, Status, StageLabel, CurrentAssignee, Planner, Assignee, Reviewer, Tester, ProjectName, GroupName, ScheduleText, Actual, Steps, Expected, WorkNotes, Fix, Review, FoundBuild, FixedBuild };
+            var fields = new[] { Id, Title, Status, StageLabel, CurrentAssignee, People.Describe(Planner), People.Describe(Assignee), People.Describe(Reviewer), People.Describe(Tester), ProjectName, GroupName, ScheduleText, Actual, Steps, Expected, WorkNotes, Fix, Review, FoundBuild, FixedBuild };
             if (fields.Any(field => field.Contains(query, StringComparison.OrdinalIgnoreCase)))
             {
                 return true;

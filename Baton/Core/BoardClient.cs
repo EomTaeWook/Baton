@@ -93,7 +93,7 @@ namespace Baton.Core
             return $"{Connection.Label} · MySQL";
         }
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People) LoadBoardData(List<string> errors)
         {
             // DB를 읽지 못해도 화면에 현재 저장소를 표시할 수 있도록 상태를 먼저 확인한다.
             ApplyState(ReadStatus());
@@ -103,14 +103,16 @@ namespace Baton.Core
             errors.AddRange(response.Warnings);
             var projects = response.Projects.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             var stages = BoardStages.Read(response.Stages);
+            var people = BoardPeople.Read(response.People);
             var tickets = response.Tickets.Select(row => BoardRows.ReadTicket(row, GetImagePath)).ToList();
             foreach (var ticket in tickets)
             {
                 ticket.Stages = stages;
+                ticket.People = people;
                 ticket.ProjectDirectory = projects.Find(project => project.Name == ticket.ProjectName)?.DirectoryPath ?? string.Empty;
                 DownloadAttachments(ticket, response.Digests, true, errors);
             }
-            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages);
+            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages, people);
         }
 
         internal void Save(Ticket ticket)
@@ -123,6 +125,11 @@ namespace Baton.Core
             var saved = ReadSaved(() => BoardRows.ReadTicket(response.Values, GetImagePath));
             ticket.ProjectDirectory = response.DirectoryPath;
             ticket.Number = saved.Number;
+            // 이름으로 입력한 담당자를 서버가 고유 아이디로 바꿔 저장했을 수 있다.
+            ticket.Planner = saved.Planner;
+            ticket.Assignee = saved.Assignee;
+            ticket.Reviewer = saved.Reviewer;
+            ticket.Tester = saved.Tester;
             ticket.History = saved.History;
             ticket.Before = saved.Before;
             ticket.After = saved.After;
@@ -174,6 +181,14 @@ namespace Baton.Core
         {
             VerifyConnection();
             Write(new() { Operation = ServerOperation.SaveStages, Values = stages.Values, OriginalValues = original.Values });
+        }
+
+        // original이 있으면 그 사람의 이름을 바꾸고, 없으면 새로 등록한다. 이미 쓰는 아이디는 서버가 거부한다.
+        // 등록하기 전부터 그 아이디로 적혀 있던 티켓이 confirmedTickets와 다르면 저장하지 않고 티켓 번호를 돌려준다. 저장했으면 비어 있다.
+        internal string[] SavePerson(BoardPerson person, BoardPerson original, string[] confirmedTickets)
+        {
+            VerifyConnection();
+            return Write(new() { Operation = ServerOperation.SavePerson, Values = person.Values, OriginalValues = original?.Values ?? [], ConfirmedTickets = confirmedTickets }).Values;
         }
 
         // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다.

@@ -24,6 +24,7 @@ namespace Baton
         private List<Ticket> _tickets = new();
         private List<BoardProject> _projects = new();
         private BoardStages _stages = BoardStages.Default;
+        private BoardPeople _people = BoardPeople.Empty;
         private bool _isBoardLoaded;
         private bool _loading;
         private bool _editing;
@@ -46,6 +47,7 @@ namespace Baton
             VersionItem.Header = StringHelper.Format("App.Version", typeof(MainWindow).Assembly.GetName().Version.ToString(3));
             _store = new(directory, new ConnectionSelection());
             ShowStages(BoardStages.Default);
+            ShowViewer();
             PriorityFilter.ItemsSource = new[] { StringHelper.GetString("Filter.AllPriorities") }.Concat(Ticket.Priorities).ToArray();
             PriorityFilter.SelectedIndex = 0;
             SearchBox.TextChanged += FilterChanged;
@@ -170,12 +172,13 @@ namespace Baton
             List<string> errors = new();
             try
             {
-                var (items, schedules, projects, stages) = await store.RunAsync(() => store.LoadBoardData(errors));
+                var (items, schedules, projects, stages, people) = await store.RunAsync(() => store.LoadBoardData(errors));
                 if (store.Source != _loadedSource)
                 {
                     _firstDay = Monday();
                     ResetWorkerSelection();
                     ResetFilters();
+                    LoadViewer(store.WorkspacePath);
                     _loadedSource = store.Source;
                 }
                 var needsSave = store.WorkspacePath != _store.WorkspacePath;
@@ -197,6 +200,9 @@ namespace Baton
                     ResetWorkerSelection();
                 }
                 _projects = projects;
+                _people = people;
+                IdentifyViewer(errors);
+                ShowViewer();
                 ShowStages(stages);
                 List<object> choices = new() { StringHelper.GetString("Filter.AllProjects") };
                 choices.AddRange(_projects.Select(project => project.Name));
@@ -462,6 +468,8 @@ namespace Baton
         private void ClearFilters(object sender, RoutedEventArgs arguments)
         {
             ResetFilters();
+            SaveViewer();
+            UpdateUndoButton();
             ShowTickets(0);
         }
 
@@ -470,6 +478,7 @@ namespace Baton
             SearchBox.Text = string.Empty;
             ProjectFilter.SelectedIndex = 0;
             TeamFilter.SelectedIndex = 0;
+            MineFilter.IsChecked = false;
             DateFilter.SelectedIndex = 0;
             ResetTicketFilters();
         }
@@ -484,6 +493,10 @@ namespace Baton
         private bool Matches(Ticket ticket)
         {
             if (MatchesTeam(ticket.GroupName) == false)
+            {
+                return false;
+            }
+            if (MatchesViewer(ticket) == false)
             {
                 return false;
             }
@@ -537,6 +550,14 @@ namespace Baton
             }
             NoResults.IsVisible = filtered.Count == 0;
             NoResults.Text = StringHelper.GetString("Ticket.NoMatch");
+            if (_tickets.Any(MatchesViewer) == false)
+            {
+                NoResults.Text = StringHelper.Format("Viewer.NoTickets", _people.Label(_viewer));
+                if (_isTurnOnly == true)
+                {
+                    NoResults.Text = StringHelper.Format("Viewer.NoTurn", _people.Label(_viewer));
+                }
+            }
             if (projectTickets.Count == 0)
             {
                 NoResults.Text = StringHelper.GetString("Ticket.Empty");
@@ -640,31 +661,34 @@ namespace Baton
             }
         }
 
-        // 창이 좁으면 검색어와 빌드가 잘리지 않도록 티켓 필터를 둘째 줄에 놓는다.
+        // 창이 좁으면 검색어와 빌드가 잘리지 않도록 티켓 필터나 일정 단추를 둘째 줄에 놓는다.
         private void ArrangeFilters()
         {
-            const double singleRowWidth = 1100;
+            const double ticketRowWidth = 1240;
+            const double scheduleRowWidth = 1100;
             const double buildWidth = 188;
-            var isNarrow = FilterBar.Bounds.Width < singleRowWidth;
-            if (TicketFilters.IsVisible == false)
+            var singleRowWidth = scheduleRowWidth;
+            Control actions = ScheduleActions;
+            if (TicketFilters.IsVisible == true)
             {
-                isNarrow = false;
+                singleRowWidth = ticketRowWidth;
+                actions = TicketFilters;
             }
-            if (isNarrow == true)
+            if (FilterBar.Bounds.Width < singleRowWidth)
             {
                 Grid.SetColumnSpan(SearchBox, 2);
-                Grid.SetRow(TicketFilters, 1);
-                Grid.SetColumn(TicketFilters, 0);
-                Grid.SetColumnSpan(TicketFilters, 4);
-                TicketFilters.Margin = new Thickness(0, 8, 0, 0);
+                Grid.SetRow(actions, 1);
+                Grid.SetColumn(actions, 0);
+                Grid.SetColumnSpan(actions, 5);
+                actions.Margin = new Thickness(0, 8, 0, 0);
                 BuildFilter.Width = double.NaN;
                 return;
             }
             Grid.SetColumnSpan(SearchBox, 1);
-            Grid.SetRow(TicketFilters, 0);
-            Grid.SetColumn(TicketFilters, 3);
-            Grid.SetColumnSpan(TicketFilters, 1);
-            TicketFilters.Margin = default;
+            Grid.SetRow(actions, 0);
+            Grid.SetColumn(actions, 4);
+            Grid.SetColumnSpan(actions, 1);
+            actions.Margin = default;
             BuildFilter.Width = buildWidth;
         }
 
@@ -865,7 +889,7 @@ namespace Baton
                 AddProject(sender, arguments);
                 return;
             }
-            OpenEditor(new Ticket { ProjectName = SelectedProject, GroupName = SelectedTeam, Stages = _stages }, false);
+            OpenEditor(new Ticket { ProjectName = SelectedProject, GroupName = SelectedTeam, Stages = _stages, People = _people }, false);
         }
 
         private void OpenCard(object sender, RoutedEventArgs arguments)
@@ -909,6 +933,7 @@ namespace Baton
                 return;
             }
             _editing = true;
+            var isNew = draft.Number == 0;
             try
             {
                 TicketEditor dialog = new(_store, draft, advance, _teams, _projects);
@@ -925,6 +950,7 @@ namespace Baton
                     {
                         TeamFilter.SelectedIndex = 0;
                     }
+                    RevealFromViewer(result, isNew);
                     if (result.MatchesText(SearchBox.Text?.Trim()) == false)
                     {
                         SearchBox.Text = string.Empty;
@@ -937,9 +963,12 @@ namespace Baton
                             DateFilter.SelectedIndex = 0;
                         }
                     }
-                    else if (Matches(result) == false)
+                    else if (MatchesViewer(result) == true)
                     {
-                        ResetTicketFilters();
+                        if (Matches(result) == false)
+                        {
+                            ResetTicketFilters();
+                        }
                     }
                     await LoadBoard(_store, result);
                 }

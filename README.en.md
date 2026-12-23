@@ -54,6 +54,7 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 
 - **Tickets**: priority, team, found and fixed builds, steps to reproduce, multiple PNG and JPG screenshots, history
 - **List and board**: search, filters for status, priority and build, sorting by number or priority
+- **내 것만** (Mine only): show only the tickets assigned to you, or only those waiting for you now, in the list, board and team schedule, and tell people with the same name apart by unique ID
 - **Board stages**: change names, colors and order, and hide stages you do not use
 - **Team schedule**: weekly plan, view by person and list view, plus meetings, maintenance and releases that are separate from tickets
 - **Projects**: register several projects on one board and narrow the view by project or team

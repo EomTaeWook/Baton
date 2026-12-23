@@ -86,7 +86,8 @@ namespace Baton.Core
         DeleteSchedule,
         AddProject,
         Shutdown,
-        SaveStages
+        SaveStages,
+        SavePerson
     }
 
     internal enum ServerError
@@ -115,6 +116,8 @@ namespace Baton.Core
         public long Offset { get; set; }
         public byte[] Content { get; set; } = [];
         public bool Completed { get; set; }
+        // 등록할 아이디가 이미 적혀 있다는 안내에서 확인한 티켓 번호다.
+        public string[] ConfirmedTickets { get; set; } = [];
     }
 
     internal class ServerResponse
@@ -126,6 +129,7 @@ namespace Baton.Core
         public List<string[]> Schedules { get; set; } = new();
         public List<string[]> Projects { get; set; } = new();
         public string[] Stages { get; set; } = [];
+        public string[] People { get; set; } = [];
         public List<string> Warnings { get; set; } = new();
         public Dictionary<string, string> Digests { get; set; } = new();
         public string[] Values { get; set; } = [];

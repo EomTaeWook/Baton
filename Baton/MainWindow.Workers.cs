@@ -39,11 +39,15 @@ namespace Baton
             _selectedWorkerBlock = null;
             var query = SearchBox.Text?.Trim();
             List<(Ticket Ticket, string Name, string Role, int Left, int Right, bool Waiting)> entries = new();
-            foreach (var ticket in ProjectTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)))
+            foreach (var ticket in ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)))
             {
                 foreach (var assignment in ticket.Assignments())
                 {
                     var (role, name, start, end) = assignment;
+                    if (MatchesViewer(name) == false)
+                    {
+                        continue;
+                    }
                     if (start.Length == 0)
                     {
                         start = end;
@@ -78,7 +82,7 @@ namespace Baton
                 WorkerRows.Children.Add(new TextBlock { Classes = { "caption" }, Text = StringHelper.GetString("Worker.Empty"), Margin = new(22), HorizontalAlignment = HorizontalAlignment.Center });
             }
             Border firstBlock = null;
-            var groups = entries.GroupBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key.Length == 0).ThenBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase);
+            var groups = entries.GroupBy(entry => _people.Key(entry.Name), StringComparer.OrdinalIgnoreCase).OrderBy(group => group.Key.Length == 0).ThenBy(group => _people.Label(group.Key), StringComparer.CurrentCultureIgnoreCase);
             foreach (var group in groups)
             {
                 if (!_workersInitialized)
@@ -125,16 +129,16 @@ namespace Baton
             SelectWorkerBlock(_selectedWorkerBlock ?? firstBlock);
         }
 
-        private Button WorkerHeading(string name, int count)
+        private Button WorkerHeading(string worker, int count)
         {
-            var display = name;
-            if (name.Length == 0)
+            var display = _people.Label(worker);
+            if (worker.Length == 0)
             {
                 display = StringHelper.GetString("Common.Unassigned");
             }
             var command = StringHelper.GetString("Worker.Expand");
             var arrow = "›";
-            if (_expandedWorkers.Contains(name))
+            if (_expandedWorkers.Contains(worker))
             {
                 command = StringHelper.GetString("Worker.Collapse");
                 arrow = "⌄";
@@ -156,9 +160,9 @@ namespace Baton
             ToolTip.SetTip(button, $"{display}  ·  {command}");
             button.Click += (_, _) =>
             {
-                if (!_expandedWorkers.Remove(name))
+                if (!_expandedWorkers.Remove(worker))
                 {
-                    _expandedWorkers.Add(name);
+                    _expandedWorkers.Add(worker);
                 }
                 FillSchedules();
             };
@@ -236,7 +240,7 @@ namespace Baton
                 {
                     WorkerSelection.Inlines.Add(new Run("    ›    "));
                 }
-                var participant = assignment.Name;
+                var participant = _people.Label(assignment.Name);
                 if (participant.Length == 0)
                 {
                     participant = StringHelper.GetString("Common.Unassigned");
@@ -272,8 +276,17 @@ namespace Baton
             {
                 role = _workerSelection.Role;
             }
+            var visible = ticket.Assignments().Where(item => MatchesViewer(item.Name)).ToList();
+            if (visible.Count > 0)
+            {
+                if (visible.TrueForAll(item => item.Role != role) == true)
+                {
+                    // 내 것만 볼 때는 다른 사람이 맡은 역할의 줄이 보이지 않는다. 내 일정이 있는 주를 연다.
+                    role = visible.OrderBy(item => item.Start.Length + item.End.Length == 0).First().Role;
+                }
+            }
             var assignment = ticket.Assignments().First(item => item.Role == role);
-            _expandedWorkers.Add(assignment.Name);
+            _expandedWorkers.Add(_people.Key(assignment.Name));
             _workerSelection = (ticket.Number, role);
             RevealDates(assignment.Start, assignment.End);
         }

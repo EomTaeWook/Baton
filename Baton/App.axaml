@@ -64,7 +64,7 @@
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="#B4BCCB"/>
     </Style>
-    <Style Selector="TextBox, ComboBox">
+    <Style Selector="TextBox, ComboBox, AutoCompleteBox">
       <Setter Property="CornerRadius" Value="7"/>
       <Setter Property="BorderBrush" Value="#D9DFE9"/>
       <Setter Property="BorderThickness" Value="1"/>
@@ -74,6 +74,9 @@
     </Style>
     <Style Selector="TextBox">
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="AutoCompleteBox /template/ TextBox">
+      <Setter Property="AutomationProperties.Name" Value="{Binding $parent[AutoCompleteBox].(AutomationProperties.Name)}"/>
     </Style>
     <Style Selector="TextBox.notes">
       <Setter Property="AcceptsReturn" Value="True"/>

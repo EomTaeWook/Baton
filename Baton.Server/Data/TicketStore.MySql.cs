@@ -31,7 +31,7 @@ namespace Baton.Server.Data
                     0 => "연결이 끊겼습니다. MySQL이 켜져 있는지, 첨부나 본문이 서버의 max_allowed_packet보다 크지 않은지 확인하세요.",
                     1044 or 1045 => "계정과 DB 접근 권한을 확인하세요.",
                     1049 => "DB가 없습니다. 서버에 빈 DB를 먼저 만들어 주세요.",
-                    1062 => "같은 이름이나 폴더가 이미 등록돼 있습니다. 새로 고친 뒤 확인하세요.",
+                    1062 => "같은 이름, 폴더 또는 고유 아이디가 이미 등록돼 있습니다. 새로 고친 뒤 확인하세요.",
                     1142 => "테이블 조회·저장 또는 이관 권한을 확인하세요.",
                     1146 or 1054 => "바통 테이블 구성이 다릅니다.",
                     1153 => "첨부 파일 크기와 서버의 max_allowed_packet을 확인하세요.",
@@ -102,6 +102,7 @@ namespace Baton.Server.Data
                     }
                     previous = ReadTicket(current);
                 }
+                ResolveWorkers(saved, previous, ReadPeople(transaction));
                 saved.History = AppendHistory(saved, previous);
                 saved.Before = ImportImages(saved.Before);
                 saved.After = ImportImages(saved.After);

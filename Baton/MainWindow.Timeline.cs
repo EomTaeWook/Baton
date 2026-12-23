@@ -169,9 +169,9 @@ namespace Baton
             WaitingTickets.Children.Clear();
             ShowDayHeadings(TimelineHeader, WeekColumns, StringHelper.GetString("Timeline.TeamColumn"));
             var query = SearchBox.Text?.Trim();
-            var tickets = ProjectTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)).ToList();
-            var schedules = ProjectSchedules.Where(schedule => MatchesTeam(schedule.Team)).Where(MatchesScheduleText).ToList();
-            var teams = ProjectTickets.Select(ticket => ticket.GroupName).Concat(ProjectSchedules.Select(schedule => schedule.Team)).Where(team => team.Length > 0)
+            var tickets = ViewerTickets.Where(ticket => MatchesTeam(ticket.GroupName)).Where(ticket => ticket.MatchesText(query)).ToList();
+            var schedules = ViewerSchedules.Where(schedule => MatchesTeam(schedule.Team)).Where(MatchesScheduleText).ToList();
+            var teams = ViewerTickets.Select(ticket => ticket.GroupName).Concat(ViewerSchedules.Select(schedule => schedule.Team)).Where(team => team.Length > 0)
                 .Where(MatchesTeam).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
             if (tickets.Any(ticket => ticket.GroupName.Length == 0))
             {

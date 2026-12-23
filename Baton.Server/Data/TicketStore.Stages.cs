@@ -52,7 +52,7 @@ namespace Baton.Server.Data
         // 이전 버전에서 만든 DB에는 테이블이 없다. 단계를 처음 저장할 때 만든다.
         private static BoardStages ReadStages(nint database)
         {
-            if (Execute(database, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'Stages'").Count == 0)
+            if (HasTable(database, "Stages") == false)
             {
                 return BoardStages.Default;
             }
@@ -61,7 +61,7 @@ namespace Baton.Server.Data
 
         private static BoardStages ReadStages(MySqlTransaction transaction)
         {
-            if (HasStages(transaction) == false)
+            if (HasTable(transaction, "WorkboardStages") == false)
             {
                 return BoardStages.Default;
             }
@@ -73,10 +73,15 @@ namespace Baton.Server.Data
             return BoardStages.Read(rows.SelectMany(row => row).ToArray());
         }
 
-        // 서버 설정에 따라 테이블 이름을 소문자로 저장하는 MySQL이 있다.
-        private static bool HasStages(MySqlTransaction transaction)
+        private static bool HasTable(nint database, string table)
         {
-            return Query(transaction, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = 'workboardstages'").Count > 0;
+            return Execute(database, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", table).Count > 0;
+        }
+
+        // 서버 설정에 따라 테이블 이름을 소문자로 저장하는 MySQL이 있다.
+        private static bool HasTable(MySqlTransaction transaction, string table)
+        {
+            return Query(transaction, "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = LOWER(@p0)", table).Count > 0;
         }
 
         private static void WriteStages(nint database, BoardStages stages)
@@ -93,7 +98,7 @@ namespace Baton.Server.Data
         {
             UseMySql(connection =>
             {
-                CreateMySqlStages(connection);
+                CreateMySqlTable(connection, "WorkboardStages", MySqlStageFields);
                 using var transaction = connection.BeginTransaction();
                 CheckStages(ReadStages(transaction), originalValues);
                 Query(transaction, "DELETE FROM WorkboardStages");
@@ -110,16 +115,16 @@ namespace Baton.Server.Data
         }
 
         // MySQL은 테이블을 만들 때 진행 중인 트랜잭션을 끝내므로 저장하기 전에 따로 만든다. 이미 있으면 만들 권한이 없어도 된다.
-        private static void CreateMySqlStages(MySqlConnection connection)
+        private static void CreateMySqlTable(MySqlConnection connection, string table, string fields)
         {
             using (var transaction = connection.BeginTransaction())
             {
-                if (HasStages(transaction) == true)
+                if (HasTable(transaction, table) == true)
                 {
                     return;
                 }
             }
-            using MySqlCommand command = new($"CREATE TABLE IF NOT EXISTS WorkboardStages ({MySqlStageFields}) {MySqlTableOptions}", connection);
+            using MySqlCommand command = new($"CREATE TABLE IF NOT EXISTS {table} ({fields}) {MySqlTableOptions}", connection);
             command.ExecuteNonQuery();
         }
 

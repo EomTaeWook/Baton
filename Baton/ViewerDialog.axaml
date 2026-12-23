@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Baton.ViewerDialog" Title="{StaticResource Viewer.Register}" Width="540" Height="430"
+        MinWidth="400" MinHeight="300" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Padding="24,20,24,10">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Viewer.Register}" FontSize="20" FontWeight="Bold"/>
+          <TextBlock Text="{StaticResource Viewer.RegisterGuide}" Classes="caption" TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Viewer.Name}" Classes="section"/>
+          <TextBox x:Name="ViewerName" AutomationProperties.Name="{StaticResource Viewer.Name}"/>
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <TextBlock Text="{StaticResource Viewer.Id}" Classes="section"/>
+          <TextBox x:Name="ViewerId" PlaceholderText="{StaticResource Viewer.IdPlaceholder}" AutomationProperties.Name="{StaticResource Viewer.Id}"/>
+          <TextBlock x:Name="RenameGuide" Text="{StaticResource Viewer.RenameGuide}" Classes="caption" TextWrapping="Wrap" IsVisible="False"/>
+          <TextBlock x:Name="Claim" Foreground="#824605" TextWrapping="Wrap" IsVisible="False"/>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#DFE4ED" Padding="24,14">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock x:Name="Notice" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Foreground="#AF3140" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" x:Name="CancelButton" Content="{StaticResource Common.Cancel}" IsCancel="True" Click="Cancel"/>
+        <Button Grid.Column="2" x:Name="RegisterButton" Content="{StaticResource Common.Register}" Classes="primary" IsDefault="True" Click="Register"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

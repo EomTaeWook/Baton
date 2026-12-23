@@ -94,6 +94,14 @@ namespace Baton.Server.Services
             });
         }
 
+        internal Task<ServerResponse> SavePersonAsync(ServerRequest request)
+        {
+            return SaveAsync(request, store =>
+            {
+                return new ServerResponse { Values = store.SavePerson(request.Values, request.OriginalValues, request.ConfirmedTickets).ToArray() };
+            });
+        }
+
         private Task<ServerResponse> SaveAsync(ServerRequest request, Func<TicketStore, ServerResponse> save)
         {
             return _writeActor.ExecuteAsync(() =>
@@ -114,11 +122,12 @@ namespace Baton.Server.Services
         {
             TicketStore store = new(_directory);
             ServerResponse response = new() { State = CreateState(store, role, string.Empty) };
-            var (tickets, schedules, projects, stages) = store.LoadBoardData(response.Warnings);
+            var (tickets, schedules, projects, stages, people) = store.LoadBoardData(response.Warnings);
             response.Tickets = tickets.ConvertAll(ticket => ticket.OriginalValues);
             response.Schedules = schedules.ConvertAll(schedule => schedule.OriginalValues);
             response.Projects = projects.ConvertAll(project => new[] { project.Name, project.DirectoryPath });
             response.Stages = stages.Values;
+            response.People = people.Values;
             if (role == AccessRole.Team)
             {
                 foreach (var ticket in tickets)

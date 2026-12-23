@@ -467,12 +467,13 @@ namespace Baton
             }
         }
 
+        // 화면에서 숨긴 티켓이나 일정을 모르고 되돌리지 않게 한다.
         private void UpdateUndoButton()
         {
             UndoPlacement.IsEnabled = _undoPlacement switch
             {
-                Ticket ticket => MatchesProject(ticket.ProjectName),
-                TeamSchedule schedule => MatchesProject(schedule.ProjectName),
+                Ticket ticket => MatchesProject(ticket.ProjectName) && MatchesViewer(ticket),
+                TeamSchedule schedule => MatchesProject(schedule.ProjectName) && MineFilter.IsChecked == false,
                 _ => false
             };
         }
@@ -502,6 +503,7 @@ namespace Baton
                     {
                         TeamFilter.SelectedIndex = 0;
                     }
+                    RevealFromViewer(ticket, false);
                     if (!ticket.MatchesText(SearchBox.Text?.Trim()))
                     {
                         SearchBox.Text = string.Empty;
@@ -523,6 +525,7 @@ namespace Baton
                     {
                         TeamFilter.SelectedIndex = 0;
                     }
+                    ShowEveryone();
                     if (!MatchesScheduleText(schedule))
                     {
                         SearchBox.Text = string.Empty;

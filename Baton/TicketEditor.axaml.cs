@@ -114,10 +114,11 @@ namespace Baton
             {
                 Roles.IsExpanded = true;
             }
-            Planner.Text = _draft.Planner;
-            Assignee.Text = _draft.Assignee;
-            Reviewer.Text = _draft.Reviewer;
-            Tester.Text = _draft.Tester;
+            var people = _draft.People.Items.Select(person => person.FullName).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+            ShowWorker(Planner, people, _draft.Planner);
+            ShowWorker(Assignee, people, _draft.Assignee);
+            ShowWorker(Reviewer, people, _draft.Reviewer);
+            ShowWorker(Tester, people, _draft.Tester);
             SetPeriod(PlanningStart, PlanningEnd, PlanningStartPicker, PlanningEndPicker, _draft.PlanningStart, _draft.PlanningEnd);
             SetPeriod(DevelopmentStart, DevelopmentEnd, DevelopmentStartPicker, DevelopmentEndPicker, _draft.DevelopmentStart, _draft.DevelopmentEnd);
             SetPeriod(ReviewStart, ReviewEnd, ReviewStartPicker, ReviewEndPicker, _draft.ReviewStart, _draft.ReviewEnd);
@@ -138,12 +139,24 @@ namespace Baton
             TeamDates.ConnectCalendar(endInput, startInput, endPicker);
         }
 
+        // 등록한 사람은 이름이나 아이디의 일부를 입력해 고른다. 등록하지 않은 사람은 이름을 그대로 적는다.
+        private void ShowWorker(AutoCompleteBox input, List<string> people, string worker)
+        {
+            input.ItemsSource = people;
+            input.Text = _draft.People.Describe(worker);
+        }
+
+        private string ReadWorker(AutoCompleteBox input)
+        {
+            return _draft.People.Recognize(input.Text?.Trim() ?? string.Empty);
+        }
+
         private void ReadWorkers()
         {
-            _draft.Planner = ReadText(Planner);
-            _draft.Assignee = ReadText(Assignee);
-            _draft.Reviewer = ReadText(Reviewer);
-            _draft.Tester = ReadText(Tester);
+            _draft.Planner = ReadWorker(Planner);
+            _draft.Assignee = ReadWorker(Assignee);
+            _draft.Reviewer = ReadWorker(Reviewer);
+            _draft.Tester = ReadWorker(Tester);
         }
 
         private void UpdateHandoff(object sender, EventArgs arguments)
