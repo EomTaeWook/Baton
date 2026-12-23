@@ -65,12 +65,12 @@
 
 바통 앱은 Windows x64에서 실행합니다. 프로그램은 `Baton.exe` 하나이며 앱, 서버, MCP와 .NET이 모두 들어 있어 .NET이나 DB를 따로 설치하지 않습니다. 쓰는 방법에 맞는 안내를 따라 하세요.
 
-**받는 곳** (현재 버전 `v1.0.6`)
+**받는 곳** (현재 버전 `v1.0.7`)
 
 | 받을 것 | 받는 곳 |
 | --- | --- |
 | Windows 앱 `Baton.exe` | [GitHub 릴리스](https://github.com/EomTaeWook/Baton/releases/latest) |
-| 리눅스 서버 `trim0917/baton-server:v1.0.6` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
+| 리눅스 서버 `trim0917/baton-server:v1.0.7` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
 | 서버 실행 파일 `docker-compose.yaml` | [GitHub 저장소](https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml) |
 
 앱과 서버는 같은 버전을 써야 합니다. 서버 이미지는 `docker-compose.yaml`이 자동으로 내려받으므로 따로 받지 않아도 됩니다.
@@ -151,7 +151,7 @@
    curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
    ```
 
-   이 파일은 `v1.0.6` 서버를 받습니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. 설치한 바통의 버전은 앱 왼쪽 위 **바통** 옆에 나옵니다.
+   이 파일은 `v1.0.7` 서버를 받습니다. 서버와 앱의 버전이 다르면 접속되지 않을 수 있습니다. 설치한 바통의 버전은 앱 왼쪽 위 **바통** 옆에 나옵니다.
 
 3. Windows에서 쓰던 보드를 이 서버로 옮기려면 **서버를 켜기 전에** [쓰던 보드 옮기기](Docs/Usage.md#쓰던-보드-옮기기)를 먼저 따라 하세요. 서버를 먼저 켜면 빈 보드가 만들어져 쓰던 티켓을 가져오지 않습니다. 새 보드로 시작하면 이 단계를 건너뜁니다.
 4. 서버를 켭니다. 처음에는 바통 서버와 MySQL을 내려받으므로 시간이 걸립니다. Docker 권한 오류가 나오면 `docker` 앞에 `sudo`를 붙이세요.
@@ -292,7 +292,7 @@ pwsh -File Tools/Packaging/Publish-Windows.ps1
 서버 이미지는 저장소 루트에서 만듭니다. 만든 뒤 `docker compose -f Baton.Server/docker-compose.yaml up -d`를 실행하면 Docker Hub의 이미지 대신 이 이미지로 켭니다.
 
 ```sh
-docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.6 .
+docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.7 .
 ```
 
 ## 기술 방향
