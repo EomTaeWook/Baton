@@ -87,7 +87,9 @@
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Button x:Name="ProceedButton" Click="Proceed"/>
             <Button Content="{StaticResource Update.Notes}" Click="OpenNotes"/>
+            <Button Content="{StaticResource App.Licenses}" Click="ShowLicenses"/>
           </StackPanel>
+          <TextBlock x:Name="OpenFailure" TextWrapping="Wrap" Foreground="#AF3140" IsVisible="False"/>
         </StackPanel>
       </Border>
     </ScrollViewer>

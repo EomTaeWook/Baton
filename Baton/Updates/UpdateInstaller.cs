@@ -26,6 +26,38 @@ namespace Baton.Updates
 
         internal static async Task<PreparedUpdate> PrepareAsync(AppRelease release, IProgress<int> progress, CancellationToken cancellationToken)
         {
+            UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Download, $"{ReleaseClient.CurrentVersion} -> {release.Version}");
+            try
+            {
+                return await DownloadAsync(release, progress, cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                var step = UpdateStep.Failed;
+                if (cancellationToken.IsCancellationRequested == true)
+                {
+                    step = UpdateStep.Canceled;
+                }
+                UpdateLog.Write(AppContext.BaseDirectory, step, exception.Message);
+                throw;
+            }
+        }
+
+        // 받은 새 버전을 설치하지 않고 버린다.
+        internal static void Discard(PreparedUpdate update, UpdateStep step, string reason = "")
+        {
+            DeleteDirectory(update.DirectoryPath);
+            UpdateLog.Write(AppContext.BaseDirectory, step, reason);
+        }
+
+        // 앱이나 설치를 맡은 사본의 프로세스 이름인지 확인한다.
+        internal static bool IsUpdateProcess(string processName)
+        {
+            return new[] { Environment.ProcessPath, HelperName }.Any(path => string.Equals(processName, Path.GetFileNameWithoutExtension(path), StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static async Task<PreparedUpdate> DownloadAsync(AppRelease release, IProgress<int> progress, CancellationToken cancellationToken)
+        {
             ThrowIfReadOnly();
             var directory = Directory.CreateTempSubdirectory("Baton-update-").FullName;
             try
@@ -61,9 +93,12 @@ namespace Baton.Updates
         {
             var executablePath = arguments[1];
             var directory = Path.GetDirectoryName(Environment.ProcessPath);
+            var executableDirectory = Path.GetDirectoryName(executablePath);
+            UpdateLog.Write(executableDirectory, UpdateStep.Wait);
             WaitForExit(arguments[0], executablePath, Timeout.InfiniteTimeSpan);
             var backupPath = CreatePath(executablePath, BackupExtension);
             var failure = string.Empty;
+            UpdateLog.Write(executableDirectory, UpdateStep.Replace);
             try
             {
                 Replace(Path.Combine(directory, CandidateName), executablePath, backupPath, arguments[2]);
@@ -72,6 +107,7 @@ namespace Baton.Updates
             {
                 failure = exception.Message;
             }
+            UpdateLog.Write(executableDirectory, UpdateStep.Restart, failure);
             try
             {
                 Launch(executablePath, [FinishOption, ProcessNumber, directory, failure, .. arguments[3..]]);
@@ -83,6 +119,7 @@ namespace Baton.Updates
             }
             // 새 파일을 실행할 수 없으면 이전 버전으로 되돌린다.
             File.Replace(backupPath, executablePath, null);
+            UpdateLog.Write(executableDirectory, UpdateStep.Restart, failure);
             Launch(executablePath, [FinishOption, ProcessNumber, directory, failure, .. arguments[3..]]);
             return 1;
         }
@@ -96,6 +133,14 @@ namespace Baton.Updates
                 return arguments;
             }
             Failure = arguments[3];
+            var step = UpdateStep.Done;
+            if (Failure.Length > 0)
+            {
+                step = UpdateStep.Failed;
+            }
+            UpdateLog.Write(AppContext.BaseDirectory, step, $"{ReleaseClient.CurrentVersion} {Failure}".TrimEnd());
+            // 사본을 켜지 못한 이전 앱이 직접 켰으면 그 앱이 끝나야 한다. 그 전에는 이미 실행 중인 앱이 있는 것으로 보여 창을 열지 않는다.
+            WaitForExit(arguments[1], Environment.ProcessPath, TimeSpan.FromSeconds(30));
             _ = Task.Run(() =>
             {
                 WaitForExit(arguments[1], HelperName, TimeSpan.FromSeconds(30));
@@ -170,7 +215,7 @@ namespace Baton.Updates
             }
         }
 
-        internal static void DeleteDirectory(string directory)
+        private static void DeleteDirectory(string directory)
         {
             Delete(Path.Combine(directory, CandidateName));
             Delete(Path.Combine(directory, HelperName));

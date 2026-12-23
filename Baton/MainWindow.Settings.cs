@@ -73,7 +73,10 @@ namespace Baton
                 ShowUpdate(dialog.Release);
                 if (dialog.Update != null)
                 {
-                    ((App)Application.Current).ExitForUpdate(dialog.Update);
+                    if (((App)Application.Current).ExitForUpdate(dialog.Update) == false)
+                    {
+                        ShowFailure(StringHelper.GetString("Update.ExitRefused"));
+                    }
                     return;
                 }
                 if (dialog.Target != null)

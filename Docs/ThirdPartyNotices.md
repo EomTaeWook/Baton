@@ -1,6 +1,6 @@
 # 외부 구성 요소 고지
 
-바통 자체에는 Baton Source License 1.0(저장소의 `LICENSE`)을 적용한다. 바통에는 아래 외부 구성 요소가 들어 있으며, 각각의 라이선스를 따른다. 릴리스의 `Baton.exe`에는 모두 들어 있고, 리눅스 서버(`Baton.Server.dll`)에는 표에서 서버로 표시한 것만 들어 있다. 패키지에 들어 있던 라이선스와 고지 원문도 릴리스의 `Baton.exe`에 넣으며, 앱 왼쪽 위 **바통 → 라이선스 보기**를 누르면 이 고지 뒤에 이어서 나온다. SQLite는 Windows의 `winsqlite3.dll`과 리눅스의 `libsqlite3.so.0`을 쓰며 바통 프로그램에 넣지 않는다. Docker Hub의 서버 이미지(`trim0917/baton-server`)에는 Microsoft의 .NET 이미지에 있는 Ubuntu 패키지와 SQLite(`libsqlite3-0`)도 들어 있다. 이미지 안의 `/usr/share/dotnet`에 .NET의 라이선스와 고지가, `/usr/share/doc`에 Ubuntu 패키지와 SQLite의 것이 있다. `docker-compose.yaml`이 쓰는 MySQL은 바통에 들어 있지 않다. 서버를 켜는 PC가 Docker Hub의 공식 이미지를 직접 받으며, 그 이미지의 라이선스(GPLv2)를 따른다.
+바통 자체에는 Baton Source License 1.0(저장소의 `LICENSE`)을 적용한다. 바통에는 아래 외부 구성 요소가 들어 있으며, 각각의 라이선스를 따른다. 릴리스의 `Baton.exe`에는 모두 들어 있고, 리눅스 서버(`Baton.Server.dll`)에는 표에서 서버로 표시한 것만 들어 있다. 패키지에 들어 있던 라이선스와 고지 원문도 릴리스의 `Baton.exe`에 넣으며, 앱의 **설정 → 앱 업데이트 → 라이선스 보기**를 누르면 이 고지 뒤에 이어서 나온다. SQLite는 Windows의 `winsqlite3.dll`과 리눅스의 `libsqlite3.so.0`을 쓰며 바통 프로그램에 넣지 않는다. Docker Hub의 서버 이미지(`trim0917/baton-server`)에는 Microsoft의 .NET 이미지에 있는 Ubuntu 패키지와 SQLite(`libsqlite3-0`)도 들어 있다. 이미지 안의 `/usr/share/dotnet`에 .NET의 라이선스와 고지가, `/usr/share/doc`에 Ubuntu 패키지와 SQLite의 것이 있다. `docker-compose.yaml`이 쓰는 MySQL은 바통에 들어 있지 않다. 서버를 켜는 PC가 Docker Hub의 공식 이미지를 직접 받으며, 그 이미지의 라이선스(GPLv2)를 따른다.
 
 | 구성 요소 | 쓰는 곳 | 라이선스와 저작권 |
 | --- | --- | --- |

@@ -44,7 +44,7 @@ namespace Baton
                 Width = Math.Min(Width, screen.WorkingArea.Width / screen.Scaling - 24);
                 Height = Math.Min(Height, screen.WorkingArea.Height / screen.Scaling - 48);
             }
-            VersionItem.Header = StringHelper.Format("App.Version", typeof(MainWindow).Assembly.GetName().Version.ToString(3));
+            AppVersion.Text = StringHelper.Format("App.Version", ReleaseClient.CurrentVersion);
             _store = new(directory, new ConnectionSelection());
             ShowStages(BoardStages.Default);
             ShowViewer();
@@ -96,6 +96,11 @@ namespace Baton
             if (UpdateInstaller.Failure.Length > 0)
             {
                 ShowFailure(StringHelper.Format("Update.Restored", UpdateInstaller.Failure));
+            }
+            var unfinished = UpdateLog.TakeUnfinished(AppContext.BaseDirectory);
+            if (unfinished != null)
+            {
+                ShowFailure(StringHelper.Format("Update.Unfinished", StringHelper.GetString($"Update.Step{unfinished}")));
             }
         }
 
@@ -433,18 +438,6 @@ namespace Baton
             builds.Insert(0, StringHelper.GetString("Filter.AllBuilds"));
             BuildFilter.ItemsSource = builds;
             BuildFilter.SelectedIndex = Math.Max(0, builds.IndexOf(chosen));
-        }
-
-        private void ShowLicenses(object sender, RoutedEventArgs arguments)
-        {
-            try
-            {
-                LicenseText.Open();
-            }
-            catch (Exception exception)
-            {
-                ShowError(exception);
-            }
         }
 
         private void ShowError(Exception exception)

@@ -78,7 +78,7 @@ namespace Baton
                 // 받기를 마치는 순간에 창을 닫았으면 취소한 것이다.
                 if (_cancellation.IsCancellationRequested == true)
                 {
-                    UpdateInstaller.DeleteDirectory(update.DirectoryPath);
+                    UpdateInstaller.Discard(update, UpdateStep.Canceled);
                     return;
                 }
                 Update = update;
@@ -151,13 +151,29 @@ namespace Baton
 
         private void OpenNotes(object sender, RoutedEventArgs arguments)
         {
-            try
+            OpenOutside(() =>
             {
                 using var browser = Process.Start(new ProcessStartInfo(ReleaseClient.PageAddress) { UseShellExecute = true });
+            });
+        }
+
+        private void ShowLicenses(object sender, RoutedEventArgs arguments)
+        {
+            OpenOutside(LicenseText.Open);
+        }
+
+        // 최신 버전 확인과 내려받기가 끝나면 UpdateNotice의 글이 바뀌므로 열지 못한 이유는 따로 보인다.
+        private void OpenOutside(Action open)
+        {
+            OpenFailure.IsVisible = false;
+            try
+            {
+                open();
             }
             catch (Exception exception)
             {
-                ShowFailure(exception.Message);
+                OpenFailure.Text = exception.Message;
+                OpenFailure.IsVisible = true;
             }
         }
     }

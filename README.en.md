@@ -153,7 +153,7 @@ You can also keep the board on a Linux server that is always on. Docker starts t
    curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
    ```
 
-   This file downloads the `v1.0.5` server. If the server and app versions differ, the app may not be able to connect. To see the version of an installed app, click **바통** (Baton) at the top left.
+   This file downloads the `v1.0.5` server. If the server and app versions differ, the app may not be able to connect. The version of an installed app is shown next to **바통** (Baton) at the top left.
 
 3. To move a board you used on Windows to this server, follow [moving your board](Docs/Usage.md#쓰던-보드-옮기기) (Korean) **before you start the server**. If you start the server first, it creates an empty board and does not bring in your tickets. Skip this step for a new board.
 4. Start the server. The first start takes a while because it downloads the Baton server and MySQL. If you get a Docker permission error, put `sudo` before `docker`.
@@ -230,6 +230,7 @@ Baton has no installer, so it does not appear in the Windows list of apps. To re
 | Problem | What to check |
 | --- | --- |
 | There is a new version but no **업데이트** (Update) button. | Check your internet connection and click **업데이트 확인** (Check for updates) in **설정** (Settings) → **앱 업데이트** (App updates). Update version 1.0.1 and earlier by hand. |
+| The version did not change after an update. | Start Baton again and read the reason shown at the top of the window. If it happens again, [update by hand](#update-and-uninstall). |
 | Windows says the file is in use when you overwrite it. | Choose **종료** (Exit) from the Baton icon in the taskbar, and close Codex and Claude Code. |
 | Baton cannot find the data folder. | Connect the drive that contains the data folder and press `F5`. If you moved the folder, choose the new location in **설정** (Settings). |
 | Your tickets are missing. | In **설정** (Settings), check whether **로컬 서버** (Local server) or **원격 서버** (Remote server) is selected. If it is the local server, also check that **작업 폴더** (Data folder) is the folder you used. |
@@ -314,4 +315,4 @@ Baton is source-available software under the [Baton Source License 1.0](LICENSE)
 - Selling, renting or charging for Baton itself, or for modified, repackaged or renamed apps substantially based on it, needs separate written permission from the copyright holder.
 - The sales restriction does not apply to tickets, schedules, screenshots and databases that you enter or export. You are responsible for checking the rights to your data, controlling access to it and backing it up.
 
-The exact terms are in [LICENSE](LICENSE). Third-party components that ship with Baton have their own licenses, listed in the [third-party notices](Docs/ThirdPartyNotices.md). All license texts are inside `Baton.exe`. To read them, click **바통** (Baton) at the top left of the app and choose **라이선스 보기** (View licenses).
+The exact terms are in [LICENSE](LICENSE). Third-party components that ship with Baton have their own licenses, listed in the [third-party notices](Docs/ThirdPartyNotices.md). All license texts are inside `Baton.exe`. To read them, open **설정** (Settings) → **앱 업데이트** (App updates) and click **라이선스 보기** (View licenses).

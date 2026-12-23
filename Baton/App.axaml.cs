@@ -90,16 +90,18 @@ namespace Baton
             }
         }
 
-        // 접속을 받는 동안에도 트레이에 남지 않고 끝낸다. 실행 파일은 서버까지 모두 닫힌 뒤에 바꾼다.
-        internal void ExitForUpdate(PreparedUpdate update)
+        // 접속을 받는 동안에도 트레이에 남지 않고 끝낸다. 실행 파일은 서버까지 모두 닫힌 뒤에 바꾼다. 끝낼 수 없으면 받은 파일을 버리고 false를 돌려준다.
+        internal bool ExitForUpdate(PreparedUpdate update)
         {
+            UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Exit);
             Update = update;
             if (_desktop.TryShutdown() == true)
             {
-                return;
+                return true;
             }
             Update = null;
-            UpdateInstaller.DeleteDirectory(update.DirectoryPath);
+            UpdateInstaller.Discard(update, UpdateStep.Failed, $"Shutdown refused. Windows: {string.Join(", ", _desktop.Windows.Select(window => window.GetType().Name))}");
+            return false;
         }
 
         private void StopServers()

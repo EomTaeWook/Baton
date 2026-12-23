@@ -182,20 +182,13 @@
   <Grid RowDefinitions="Auto,Auto,Auto,*">
     <Border Background="White" Padding="20,11" BorderBrush="#DFE4ED" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
-        <Button x:Name="AboutButton" Padding="0" Background="Transparent" BorderThickness="0" Foreground="#192239" AutomationProperties.Name="{StaticResource App.About}" ToolTip.Tip="{StaticResource App.About}">
-          <Button.Flyout>
-            <MenuFlyout Placement="BottomEdgeAlignedLeft">
-              <MenuItem x:Name="VersionItem" IsEnabled="False"/>
-              <MenuItem Header="{StaticResource App.Licenses}" Click="ShowLicenses"/>
-            </MenuFlyout>
-          </Button.Flyout>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Border Background="#5145CD" Width="36" Height="36" CornerRadius="10">
-              <PathIcon Width="21" Height="21" Foreground="White" Data="M 1 2 H 9 V 4 H 3 V 18 H 17 V 12 H 19 V 20 H 1 Z M 5 10 L 6.6 8.4 L 10 11.8 L 19 2.8 L 20.6 4.4 L 10 15 Z"/>
-            </Border>
-            <TextBlock Text="{StaticResource App.Name}" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"/>
-          </StackPanel>
-        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Border Background="#5145CD" Width="36" Height="36" CornerRadius="10">
+            <PathIcon Width="21" Height="21" Foreground="White" Data="M 1 2 H 9 V 4 H 3 V 18 H 17 V 12 H 19 V 20 H 1 Z M 5 10 L 6.6 8.4 L 10 11.8 L 19 2.8 L 20.6 4.4 L 10 15 Z"/>
+          </Border>
+          <TextBlock Text="{StaticResource App.Name}" FontSize="21" FontWeight="Bold" Foreground="#192239" VerticalAlignment="Center"/>
+          <TextBlock x:Name="AppVersion" Classes="caption" VerticalAlignment="Center" Margin="0,5,0,0"/>
+        </StackPanel>
         <Border Grid.Column="1" x:Name="ModeBar" Background="#E5E9F1" CornerRadius="9" Padding="3" Margin="16,0,0,0">
           <StackPanel Orientation="Horizontal" Spacing="2">
             <Button Classes="mode chosen" x:Name="ListMode" Click="ShowList">
