@@ -2512,5 +2512,11 @@
     "Name": "Update.StepRestart",
     "Kor": "\uB2E4\uC2DC \uCF1C\uAE30",
     "Eng": "Starting Baton again"
+  },
+  {
+    "Id": 451,
+    "Name": "App.StillClosing",
+    "Kor": "\uC774\uC804 \uBC14\uD1B5\uC774 \uC544\uC9C1 \uB05D\uB098\uC9C0 \uC54A\uC544 \uCC3D\uC744 \uC5F4\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uC7A0\uC2DC \uB4A4 \uBC14\uD1B5\uC744 \uB2E4\uC2DC \uC2E4\uD589\uD558\uC138\uC694. \uACC4\uC18D \uC5F4\uB9AC\uC9C0 \uC54A\uC73C\uBA74 PC\uB97C \uB2E4\uC2DC \uC2DC\uC791\uD558\uC138\uC694.",
+    "Eng": "The previous Baton has not finished closing, so the window could not open. Start Baton again in a moment. If it still does not open, restart your PC."
   }
 ]

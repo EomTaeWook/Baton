@@ -9,22 +9,29 @@ namespace Baton
 {
     public partial class MainWindow
     {
+        // 최신 버전을 확인하기 전에 차례로 기다리는 시간이다.
+        private static readonly TimeSpan[] CheckDelays = [TimeSpan.Zero, TimeSpan.FromSeconds(10), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10)];
         private AppRelease _release;
 
-        // 새 버전이 있으면 상단에 업데이트 단추를 보인다. 확인하지 못해도 보드는 쓸 수 있으므로 알리지 않는다. 이유는 설정에서 다시 확인하면 나온다.
+        // 새 버전이 있으면 상단에 업데이트 단추를 보인다. 확인하지 못하면 잠시 뒤 다시 확인한다. 그래도 보드는 쓸 수 있으므로 알리지 않는다. 이유는 설정에서 다시 확인하면 나온다.
         private async void CheckForUpdate(object sender, EventArgs arguments)
         {
             if (UpdateInstaller.IsSupported == false)
             {
                 return;
             }
-            try
+            foreach (var delay in CheckDelays)
             {
-                ShowUpdate(await ReleaseClient.FindLatestAsync(CancellationToken.None));
-            }
-            catch (Exception)
-            {
-                return;
+                await Task.Delay(delay);
+                try
+                {
+                    ShowUpdate(await ReleaseClient.FindLatestAsync(CancellationToken.None));
+                    return;
+                }
+                catch (Exception)
+                {
+                    // 다음 차례에 다시 확인한다.
+                }
             }
         }
 

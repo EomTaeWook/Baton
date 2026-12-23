@@ -163,6 +163,20 @@ namespace Baton.Updates
             IsRestarted = false;
         }
 
+        // 파일은 바꿨지만 창을 열지 못했다고 바로 알릴 때 부른다. 다음에 켤 때 업데이트를 마치지 못했다고 다시 알리지 않는다.
+        internal static void SkipNotice()
+        {
+            if (IsRestarted == false)
+            {
+                return;
+            }
+            if (Failure.Length > 0)
+            {
+                return;
+            }
+            UpdateLog.Write(AppContext.BaseDirectory, UpdateStep.Reported, ReleaseClient.CurrentVersion.ToString());
+        }
+
         // 앱을 끄기 전에 실행 파일을 바꿀 수 있는 폴더인지 확인한다.
         private static void ThrowIfReadOnly()
         {
