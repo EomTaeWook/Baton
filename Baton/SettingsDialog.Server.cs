@@ -15,7 +15,7 @@ namespace Baton
         private ConnectionSelection _savedServer;
         private bool _busy;
         private bool _useSavedKey;
-        // 새로 고른 작업 폴더에 원격 서버 설정이 저장되어 있다.
+        // 작업 폴더에 원격 서버 설정이 저장되어 있다. 로컬 서버로 연결하면 그 설정을 지우므로 먼저 알린다.
         private bool _folderHasServer;
         // 작업 폴더에 저장된 접속 설정을 읽지 못한 이유다. 로컬 서버로 연결하면 그 설정을 지우므로 먼저 알린다.
         private string _savedServerFailure = string.Empty;
@@ -52,6 +52,7 @@ namespace Baton
             ToolTip.SetTip(CurrentServer, CurrentServer.Text);
             RemotePort.Text = ConnectionSelection.DefaultPort.ToString(CultureInfo.InvariantCulture);
             var saved = ReadCurrentServer();
+            _folderHasServer = saved.IsRemote;
             if (saved.IsRemote == true)
             {
                 ShowSavedServer(saved);
@@ -133,6 +134,7 @@ namespace Baton
             }
             // 연결 검사도 보드를 읽으므로 빈 폴더에는 새 보드가 생긴다. 새로 고른 폴더는 연결할 때만 연다.
             InspectButton.IsEnabled = IsFolderChanged == false;
+            SavedServerWarning.IsVisible = _folderHasServer;
             if (_savedServerFailure.Length > 0)
             {
                 ShowServerFailure(_savedServerFailure);
@@ -144,7 +146,6 @@ namespace Baton
                 return;
             }
             ServerNotice.Text = StringHelper.GetString("Server.WorkspaceChanged");
-            SavedServerWarning.IsVisible = _folderHasServer;
         }
 
         // 원격 서버를 고르면 작업 폴더가 화면에 없으므로 어느 폴더를 바꾸는지 알린다.
