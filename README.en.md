@@ -66,12 +66,12 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 
 The Baton app runs on Windows x64. It is a single `Baton.exe` that contains the app, the server, MCP and .NET, so you do not need to install .NET or a database. Follow the guide for the way you want to use it.
 
-**Downloads** (current version `v1.0.3`)
+**Downloads** (current version `v1.0.4`)
 
 | What | Where |
 | --- | --- |
 | Windows app `Baton.exe` | [GitHub Releases](https://github.com/EomTaeWook/Baton/releases/latest) |
-| Linux server `trim0917/baton-server:v1.0.3` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
+| Linux server `trim0917/baton-server:v1.0.4` | [Docker Hub](https://hub.docker.com/r/trim0917/baton-server) |
 | Server setup file `docker-compose.yaml` | [GitHub repository](https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml) |
 
 The app and the server must be the same version. `docker-compose.yaml` downloads the server image for you, so you do not need to get it separately.
@@ -152,7 +152,7 @@ You can also keep the board on a Linux server that is always on. Docker starts t
    curl -fLO https://raw.githubusercontent.com/EomTaeWook/Baton/main/Baton.Server/docker-compose.yaml
    ```
 
-   This file downloads the `v1.0.3` server. If the server and app versions differ, the app may not be able to connect. To see the version of an installed app, click **바통** (Baton) at the top left.
+   This file downloads the `v1.0.4` server. If the server and app versions differ, the app may not be able to connect. To see the version of an installed app, click **바통** (Baton) at the top left.
 
 3. To move a board you used on Windows to this server, follow [moving your board](Docs/Usage.md#쓰던-보드-옮기기) (Korean) **before you start the server**. If you start the server first, it creates an empty board and does not bring in your tickets. Skip this step for a new board.
 4. Start the server. The first start takes a while because it downloads the Baton server and MySQL. If you get a Docker permission error, put `sudo` before `docker`.
@@ -291,7 +291,7 @@ pwsh -File Tools/Packaging/Publish-Windows.ps1
 Build the server image at the root of the repository. If you then run `docker compose -f Baton.Server/docker-compose.yaml up -d`, it uses this image instead of the one on Docker Hub.
 
 ```sh
-docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.3 .
+docker build -f Baton.Server/Dockerfile -t trim0917/baton-server:v1.0.4 .
 ```
 
 ## Technology

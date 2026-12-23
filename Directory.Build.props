@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
     <!-- 앱, MCP, 서버가 함께 쓰는 릴리스 버전이다. 태그는 v를 붙인 같은 버전이다. -->
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
   </PropertyGroup>
 </Project>
