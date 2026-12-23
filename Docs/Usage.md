@@ -154,7 +154,7 @@ docker compose -p baton start server
 
 ```sh
 docker compose down
-docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro trim0917/baton-server:v1.0.4 -C /from -cf - . > mysql-volume.tar
+docker run --rm -u root --entrypoint tar -v baton_mysql:/from:ro trim0917/baton-server:v1.0.5 -C /from -cf - . > mysql-volume.tar
 ```
 
 사본이 만들어졌는지 확인한 뒤 고장 난 자료를 지우고 새 MySQL을 켠다. 이어서 [백업과 복원](#백업과-복원)의 되돌리는 명령을 실행한다. 접속 키는 그대로 남아 있으므로 `settings.tar`를 넣는 줄은 뺀다.
