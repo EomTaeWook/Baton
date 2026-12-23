@@ -123,6 +123,8 @@ namespace Baton
             LocalSettings.IsVisible = RemoteSettings.IsVisible == false;
             ServerNotice.Foreground = Brush.Parse("#4134B0");
             ServerNotice.Text = string.Empty;
+            // 연결 검사나 폴더 선택의 결과가 안내를 바꿔도 남도록 삭제 경고는 따로 보인다.
+            SavedServerWarning.IsVisible = false;
             InspectButton.IsEnabled = true;
             if (RemoteSettings.IsVisible == true)
             {
@@ -133,7 +135,8 @@ namespace Baton
             InspectButton.IsEnabled = IsFolderChanged == false;
             if (_savedServerFailure.Length > 0)
             {
-                ShowServerFailure($"{_savedServerFailure}\n{StringHelper.GetString("Server.SavedServerRemoved")}");
+                ShowServerFailure(_savedServerFailure);
+                SavedServerWarning.IsVisible = true;
                 return;
             }
             if (IsFolderChanged == false)
@@ -141,10 +144,7 @@ namespace Baton
                 return;
             }
             ServerNotice.Text = StringHelper.GetString("Server.WorkspaceChanged");
-            if (_folderHasServer == true)
-            {
-                ServerNotice.Text = $"{StringHelper.GetString("Server.SavedServerRemoved")}\n{ServerNotice.Text}";
-            }
+            SavedServerWarning.IsVisible = _folderHasServer;
         }
 
         // 원격 서버를 고르면 작업 폴더가 화면에 없으므로 어느 폴더를 바꾸는지 알린다.

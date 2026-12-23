@@ -93,9 +93,12 @@
     </ScrollViewer>
     <Border Grid.Row="2" BorderBrush="#DFE4ED" BorderThickness="0,1,0,0" Padding="24,14">
       <StackPanel Spacing="10">
-        <ScrollViewer x:Name="ServerNoticeArea" MaxHeight="84" HorizontalScrollBarVisibility="Disabled">
-          <TextBlock x:Name="ServerNotice" TextWrapping="Wrap" Foreground="#4134B0"/>
-        </ScrollViewer>
+        <StackPanel x:Name="ServerNoticeArea" Spacing="4">
+          <ScrollViewer MaxHeight="84" HorizontalScrollBarVisibility="Disabled">
+            <TextBlock x:Name="ServerNotice" TextWrapping="Wrap" Foreground="#4134B0"/>
+          </ScrollViewer>
+          <TextBlock x:Name="SavedServerWarning" Text="{StaticResource Server.SavedServerRemoved}" TextWrapping="Wrap" Foreground="#AF3140" IsVisible="False"/>
+        </StackPanel>
         <Grid ColumnDefinitions="Auto,*">
           <Button x:Name="InspectButton" Content="{StaticResource Server.Inspect}" Click="InspectServer"/>
           <Button x:Name="ResetButton" Content="{StaticResource Stage.Reset}" Click="ResetStages"/>
