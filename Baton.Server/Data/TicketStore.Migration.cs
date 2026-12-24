@@ -123,18 +123,18 @@ namespace Baton.Server.Data
                         throw new IOException("이관할 SQLite 원본이 없습니다. 작업 폴더와 DB 설정을 확인하세요.");
                     }
                 }
-                var (tickets, schedules, projects, stages, people, teams) = LoadBoardData(errors);
+                var (tickets, schedules, projects, stages, people, teams, milestones) = LoadBoardData(errors);
                 if (errors.Count > 0)
                 {
                     throw new IOException("이관을 중단했습니다. " + errors[0]);
                 }
                 if (target.Selection.IsMySql)
                 {
-                    target.ImportMySql(tickets, schedules, projects, stages, people, teams);
+                    target.ImportMySql(tickets, schedules, projects, stages, people, teams, milestones);
                 }
                 else
                 {
-                    target.ImportLocal(tickets, schedules, projects, stages, people, teams);
+                    target.ImportLocal(tickets, schedules, projects, stages, people, teams, milestones);
                 }
                 try
                 {
@@ -145,6 +145,8 @@ namespace Baton.Server.Data
                     VerifyRows(StageRows(stages), StageRows(copied.Stages));
                     VerifyRows(PersonRows(people), PersonRows(copied.People));
                     VerifyRows(TeamRows(teams), TeamRows(copied.Teams));
+                    VerifyRows(MilestoneRows(milestones), MilestoneRows(copied.Milestones));
+                    VerifyRows(MilestoneLinkRows(tickets), MilestoneLinkRows(copied.Tickets));
                     if (errors.Count > 0)
                     {
                         throw new IOException("대상 첨부를 확인하지 못했습니다. " + errors[0]);
@@ -181,7 +183,7 @@ namespace Baton.Server.Data
             using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
             if (hasBoard == false)
             {
-                target.ImportMySql(new(), new(), new(), BoardStages.Default, BoardPeople.Empty, BoardTeams.Empty);
+                target.ImportMySql(new(), new(), new(), BoardStages.Default, BoardPeople.Empty, BoardTeams.Empty, BoardMilestones.Empty);
             }
             target.Selection.Save(DirectoryPath);
         }
@@ -206,7 +208,7 @@ namespace Baton.Server.Data
             }
         }
 
-        private void ImportLocal(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages, BoardPeople people, BoardTeams teams)
+        private void ImportLocal(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages, BoardPeople people, BoardTeams teams, BoardMilestones milestones)
         {
             WithDatabase(false, database =>
             {
@@ -246,6 +248,16 @@ namespace Baton.Server.Data
                 {
                     InsertTeam(database, team);
                 }
+                Execute(database, CreateMilestones);
+                Execute(database, CreateMilestoneTickets);
+                foreach (var row in MilestoneRows(milestones))
+                {
+                    Execute(database, $"INSERT INTO Milestones ({MilestoneColumns}) VALUES (?, ?, ?, ?, ?, ?)", row);
+                }
+                foreach (var row in MilestoneLinkRows(tickets))
+                {
+                    Execute(database, $"INSERT INTO MilestoneTickets ({MilestoneLinkColumns}) VALUES (?, ?)", row);
+                }
                 Directory.CreateDirectory(_attachments);
                 BoardRows.RejectLink(_attachments);
                 foreach (var path in tickets.SelectMany(ticket => ticket.Before.Concat(ticket.After)).Distinct())
@@ -265,7 +277,7 @@ namespace Baton.Server.Data
             });
         }
 
-        private void ImportMySql(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages, BoardPeople people, BoardTeams teams)
+        private void ImportMySql(List<Ticket> tickets, List<TeamSchedule> schedules, List<BoardProject> projects, BoardStages stages, BoardPeople people, BoardTeams teams, BoardMilestones milestones)
         {
             UseMySql(connection =>
             {
@@ -278,6 +290,8 @@ namespace Baton.Server.Data
                 var stageTable = "WorkboardStages_" + suffix;
                 var personTable = "WorkboardPeople_" + suffix;
                 var teamTable = "WorkboardTeams_" + suffix;
+                var milestoneTable = "WorkboardMilestones_" + suffix;
+                var milestoneTicketTable = "WorkboardMilestoneTickets_" + suffix;
                 var textFields = string.Join(", ", TicketColumns.Skip(1).Select(column => column + " LONGTEXT NOT NULL"));
                 List<string> created = new();
                 try
@@ -289,6 +303,8 @@ namespace Baton.Server.Data
                     CreateTable(stageTable, MySqlStageFields);
                     CreateTable(personTable, MySqlPersonFields);
                     CreateTable(teamTable, MySqlTeamFields);
+                    CreateTable(milestoneTable, MySqlMilestoneFields);
+                    CreateTable(milestoneTicketTable, MySqlMilestoneTicketFields);
                     using (var transaction = connection.BeginTransaction())
                     {
                         foreach (var row in ProjectRows(projects))
@@ -320,11 +336,19 @@ namespace Baton.Server.Data
                         {
                             InsertRow(transaction, teamTable, TeamColumns, row);
                         }
+                        foreach (var row in MilestoneRows(milestones))
+                        {
+                            InsertRow(transaction, milestoneTable, MilestoneColumns, row);
+                        }
+                        foreach (var row in MilestoneLinkRows(tickets))
+                        {
+                            InsertRow(transaction, milestoneTicketTable, MilestoneLinkColumns, row);
+                        }
                         VerifyRows(tickets.Select(ticket => ticket.OriginalValues), Query(transaction, $"SELECT {Columns} FROM {ticketTable} ORDER BY Number DESC"));
                         VerifyRows(schedules.Select(schedule => schedule.OriginalValues), Query(transaction, $"SELECT {ScheduleColumns} FROM {scheduleTable} ORDER BY StartDate, Number"));
                         transaction.Commit();
                     }
-                    using MySqlCommand publish = new($"RENAME TABLE {projectTable} TO WorkboardProjects, {ticketTable} TO WorkboardTickets, {scheduleTable} TO WorkboardSchedules, {attachmentTable} TO WorkboardAttachments, {stageTable} TO WorkboardStages, {personTable} TO WorkboardPeople, {teamTable} TO WorkboardTeams", connection);
+                    using MySqlCommand publish = new($"RENAME TABLE {projectTable} TO WorkboardProjects, {ticketTable} TO WorkboardTickets, {scheduleTable} TO WorkboardSchedules, {attachmentTable} TO WorkboardAttachments, {stageTable} TO WorkboardStages, {personTable} TO WorkboardPeople, {teamTable} TO WorkboardTeams, {milestoneTable} TO WorkboardMilestones, {milestoneTicketTable} TO WorkboardMilestoneTickets", connection);
                     publish.ExecuteNonQuery();
                 }
                 catch (Exception failure)

@@ -33,16 +33,20 @@
           <TextBox x:Name="IssueTitle" PlaceholderText="{StaticResource Ticket.TitlePlaceholder}" FontSize="17"/>
         </StackPanel>
         <local:TeamDates x:Name="Assignment"/>
-        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <Grid ColumnDefinitions="1.6*,*,1.2*,1.2*" ColumnSpacing="12">
           <StackPanel Spacing="6">
+            <TextBlock Text="{StaticResource Milestone.Label}" Classes="section"/>
+            <ComboBox x:Name="Milestone" AutomationProperties.Name="{StaticResource Milestone.Label}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
             <TextBlock Text="{StaticResource Ticket.Priority}" Classes="section"/>
             <ComboBox x:Name="Priority"/>
           </StackPanel>
-          <StackPanel Grid.Column="1" Spacing="6">
+          <StackPanel Grid.Column="2" Spacing="6">
             <TextBlock Text="{StaticResource Ticket.FoundBuild}" Classes="section"/>
             <TextBox x:Name="FoundBuild" PlaceholderText="{StaticResource Ticket.FoundBuildPlaceholder}"/>
           </StackPanel>
-          <StackPanel Grid.Column="2" Spacing="6">
+          <StackPanel Grid.Column="3" Spacing="6">
             <TextBlock Text="{StaticResource Ticket.FixedBuild}" Classes="section"/>
             <TextBox x:Name="FixedBuild" PlaceholderText="{StaticResource Ticket.FixedBuildPlaceholder}"/>
           </StackPanel>

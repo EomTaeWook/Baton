@@ -2,7 +2,7 @@
 
 [제품 소개](../README.md) · [사용법](Usage.md) · [화면 문구 바꾸기](StringData.md)
 
-Codex와 Claude Code에 바통 MCP 서버를 등록하면 대화에서 티켓과 팀 일정을 읽고 수정할 수 있다. 전송 방식은 STDIO다. 두 도구가 필요할 때 서버를 시작하므로 미리 실행해 둘 필요가 없다.
+Codex와 Claude Code에 바통 MCP 서버를 등록하면 대화에서 티켓과 마일스톤, 팀 일정을 읽고 수정할 수 있다. 전송 방식은 STDIO다. 두 도구가 필요할 때 서버를 시작하므로 미리 실행해 둘 필요가 없다.
 
 ## 등록하기
 
@@ -50,20 +50,25 @@ claude mcp get baton
 
 앱을 [업데이트](Usage.md#업데이트)하면 그 전에 켜진 MCP는 더는 티켓과 일정을 다루지 않고 다시 시작하라고 안내한다. Codex나 Claude Code를 다시 시작하면 새 버전으로 연결된다. 등록은 바꾸지 않아도 된다.
 
-먼저 `list_projects`로 등록 정보를 확인한다. `project`에는 등록명 또는 현재 작업 폴더의 절대경로를 전달한다. 하위 폴더는 가장 가까운 등록 상위 폴더로 연결된다. 다른 PC에서 경로가 다르면 프로젝트 이름을 사용한다. `list_tickets`와 `list_schedules`는 `project`를 생략하면 전체를 조회한다. 개별 티켓과 캡처 조회, 생성과 변경에는 `project`가 필수다. 번호와 프로젝트가 다르면 처리하지 않는다. 이 구분은 실수 방지용이며 서버에 접근하는 사용자는 등록된 모든 프로젝트를 지정할 수 있다.
+먼저 `list_projects`로 등록 정보를 확인한다. `project`에는 등록명 또는 현재 작업 폴더의 절대경로를 전달한다. 하위 폴더는 가장 가까운 등록 상위 폴더로 연결된다. 다른 PC에서 경로가 다르면 프로젝트 이름을 사용한다. `list_tickets`와 `list_milestones`, `list_schedules`는 `project`를 생략하면 전체를 조회한다. 개별 티켓과 캡처 조회, 생성과 변경에는 `project`가 필수다. 번호와 프로젝트가 다르면 처리하지 않는다. 이 구분은 실수 방지용이며 서버에 접근하는 사용자는 등록된 모든 프로젝트를 지정할 수 있다.
 
 | 도구 | 사용 방법 |
 | --- | --- |
 | `list_projects` | 등록된 프로젝트의 이름과 폴더, 등록된 사람의 이름과 고유 아이디, [팀과 멤버](Usage.md#팀과-멤버)를 조회한다. 등록은 화면 앱에서 한다. |
-| `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. [보드 단계](Usage.md#보드-단계-바꾸기)를 바꾼 보드에서는 상태값마다 화면에 보이는 이름도 받는다. |
+| `list_tickets` | 전체 목록을 보거나 `query`, `status`, `priority`, `milestone`, `team`, `assignee`(개발자), `participant`(모든 참여자), `currentAssignee`(현재 담당자), `startDate`, `dueDate`, `build`로 검색한다. 마일스톤, 팀과 날짜는 일치하는 값만 찾는다. 빈 문자열은 미지정이다. [보드 단계](Usage.md#보드-단계-바꾸기)를 바꾼 보드에서는 상태값마다 화면에 보이는 이름도 받는다. |
 | `get_ticket` | `id`에 `QA-002` 같은 번호를 전달한다. 작업 카드 전문, 캡처 수, 다음 상태와 현재 `revision`을 받는다. |
 | `get_screenshot` | `id`, `stage`(수정 전 `before`, 수정 후 `after`), `index`(첫 장은 1)로 해당 티켓의 캡처 한 장을 읽는다. |
-| `create_ticket` | `title`과 함께 `actual`, `steps`, `expected`, `workNotes`, `foundBuild`, `priority`, `team`, `assignee`, `startDate`, `dueDate`를 지정할 수 있다. 새 티켓은 미처리로 등록한다. |
+| `create_ticket` | `title`과 함께 `actual`, `steps`, `expected`, `workNotes`, `foundBuild`, `priority`, `milestone`, `team`, `assignee`, `startDate`, `dueDate`를 지정할 수 있다. 새 티켓은 미처리로 등록한다. |
 | `update_ticket` | `id`와 `revision`에 변경할 항목만 추가한다. 발행 항목 외에 `status`, `fix`, `fixedBuild`, `review`도 바꿀 수 있다. |
 | `request_review` | 수정 완료 상태에서 `id`와 `revision`을 전달하면 재검수로 넘어간다. `fix`, `fixedBuild`를 함께 기록할 수 있다. 외부 알림은 보내지 않는다. |
+| `list_milestones` | [마일스톤](Usage.md#마일스톤)의 번호, 목표일, 설명, 넣은 티켓과 종료한 티켓의 수, 현재 `revision`을 조회한다. 안의 티켓은 `list_tickets`에 `milestone`을 지정해 본다. |
+| `create_milestone` | `name`을 지정한다. `dueDate`, `description`은 선택이다. |
+| `update_milestone` | `number`와 `revision`에 바꿀 항목만 추가한다. `state`는 `진행 중`이나 `완료`다. 삭제는 앱에서만 지원한다. |
 | `list_schedules` | 선택한 `team`의 독립 일정과 티켓 전체 기간, 단계별 담당자와 일정을 조회한다. 생략하면 모든 팀을 조회한다. 날짜가 없는 티켓도 필요하면 `list_tickets`를 함께 쓴다. |
 | `create_schedule` | `team`, `title`, `startDate`를 지정한다. `endDate`, `notes`는 선택이다. |
 | `update_schedule` | 독립 일정의 `number`, `revision`과 바꿀 항목을 지정한다. `endDate`에 빈 문자열을 주면 당일 일정이 된다. 삭제는 앱에서만 지원한다. |
+
+티켓을 마일스톤에 넣으려면 `create_ticket`이나 `update_ticket`의 `milestone`에 그 프로젝트의 마일스톤 이름을 적는다. 빈 문자열이면 뺀다. 없는 이름이면 저장하지 않는다.
 
 `create_ticket`과 `update_ticket`에서 `planner`, `assignee`, `reviewer`, `tester`로 역할을 지정한다. 이름이나 `@고유아이디`를 쓴다. 이름이 같은 사람이 여럿이면 저장하지 않고 후보를 알려 주므로 아이디로 다시 지정한다. `유진 @yujin`처럼 함께 적으면 이름과 아이디가 맞아야 저장한다. 등록된 사람과 아이디는 `list_projects`에서 확인하며, 등록은 앱에서만 한다. 각 단계의 날짜는 `planningStart`·`planningEnd`, `developmentStart`·`developmentEnd`, `reviewStart`·`reviewEnd`, `qaStart`·`qaEnd`로 기록한다. 날짜는 `yyyy-MM-dd` 형식이며 빈 문자열로 비울 수 있다.
 

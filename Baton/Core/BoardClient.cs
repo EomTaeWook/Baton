@@ -13,6 +13,7 @@ namespace Baton.Core
         private bool _disposed;
         private ServerState _state = new();
         private string _attachments = string.Empty;
+        private bool _supportsMilestones;
 
         internal string WorkspacePath { get; }
         internal ConnectionSelection Connection { get; }
@@ -93,7 +94,7 @@ namespace Baton.Core
             return $"{Connection.Label} · MySQL";
         }
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams, BoardMilestones Milestones) LoadBoardData(List<string> errors)
         {
             // DB를 읽지 못해도 화면에 현재 저장소를 표시할 수 있도록 상태를 먼저 확인한다.
             ApplyState(ReadStatus());
@@ -104,24 +105,36 @@ namespace Baton.Core
             var projects = response.Projects.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
             var stages = BoardStages.Read(response.Stages);
             var people = BoardPeople.Read(response.People);
+            var milestones = BoardMilestones.Read(response.Milestones);
             var tickets = response.Tickets.Select(row => BoardRows.ReadTicket(row, GetImagePath)).ToList();
             foreach (var ticket in tickets)
             {
                 ticket.Stages = stages;
                 ticket.People = people;
+                ticket.Milestone = milestones.Find(response.TicketMilestones.GetValueOrDefault(ticket.Number));
+                ticket.OriginalMilestone = ticket.Milestone;
                 ticket.ProjectDirectory = projects.Find(project => project.Name == ticket.ProjectName)?.DirectoryPath ?? string.Empty;
                 DownloadAttachments(ticket, response.Digests, true, errors);
             }
-            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages, people, BoardTeams.Read(response.Teams));
+            return (tickets, response.Schedules.Select(BoardRows.ReadSchedule).ToList(), projects, stages, people, BoardTeams.Read(response.Teams), milestones);
         }
 
         internal void Save(Ticket ticket)
         {
             VerifyConnection();
+            if (ticket.IsMilestoneChanged == true)
+            {
+                CheckMilestoneSupport();
+            }
             var draft = ticket.Copy();
             draft.Before = UploadAttachments(ticket.Before);
             draft.After = UploadAttachments(ticket.After);
-            var response = Write(BoardRows.CreateSaveRequest(BoardRows.GetValues(draft), ticket.OriginalValues));
+            var request = BoardRows.CreateSaveRequest(BoardRows.GetValues(draft), ticket.OriginalValues);
+            if (ticket.IsMilestoneChanged == true)
+            {
+                request.Milestone = ticket.Milestone?.Values[0] ?? string.Empty;
+            }
+            var response = Write(request);
             var saved = ReadSaved(() => BoardRows.ReadTicket(response.Values, GetImagePath));
             ticket.ProjectDirectory = response.DirectoryPath;
             ticket.Number = saved.Number;
@@ -134,6 +147,7 @@ namespace Baton.Core
             ticket.Before = saved.Before;
             ticket.After = saved.After;
             ticket.OriginalValues = saved.OriginalValues;
+            ticket.OriginalMilestone = ticket.Milestone;
             try
             {
                 DownloadAttachments(ticket, response.Digests, false, new());
@@ -200,10 +214,38 @@ namespace Baton.Core
             return ReadSaved(() => new TeamSnapshot { Teams = BoardTeams.Read(response.Teams), People = BoardPeople.Read(response.People), UsedNames = response.Values });
         }
 
-        // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다.
+        // original은 고칠 마일스톤이고, 없으면 새로 만든다. milestone이 없으면 지우고 null을 돌려준다.
+        // 티켓은 넣거나 뺀 것의 번호만 보낸다. 전체를 보내면 그사이 다른 곳에서 넣은 티켓이 빠진다.
+        internal BoardMilestone SaveMilestone(BoardMilestone milestone, BoardMilestone original, int[] addedTickets, int[] removedTickets)
+        {
+            VerifyConnection();
+            CheckMilestoneSupport();
+            var response = Write(new() { Operation = ServerOperation.SaveMilestone, Values = milestone?.Values ?? [], OriginalValues = original?.Values ?? [], AddedTickets = addedTickets, RemovedTickets = removedTickets });
+            if (milestone == null)
+            {
+                return null;
+            }
+            return ReadSaved(() => BoardMilestone.Read(response.Values));
+        }
+
+        // 이전 버전의 서버는 티켓의 마일스톤을 말없이 버린다. 저장된 것처럼 보이지 않게 먼저 거부한다.
+        private void CheckMilestoneSupport()
+        {
+            if (_supportsMilestones == true)
+            {
+                return;
+            }
+            if (Connection.IsRemote == true)
+            {
+                throw new FormatException("원격 서버가 마일스톤을 지원하지 않는 이전 버전입니다. 서버를 업데이트하세요.");
+            }
+            throw new FormatException("이전 버전의 바통이 이 폴더를 열고 있어 마일스톤을 저장할 수 없습니다. 이전 버전을 모두 끄고 F5로 새로 고치세요.");
+        }
+
+        // 유휴 상태에서 끊긴 연결을 저장 전에 찾아 다시 연결한다. 다시 연결한 서버는 버전이 다를 수 있다.
         private void VerifyConnection()
         {
-            ReadStatus();
+            _supportsMilestones = ReadStatus().SupportsMilestones;
         }
 
         private ServerResponse Write(ServerRequest request)

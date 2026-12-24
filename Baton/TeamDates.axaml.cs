@@ -15,6 +15,7 @@ namespace Baton
 
         // 팀을 고르거나 이름을 입력할 때마다 발생한다.
         internal event Action TeamChanged;
+        internal event Action ProjectChanged;
 
         internal string ProjectName => ProjectInput.SelectedItem as string ?? string.Empty;
         internal string Team => TeamInput.Text?.Trim() ?? string.Empty;
@@ -56,6 +57,7 @@ namespace Baton
                 {
                     notice.Text = string.Empty;
                 }
+                ProjectChanged?.Invoke();
             };
             TeamInput.ItemsSource = teams;
             TeamInput.Text = team;

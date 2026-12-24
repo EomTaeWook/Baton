@@ -12,6 +12,9 @@ namespace Baton
         private readonly BoardClient _store;
         private readonly Ticket _draft;
         private readonly BoardTeams _boardTeams = BoardTeams.Empty;
+        private readonly BoardMilestones _milestones = BoardMilestones.Empty;
+        // 고른 프로젝트의 마일스톤이다. 화면의 첫 항목은 마일스톤 없음이다.
+        private List<BoardMilestone> _milestoneChoices = new();
         private readonly List<string> _choices = new();
         private bool _saving;
 
@@ -20,11 +23,12 @@ namespace Baton
             InitializeComponent();
         }
 
-        internal TicketEditor(BoardClient store, Ticket draft, bool advance, string[] teams, BoardTeams boardTeams, List<BoardProject> projects) : this()
+        internal TicketEditor(BoardClient store, Ticket draft, bool advance, string[] teams, BoardTeams boardTeams, List<BoardProject> projects, BoardMilestones milestones) : this()
         {
             _store = store;
             _draft = draft;
             _boardTeams = boardTeams;
+            _milestones = milestones;
             Header.Text = $"{draft.Id}  ·  {StringHelper.GetString("Ticket.Edit")}";
             if (draft.Number == 0)
             {
@@ -38,6 +42,8 @@ namespace Baton
             IssueTitle.Text = draft.Title;
             IssueTitle.TextChanged += ClearTitleWarning;
             Assignment.SetValues(projects, draft.ProjectName, draft.Number > 0, teams, draft.GroupName, draft.StartDate, draft.DueDate, false, Notice);
+            ShowMilestones();
+            Assignment.ProjectChanged += ShowMilestones;
             SetAssignments(advance);
             FoundBuild.Text = draft.FoundBuild;
             FixedBuild.Text = draft.FixedBuild;
@@ -54,6 +60,33 @@ namespace Baton
             KeyDown += HandleKey;
             Closing += PreventCloseWhileSaving;
             Opened += FocusEntry;
+        }
+
+        private void ShowMilestones()
+        {
+            _milestoneChoices = _milestones.Ordered.Where(milestone => milestone.IsIn(Assignment.ProjectName)).Where(IsOffered).ToList();
+            List<string> labels = new() { StringHelper.GetString("Milestone.None") };
+            foreach (var milestone in _milestoneChoices)
+            {
+                var label = milestone.Name;
+                if (milestone.IsClosed == true)
+                {
+                    label = StringHelper.Format("Milestone.ClosedName", label);
+                }
+                labels.Add(label);
+            }
+            Milestone.ItemsSource = labels;
+            Milestone.SelectedIndex = _milestoneChoices.FindIndex(milestone => milestone.Number == _draft.Milestone?.Number) + 1;
+        }
+
+        // 완료한 마일스톤은 이 티켓이 이미 들어 있을 때만 보인다.
+        private bool IsOffered(BoardMilestone milestone)
+        {
+            if (milestone.IsClosed == false)
+            {
+                return true;
+            }
+            return milestone.Number == _draft.Milestone?.Number;
         }
 
         internal static string ActionLabel(Ticket ticket)
@@ -286,6 +319,11 @@ namespace Baton
                 if (_draft.Number == 0)
                 {
                     _draft.ProjectName = Assignment.ProjectName;
+                }
+                _draft.Milestone = null;
+                if (Milestone.SelectedIndex > 0)
+                {
+                    _draft.Milestone = _milestoneChoices[Milestone.SelectedIndex - 1];
                 }
                 _draft.GroupName = Assignment.Team;
                 _draft.StartDate = Assignment.StartDate;

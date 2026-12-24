@@ -88,7 +88,8 @@ namespace Baton.Core
         Shutdown,
         SaveStages,
         SavePerson,
-        SaveTeam
+        SaveTeam,
+        SaveMilestone
     }
 
     internal enum ServerError
@@ -119,6 +120,11 @@ namespace Baton.Core
         public bool Completed { get; set; }
         // 등록할 아이디가 이미 적혀 있다는 안내에서 확인한 티켓 번호다.
         public string[] ConfirmedTickets { get; set; } = [];
+        // 티켓을 넣을 마일스톤의 번호다. 비어 있으면 마일스톤에서 뺀다. 바꾸지 않았거나 마일스톤을 모르는 이전 버전의 앱이 보냈으면 null이고, 서버는 지금 마일스톤을 그대로 둔다.
+        public string Milestone { get; set; }
+        // 마일스톤을 저장할 때 함께 넣고 뺄 티켓의 번호다.
+        public int[] AddedTickets { get; set; } = [];
+        public int[] RemovedTickets { get; set; } = [];
     }
 
     internal class ServerResponse
@@ -132,6 +138,9 @@ namespace Baton.Core
         public string[] Stages { get; set; } = [];
         public string[] People { get; set; } = [];
         public string[] Teams { get; set; } = [];
+        public string[] Milestones { get; set; } = [];
+        // 티켓 번호마다 들어 있는 마일스톤의 번호다. 티켓의 값에 넣으면 이전 버전의 앱이 읽지 못한다.
+        public Dictionary<int, int> TicketMilestones { get; set; } = new();
         public List<string> Warnings { get; set; } = new();
         public Dictionary<string, string> Digests { get; set; } = new();
         public string[] Values { get; set; } = [];
@@ -147,5 +156,7 @@ namespace Baton.Core
         public string DatabaseLabel { get; set; } = string.Empty;
         public bool IsMySql { get; set; }
         public string SettingsError { get; set; } = string.Empty;
+        // 이전 버전의 서버는 이 값을 보내지 않는다. 티켓의 마일스톤을 받아도 무시하므로 저장하기 전에 확인한다.
+        public bool SupportsMilestones { get; set; }
     }
 }

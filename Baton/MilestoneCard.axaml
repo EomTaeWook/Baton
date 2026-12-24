@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:core="clr-namespace:Baton.Core;assembly=Baton" x:Class="Baton.MilestoneCard">
+  <Border Classes="surface" ClipToBounds="True">
+    <StackPanel>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="18,14">
+        <StackPanel Spacing="7">
+          <TextBlock x:Name="ProjectName" Classes="number" TextTrimming="CharacterEllipsis"/>
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="1" x:Name="MilestoneName" Classes="section" TextWrapping="Wrap"/>
+            <TextBlock x:Name="ClosedMark" Classes="pill" Text="{StaticResource Milestone.Closed}" Foreground="#10745B" Background="#DDF7F0" VerticalAlignment="Top" Margin="0,1,9,0"/>
+          </Grid>
+          <WrapPanel>
+            <TextBlock x:Name="DueText" Classes="caption" VerticalAlignment="Center" Margin="0,0,18,0"/>
+            <ProgressBar x:Name="ProgressBar" Width="200" MinWidth="0" Height="8" MinHeight="8" CornerRadius="4" Foreground="#139676" Background="#E3E8F0" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock x:Name="ProgressText" Classes="caption" VerticalAlignment="Center"/>
+          </WrapPanel>
+          <TextBlock x:Name="Description" Classes="caption" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+          <Button x:Name="NewButton" Content="{StaticResource Ticket.New}" Click="AddTicket"/>
+          <Button x:Name="ListButton" Content="{StaticResource Milestone.ShowInList}" Click="ShowInList"/>
+          <Button x:Name="EditButton" Content="{StaticResource Common.Edit}" Click="Edit"/>
+        </StackPanel>
+      </Grid>
+      <Button x:Name="FoldButton" Classes="agenda" Padding="18,9" Click="Fold">
+        <StackPanel Orientation="Horizontal" Spacing="9">
+          <PathIcon x:Name="FoldIcon" Width="10" Height="10" Foreground="#667085" Data="M0 2L6 8L12 2L13.5 3.5L6 11L-1.5 3.5Z"/>
+          <TextBlock x:Name="TicketCount" Classes="caption"/>
+        </StackPanel>
+      </Button>
+      <ItemsControl x:Name="Tickets">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:Ticket">
+            <Button Classes="agenda" Padding="18,10" Click="OpenTicket" ToolTip.Tip="{StaticResource Ticket.Open}">
+              <Grid ColumnDefinitions="85,*,150,Auto" ColumnSpacing="12">
+                <TextBlock Classes="number" Text="{Binding Id}"/>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="ticketName" Text="{Binding Title}"/>
+                  <TextBlock Classes="caption" Foreground="#3A5190" Text="{Binding ScheduleText}" IsVisible="{Binding ScheduleText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="caption" Text="{Binding CurrentAssignee}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HandoffText}"/>
+                <TextBlock Grid.Column="3" Classes="pill" Text="{Binding StageLabel}" MinWidth="70" TextAlignment="Center"/>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock x:Name="NoTickets" Classes="caption" Text="{StaticResource Milestone.NoTickets}" TextWrapping="Wrap" Margin="18,2,18,16"/>
+    </StackPanel>
+  </Border>
+</UserControl>

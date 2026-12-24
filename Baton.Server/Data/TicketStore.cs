@@ -54,11 +54,13 @@ namespace Baton.Server.Data
         private static readonly string InsertTicket = "INSERT INTO Tickets (" + Columns + ") VALUES (" + string.Join(", ", Enumerable.Repeat("?", TicketColumns.Length)) + ")";
         private static readonly string UpdateTicket = "UPDATE Tickets SET " + string.Join(", ", TicketColumns.Skip(1).Select((column, index) => $"{column} = ?{index + 2}")) + " WHERE Number = ?1";
 
-        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams) LoadBoardData(List<string> errors)
+        internal (List<Ticket> Tickets, List<TeamSchedule> Schedules, List<BoardProject> Projects, BoardStages Stages, BoardPeople People, BoardTeams Teams, BoardMilestones Milestones) LoadBoardData(List<string> errors)
         {
             var stages = BoardStages.Default;
             var people = BoardPeople.Empty;
             var teams = BoardTeams.Empty;
+            var milestones = BoardMilestones.Empty;
+            Dictionary<int, int> milestoneLinks = new();
             List<string[]> projectRows = new();
             List<string[]> ticketRows = new();
             List<string[]> scheduleRows = new();
@@ -73,6 +75,9 @@ namespace Baton.Server.Data
                     stages = ReadStages(transaction);
                     people = ReadPeople(transaction);
                     teams = ReadTeams(transaction);
+                    var tables = OpenMilestones(transaction);
+                    milestones = ReadMilestones(tables, false);
+                    milestoneLinks = ReadMilestoneLinks(tables, false);
                     DownloadAttachments(transaction, ticketRows);
                     transaction.Commit();
                 });
@@ -87,6 +92,9 @@ namespace Baton.Server.Data
                     stages = ReadStages(database);
                     people = ReadPeople(database);
                     teams = ReadTeams(database);
+                    var tables = OpenMilestones(database);
+                    milestones = ReadMilestones(tables, false);
+                    milestoneLinks = ReadMilestoneLinks(tables, false);
                 });
             }
             var projects = projectRows.Select(row => new BoardProject { Name = row[0], DirectoryPath = row[1] }).OrderBy(project => project.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -94,6 +102,7 @@ namespace Baton.Server.Data
             foreach (var values in ticketRows)
             {
                 var ticket = ReadTicket(values);
+                ticket.Milestone = milestones.Find(milestoneLinks.GetValueOrDefault(ticket.Number));
                 if (projects.Count > 0)
                 {
                     ticket.ProjectDirectory = CheckProject(projectRows, ticket.ProjectName, ticket.OriginalValues);
@@ -119,10 +128,11 @@ namespace Baton.Server.Data
             {
                 errors.Add("기존 자료에 프로젝트가 없습니다. 처음 등록하는 프로젝트에 기존 티켓과 일정이 모두 배정됩니다.");
             }
-            return (tickets, schedules, projects, stages, people, teams);
+            return (tickets, schedules, projects, stages, people, teams, milestones);
         }
 
-        internal void Save(Ticket ticket)
+        // milestone은 넣을 마일스톤의 번호다. 비어 있으면 마일스톤에서 빼고, null이면 지금 마일스톤을 그대로 둔다.
+        internal void Save(Ticket ticket, string milestone = null)
         {
             using var writeLock = DatabaseSelection.LockForWrite(DirectoryPath);
             CheckSelection();
@@ -130,12 +140,13 @@ namespace Baton.Server.Data
             var saved = ticket.Copy();
             if (Selection.IsMySql)
             {
-                SaveMySqlTicket(saved);
+                SaveMySqlTicket(saved, milestone);
             }
             else
             {
-                SaveLocalTicket(saved);
+                SaveLocalTicket(saved, milestone);
             }
+            ticket.Milestone = saved.Milestone;
             ticket.ProjectDirectory = saved.ProjectDirectory;
             ticket.Number = saved.Number;
             ticket.History = saved.History;
@@ -152,7 +163,7 @@ namespace Baton.Server.Data
             }
         }
 
-        private void SaveLocalTicket(Ticket saved)
+        private void SaveLocalTicket(Ticket saved, string milestone)
         {
             WithDatabase(true, database =>
             {
@@ -186,12 +197,18 @@ namespace Baton.Server.Data
                     statement = UpdateTicket;
                 }
                 ResolveWorkers(saved, previous, ReadPeople(database));
+                var tables = OpenMilestones(database);
+                ChooseMilestone(tables, saved, previous, milestone);
                 saved.History = AppendHistory(saved, previous);
                 saved.Before = ImportImages(saved.Before);
                 saved.After = ImportImages(saved.After);
                 saved.OriginalValues = BoardRows.GetValues(saved);
                 CheckLength(saved, saved.OriginalValues, previous == null);
                 Execute(database, statement, saved.OriginalValues);
+                if (milestone != null)
+                {
+                    LinkTicket(tables, saved.Number, saved.Milestone);
+                }
             });
         }
 
@@ -213,6 +230,7 @@ namespace Baton.Server.Data
             // 앱과 MCP가 이 티켓을 다시 저장할 때 보낼 요청이다.
             var nextRequest = BoardRows.CreateSaveRequest(values, values);
             nextRequest.DatabaseLabel = Selection.Label;
+            nextRequest.Milestone = int.MaxValue.ToString(CultureInfo.InvariantCulture);
             if (ServerProtocol.Fits(response, reserved) == true)
             {
                 if (ServerProtocol.Fits(nextRequest, reserved) == true)
@@ -411,6 +429,7 @@ namespace Baton.Server.Data
             }
             var history = previous.History;
             AddChange("상태", previous.Status, ticket.Status);
+            AddChange("마일스톤", previous.MilestoneName, ticket.MilestoneName);
             AddChange("팀", previous.GroupName, ticket.GroupName);
             AddChange("기획", ticket.People.Label(previous.Planner), ticket.People.Label(ticket.Planner));
             AddChange("개발", ticket.People.Label(previous.Assignee), ticket.People.Label(ticket.Assignee));

@@ -111,6 +111,15 @@ namespace Baton.Server.Services
             });
         }
 
+        internal Task<ServerResponse> SaveMilestoneAsync(ServerRequest request)
+        {
+            return SaveAsync(request, store =>
+            {
+                var saved = store.SaveMilestone(request.Values, request.OriginalValues, request.AddedTickets, request.RemovedTickets);
+                return new ServerResponse { Values = saved?.Values ?? [] };
+            });
+        }
+
         private Task<ServerResponse> SaveAsync(ServerRequest request, Func<TicketStore, ServerResponse> save)
         {
             return _writeActor.ExecuteAsync(() =>
@@ -131,13 +140,15 @@ namespace Baton.Server.Services
         {
             TicketStore store = new(_directory);
             ServerResponse response = new() { State = CreateState(store, role, string.Empty) };
-            var (tickets, schedules, projects, stages, people, teams) = store.LoadBoardData(response.Warnings);
+            var (tickets, schedules, projects, stages, people, teams, milestones) = store.LoadBoardData(response.Warnings);
             response.Tickets = tickets.ConvertAll(ticket => ticket.OriginalValues);
             response.Schedules = schedules.ConvertAll(schedule => schedule.OriginalValues);
             response.Projects = projects.ConvertAll(project => new[] { project.Name, project.DirectoryPath });
             response.Stages = stages.Values;
             response.People = people.Values;
             response.Teams = teams.Values;
+            response.Milestones = milestones.Values;
+            response.TicketMilestones = tickets.Where(ticket => ticket.Milestone != null).ToDictionary(ticket => ticket.Number, ticket => ticket.Milestone.Number);
             if (role == AccessRole.Team)
             {
                 foreach (var ticket in tickets)
@@ -152,7 +163,7 @@ namespace Baton.Server.Services
         {
             var ticket = store.ReadTicket(request.Values);
             ticket.OriginalValues = request.OriginalValues;
-            store.Save(ticket);
+            store.Save(ticket, request.Milestone);
             ServerResponse response = new() { Values = ticket.OriginalValues, DirectoryPath = ticket.ProjectDirectory };
             if (role == AccessRole.Team)
             {
@@ -255,7 +266,8 @@ namespace Baton.Server.Services
                 DirectoryPath = store.DirectoryPath,
                 DatabaseLabel = store.Selection.Label,
                 IsMySql = store.Selection.IsMySql,
-                SettingsError = settingsError
+                SettingsError = settingsError,
+                SupportsMilestones = true
             };
             if (role == AccessRole.Local)
             {

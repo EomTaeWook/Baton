@@ -81,7 +81,7 @@ namespace Baton.Server.Data
             Query(transaction, $"INSERT INTO {table} ({columns}) VALUES ({parameters})", values);
         }
 
-        private void SaveMySqlTicket(Ticket saved)
+        private void SaveMySqlTicket(Ticket saved, string milestone)
         {
             UseMySql(connection =>
             {
@@ -103,6 +103,8 @@ namespace Baton.Server.Data
                     previous = ReadTicket(current);
                 }
                 ResolveWorkers(saved, previous, ReadPeople(transaction));
+                var tables = OpenMilestones(transaction);
+                ChooseMilestone(tables, saved, previous, milestone);
                 saved.History = AppendHistory(saved, previous);
                 saved.Before = ImportImages(saved.Before);
                 saved.After = ImportImages(saved.After);
@@ -118,6 +120,10 @@ namespace Baton.Server.Data
                 {
                     var fields = string.Join(", ", TicketColumns.Skip(1).Select((column, index) => $"{column} = @p{index + 1}"));
                     Query(transaction, $"UPDATE WorkboardTickets SET {fields} WHERE Number = @p0", values);
+                }
+                if (milestone != null)
+                {
+                    LinkTicket(tables, saved.Number, saved.Milestone);
                 }
                 foreach (var path in saved.Before.Concat(saved.After).Distinct())
                 {

@@ -57,7 +57,13 @@ namespace Baton.Core
         internal BoardStages Stages { get; set; } = BoardStages.Default;
         // 담당자 칸의 고유 아이디를 이름으로 바꿔 보일 때 쓴다.
         internal BoardPeople People { get; set; } = BoardPeople.Empty;
+        // 이 티켓이 들어 있는 마일스톤이다. 없으면 null이다.
+        internal BoardMilestone Milestone { get; set; }
+        // 읽거나 저장한 때의 마일스톤이다. 바꾸지 않았으면 저장할 때 보내지 않는다.
+        internal BoardMilestone OriginalMilestone { get; set; }
 
+        public string MilestoneName => Milestone?.Name ?? string.Empty;
+        internal bool IsMilestoneChanged => Milestone?.Number != OriginalMilestone?.Number;
         public string StageLabel => Stages.NameOf(Status);
 
         public string CurrentAssignee => AssigneeFor(Status);
@@ -163,21 +169,8 @@ namespace Baton.Core
             return $"{start} ~ {end}";
         }
 
-        public string TeamAndDates
-        {
-            get
-            {
-                if (GroupName.Length == 0)
-                {
-                    return ScheduleText;
-                }
-                if (ScheduleText.Length == 0)
-                {
-                    return GroupName;
-                }
-                return $"{GroupName}  ·  {ScheduleText}";
-            }
-        }
+        // 마일스톤, 팀, 기간 중에 있는 것만 한 줄로 보인다.
+        public string PlanText => string.Join("  ·  ", new[] { MilestoneName, GroupName, ScheduleText }.Where(text => text.Length > 0));
 
         internal bool MatchesText(string query)
         {
@@ -185,7 +178,7 @@ namespace Baton.Core
             {
                 return true;
             }
-            var fields = new[] { Id, Title, Status, StageLabel, CurrentAssignee, People.Describe(Planner), People.Describe(Assignee), People.Describe(Reviewer), People.Describe(Tester), ProjectName, GroupName, ScheduleText, Actual, Steps, Expected, WorkNotes, Fix, Review, FoundBuild, FixedBuild };
+            var fields = new[] { Id, Title, Status, StageLabel, CurrentAssignee, People.Describe(Planner), People.Describe(Assignee), People.Describe(Reviewer), People.Describe(Tester), ProjectName, MilestoneName, GroupName, ScheduleText, Actual, Steps, Expected, WorkNotes, Fix, Review, FoundBuild, FixedBuild };
             if (fields.Any(field => field.Contains(query, StringComparison.OrdinalIgnoreCase)))
             {
                 return true;
@@ -221,6 +214,11 @@ namespace Baton.Core
                 card.AppendLine($"- 현재 단계 {StageLabel}");
             }
             AddField("프로젝트", ProjectName);
+            AddField("마일스톤", MilestoneName);
+            if (Milestone?.DueDate.Length > 0)
+            {
+                AddField("마일스톤 목표일", Milestone.DueDate);
+            }
             AddField("팀", GroupName);
             AddField("인계 순서", HandoffText);
             AddField("전체 기간", ScheduleText);

@@ -37,7 +37,7 @@
           </Grid>
           <TextBlock Text="{Binding ProjectName}" Classes="number" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}"/>
           <TextBlock Text="{Binding Title}" Classes="ticketName"/>
-          <TextBlock Text="{Binding TeamAndDates}" Classes="caption" Foreground="#3A5190" TextWrapping="Wrap" IsVisible="{Binding TeamAndDates, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+          <TextBlock Text="{Binding PlanText}" Classes="caption" Foreground="#3A5190" TextWrapping="Wrap" IsVisible="{Binding PlanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
           <TextBlock Text="{Binding FoundBuild}" Classes="caption build" TextTrimming="CharacterEllipsis"/>
           <TextBlock Text="{Binding CurrentAssignee}" Classes="caption" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding HandoffText}"/>
         </StackPanel>
@@ -212,6 +212,12 @@
                 <TextBlock Text="{StaticResource Common.TeamSchedule}"/>
               </StackPanel>
             </Button>
+            <Button Classes="mode" x:Name="MilestoneMode" Click="ShowMilestones">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Width="14" Height="16" Data="M0 0H2V1H16L13 5.5L16 10H2V18H0Z"/>
+                <TextBlock Text="{StaticResource Milestone.Label}"/>
+              </StackPanel>
+            </Button>
           </StackPanel>
         </Border>
         <Button Grid.Column="2" x:Name="UpdateButton" Click="OpenUpdateSettings" IsVisible="False" HorizontalAlignment="Right" Padding="12,5" Background="#F0EFFF" BorderBrush="#BFBBF2" Foreground="#4336B0"/>
@@ -254,11 +260,12 @@
           <PathIcon Width="16" Height="16" Margin="12,0,2,0" Foreground="#818DA1" Data="M10 2A8 8 0 1 0 14.9 16.35L20.6 22L22 20.6L16.35 14.9A8 8 0 0 0 10 2ZM10 4A6 6 0 1 1 10 16A6 6 0 1 1 10 4Z"/>
         </TextBox.InnerLeftContent>
       </TextBox>
-      <Grid Grid.Column="4" x:Name="TicketFilters" ColumnDefinitions="Auto,Auto,*,Auto">
-        <ComboBox x:Name="StatusFilter" Width="128" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <ComboBox Grid.Column="1" x:Name="PriorityFilter" Width="140" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <ComboBox Grid.Column="2" x:Name="BuildFilter" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <ComboBox Grid.Column="3" x:Name="TicketSort" Width="160" SelectedIndex="0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Sort.Label}">
+      <Grid Grid.Column="4" x:Name="TicketFilters" ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+        <ComboBox x:Name="MilestoneFilter" Width="190" Margin="0,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Milestone.Filter}" ToolTip.Tip="{Binding $self.SelectedItem}" IsVisible="False"/>
+        <ComboBox Grid.Column="1" x:Name="StatusFilter" Width="128" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="2" x:Name="PriorityFilter" Width="140" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="3" x:Name="BuildFilter" Margin="0,0,8,0" VerticalAlignment="Center"/>
+        <ComboBox Grid.Column="4" x:Name="TicketSort" Width="160" SelectedIndex="0" VerticalAlignment="Center" AutomationProperties.Name="{StaticResource Sort.Label}">
           <ComboBoxItem Content="{StaticResource Sort.Number}"/>
           <ComboBoxItem Content="{StaticResource Sort.PriorityDescending}"/>
           <ComboBoxItem Content="{StaticResource Sort.PriorityAscending}"/>
@@ -280,6 +287,10 @@
           <ComboBoxItem Content="{StaticResource Common.Unscheduled}"/>
         </ComboBox>
         <Button x:Name="NewScheduleButton" Click="NewSchedule" Foreground="#4336B0" BorderBrush="#BFBBF2" Content="{StaticResource Schedule.Add}" Padding="9,7"/>
+      </StackPanel>
+      <StackPanel Grid.Column="4" x:Name="MilestoneActions" Orientation="Horizontal" Spacing="14" IsVisible="False">
+        <CheckBox x:Name="ShowClosed" Content="{StaticResource Milestone.ShowClosed}" IsVisible="False" Click="ToggleClosedMilestones"/>
+        <Button x:Name="NewMilestoneButton" Click="NewMilestone" Foreground="#4336B0" BorderBrush="#BFBBF2" Content="{StaticResource Milestone.Create}" MinHeight="38"/>
       </StackPanel>
     </Grid>
     <Border Grid.Row="2" x:Name="Notice" IsVisible="False" Margin="24,0,24,12" Background="#FFF0D7" Padding="12,8" CornerRadius="8">
@@ -321,7 +332,7 @@
                     <TextBlock Grid.Row="1" Classes="number" Text="{Binding ProjectName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ProjectName}" Margin="0,5,0,0"/>
                     <TextBlock Grid.Row="2" Text="{Binding Title}" Classes="ticketName" Margin="0,3,0,0" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
                     <TextBlock Grid.Row="3" Classes="caption build" Text="{Binding FoundBuild}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                    <TextBlock Grid.Row="4" Classes="caption" Text="{Binding TeamAndDates}" Foreground="#3A5190" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TeamAndDates}" Margin="0,3,0,0" IsVisible="{Binding TeamAndDates, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <TextBlock Grid.Row="4" Classes="caption" Text="{Binding PlanText}" Foreground="#3A5190" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanText}" Margin="0,3,0,0" IsVisible="{Binding PlanText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -411,6 +422,15 @@
         </Border>
       </Grid>
       <Grid x:Name="BoardPanel" ColumnSpacing="12" IsVisible="False"/>
+      <Grid x:Name="MilestonePanel" IsVisible="False">
+        <ScrollViewer x:Name="MilestoneScroll">
+          <StackPanel x:Name="MilestoneCards" Spacing="14" Margin="0,0,8,0"/>
+        </ScrollViewer>
+        <StackPanel x:Name="NoMilestones" MaxWidth="520" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False">
+          <TextBlock x:Name="NoMilestonesTitle" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock x:Name="NoMilestonesGuide" Classes="caption" TextWrapping="Wrap" TextAlignment="Center"/>
+        </StackPanel>
+      </Grid>
       <Grid x:Name="SchedulePanel" RowDefinitions="Auto,*" IsVisible="False">
         <Grid ColumnDefinitions="*,Auto" Margin="4,0,0,10">
           <TextBlock x:Name="ScheduleSummary" Classes="section" VerticalAlignment="Center" IsVisible="False"/>

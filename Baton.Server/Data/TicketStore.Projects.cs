@@ -87,7 +87,7 @@ namespace Baton.Server.Data
             {
                 if (originalValues[^1] != name)
                 {
-                    throw new FormatException("기존 티켓이나 일정의 프로젝트를 변경할 수 없습니다.");
+                    throw new FormatException("기존 티켓, 일정, 마일스톤의 프로젝트를 변경할 수 없습니다.");
                 }
             }
             var project = rows.SingleOrDefault(row => row[0] == name);

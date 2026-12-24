@@ -310,7 +310,7 @@ namespace Baton
                 }
                 WorkerSelection.Inlines.Add(label);
             }
-            ToolTip.SetTip(WorkerSelection, $"{ticket.Id}  {ticket.Title}\n{ticket.ProjectName}  ·  {ticket.TeamAndDates}\n{ticket.HandoffText}");
+            ToolTip.SetTip(WorkerSelection, $"{ticket.Id}  {ticket.Title}\n{ticket.ProjectName}  ·  {ticket.PlanText}\n{ticket.HandoffText}");
         }
 
         private void EditWorkerTicket(object sender, RoutedEventArgs arguments)

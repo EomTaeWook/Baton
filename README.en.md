@@ -36,6 +36,12 @@ Drag a ticket from **일정 미정** (Unscheduled) at the bottom onto a day, the
 
 See how many tickets each person has on each day. Expand a name to see the role and period for each ticket.
 
+### Milestones
+
+![Baton's milestone screen with the due date, closed ticket count and tickets of each milestone](Docs/images/milestones.png)
+
+Group tickets by build, release or feature, and see how much is finished before the due date. The usage guide explains [how to create a milestone and add tickets](Docs/Usage.md#마일스톤).
+
 ### AI work card
 
 ![Baton's work card screen with a ticket written up as text for an AI](Docs/images/readme-work-card.png)
@@ -53,15 +59,16 @@ Baton writes the ticket up as Markdown for an AI. Check the text, copy it and pa
 ## Features
 
 - **Tickets**: priority, team, found and fixed builds, steps to reproduce, multiple PNG and JPG screenshots, history
-- **List and board**: search, filters for status, priority and build, sorting by number or priority
+- **List and board**: search, filters for milestone, status, priority and build, sorting by number or priority
 - **내 것만** (Mine only): show only the tickets assigned to you, or only those waiting for you now, in the list, board and team schedule, and tell people with the same name apart by unique ID
 - **Board stages**: change names, colors and order, and hide stages you do not use
 - **Teams**: create teams and add members, put one person in several teams, and see a team's members first when you choose who works on its ticket
+- **Milestones**: group a project's tickets and see the days left until the due date and how many tickets are closed
 - **Team schedule**: weekly plan, view by person and list view, team members with no tickets, plus meetings, maintenance and releases that are separate from tickets
 - **Projects**: register several projects on one board and narrow the view by project or team
 - **Storage**: SQLite that a team can share with nothing to install, MySQL when you need it, MySQL that starts with the Linux server, and copying data to an empty database
 - **Server**: a server built into the app, the same board on other PCs with an access key and TLS, and a separate server for Linux
-- **AI connection**: copy AI work cards, and 10 MCP tools for Codex and Claude Code
+- **AI connection**: copy AI work cards, and 13 MCP tools for Codex and Claude Code
 - **Updates**: checks for a new version at startup, then downloads it, replaces the app and restarts from inside the app
 
 ## Install and get started

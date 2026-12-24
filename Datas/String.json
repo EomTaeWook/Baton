@@ -200,8 +200,8 @@
   {
     "Id": 37,
     "Name": "Search.Tip",
-    "Kor": "\uD504\uB85C\uC81D\uD2B8, \uD2F0\uCF13 \uBC88\uD638, \uC81C\uBAA9, \uBCF8\uBB38, \uB2F4\uB2F9\uC790, \uD300, \uB0A0\uC9DC\uB85C \uAC80\uC0C9",
-    "Eng": "Search by project, ticket number, title, text, assignee, team or date"
+    "Kor": "\uD504\uB85C\uC81D\uD2B8, \uB9C8\uC77C\uC2A4\uD1A4, \uD2F0\uCF13 \uBC88\uD638, \uC81C\uBAA9, \uBCF8\uBB38, \uB2F4\uB2F9\uC790, \uD300, \uB0A0\uC9DC\uB85C \uAC80\uC0C9",
+    "Eng": "Search by project, milestone, ticket number, title, text, assignee, team or date"
   },
   {
     "Id": 38,
@@ -2680,5 +2680,245 @@
     "Name": "Worker.HiddenTickets",
     "Kor": "\uC9C0\uAE08 \uD544\uD130\uC5D0\uC11C \uBE60\uC9C4 \uD2F0\uCF13 {0}\uAC74\uC744 \uB9E1\uACE0 \uC788\uC2B5\uB2C8\uB2E4.",
     "Eng": "Has {0} tickets hidden by the current filters."
+  },
+  {
+    "Id": 479,
+    "Name": "Milestone.Label",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4",
+    "Eng": "Milestones"
+  },
+  {
+    "Id": 480,
+    "Name": "Milestone.All",
+    "Kor": "\uBAA8\uB4E0 \uB9C8\uC77C\uC2A4\uD1A4",
+    "Eng": "All milestones"
+  },
+  {
+    "Id": 481,
+    "Name": "Milestone.None",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uC5C6\uC74C",
+    "Eng": "No milestone"
+  },
+  {
+    "Id": 482,
+    "Name": "Milestone.Filter",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uD544\uD130",
+    "Eng": "Milestone filter"
+  },
+  {
+    "Id": 483,
+    "Name": "Milestone.Create",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uB9CC\uB4E4\uAE30",
+    "Eng": "Create milestone"
+  },
+  {
+    "Id": 484,
+    "Name": "Milestone.Edit",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uD3B8\uC9D1",
+    "Eng": "Edit milestone"
+  },
+  {
+    "Id": 485,
+    "Name": "Milestone.EditLabel",
+    "Kor": "{0} \uB9C8\uC77C\uC2A4\uD1A4 \uD3B8\uC9D1",
+    "Eng": "Edit the milestone {0}"
+  },
+  {
+    "Id": 486,
+    "Name": "Milestone.Name",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uC774\uB984 (\uD544\uC218)",
+    "Eng": "Milestone name (required)"
+  },
+  {
+    "Id": 487,
+    "Name": "Milestone.NamePlaceholder",
+    "Kor": "\uC608\uC2DC 1\uCC28 \uD14C\uC2A4\uD2B8 \uBE4C\uB4DC, \uB85C\uADF8\uC778 \uAC1C\uD3B8",
+    "Eng": "e.g. First test build, New sign-in"
+  },
+  {
+    "Id": 488,
+    "Name": "Milestone.NameMissing",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uC774\uB984\uC744 \uC785\uB825\uD558\uC138\uC694.",
+    "Eng": "Enter a milestone name."
+  },
+  {
+    "Id": 489,
+    "Name": "Milestone.DueDate",
+    "Kor": "\uBAA9\uD45C\uC77C",
+    "Eng": "Target date"
+  },
+  {
+    "Id": 490,
+    "Name": "Milestone.Due",
+    "Kor": "\uBAA9\uD45C\uC77C {0}",
+    "Eng": "Target {0}"
+  },
+  {
+    "Id": 491,
+    "Name": "Milestone.NoDue",
+    "Kor": "\uBAA9\uD45C\uC77C \uBBF8\uC815",
+    "Eng": "No target date"
+  },
+  {
+    "Id": 492,
+    "Name": "Milestone.DaysLeft",
+    "Kor": "{0}\uC77C \uB0A8\uC74C",
+    "Eng": "{0} days left"
+  },
+  {
+    "Id": 493,
+    "Name": "Milestone.DueToday",
+    "Kor": "\uC624\uB298\uAE4C\uC9C0",
+    "Eng": "Due today"
+  },
+  {
+    "Id": 494,
+    "Name": "Milestone.DaysLate",
+    "Kor": "{0}\uC77C \uC9C0\uB0A8",
+    "Eng": "{0} days late"
+  },
+  {
+    "Id": 495,
+    "Name": "Milestone.Description",
+    "Kor": "\uC124\uBA85",
+    "Eng": "Description"
+  },
+  {
+    "Id": 496,
+    "Name": "Milestone.DescriptionPlaceholder",
+    "Kor": "\uB05D\uB0BC \uBC94\uC704\uC640 \uC644\uB8CC \uAE30\uC900",
+    "Eng": "Scope and what counts as done"
+  },
+  {
+    "Id": 497,
+    "Name": "Milestone.Closed",
+    "Kor": "\uC644\uB8CC",
+    "Eng": "Completed"
+  },
+  {
+    "Id": 498,
+    "Name": "Milestone.Close",
+    "Kor": "\uC644\uB8CC\uD55C \uB9C8\uC77C\uC2A4\uD1A4\uC73C\uB85C \uD45C\uC2DC",
+    "Eng": "Mark as completed"
+  },
+  {
+    "Id": 499,
+    "Name": "Milestone.CloseGuide",
+    "Kor": "\uC644\uB8CC\uD558\uBA74 \uD2F0\uCF13\uC758 \uB9C8\uC77C\uC2A4\uD1A4 \uBAA9\uB85D\uC5D0 \uB098\uC624\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uB123\uC740 \uD2F0\uCF13\uC740 \uADF8\uB300\uB85C \uB0A8\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Completed milestones are not offered on tickets. Tickets already in it stay."
+  },
+  {
+    "Id": 500,
+    "Name": "Milestone.ClosedName",
+    "Kor": "{0} (\uC644\uB8CC)",
+    "Eng": "{0} (completed)"
+  },
+  {
+    "Id": 501,
+    "Name": "Milestone.ShowClosed",
+    "Kor": "\uC644\uB8CC\uD55C \uB9C8\uC77C\uC2A4\uD1A4\uB3C4 \uBCF4\uAE30",
+    "Eng": "Show completed"
+  },
+  {
+    "Id": 502,
+    "Name": "Milestone.Progress",
+    "Kor": "{0}\uAC74 \uC911 {1}\uAC74 {2}",
+    "Eng": "{1} of {0} {2}"
+  },
+  {
+    "Id": 503,
+    "Name": "Milestone.NoTickets",
+    "Kor": "\uC544\uC9C1 \uB123\uC740 \uD2F0\uCF13\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uD3B8\uC9D1\uC5D0\uC11C \uD2F0\uCF13\uC744 \uACE0\uB974\uAC70\uB098 \uC0C8 \uD2F0\uCF13\uC744 \uB9CC\uB4DC\uC138\uC694.",
+    "Eng": "No tickets yet. Choose tickets in Edit or create a new ticket."
+  },
+  {
+    "Id": 504,
+    "Name": "Milestone.Empty",
+    "Kor": "\uC544\uC9C1 \uB9CC\uB4E0 \uB9C8\uC77C\uC2A4\uD1A4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "No milestones yet."
+  },
+  {
+    "Id": 505,
+    "Name": "Milestone.EmptyGuide",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4\uC5D0 \uD2F0\uCF13\uC744 \uB123\uC73C\uBA74 \uBAA9\uD45C\uC77C\uAE4C\uC9C0 \uC5BC\uB9C8\uB098 \uB05D\uB0AC\uB294\uC9C0 \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBE4C\uB4DC\uB098 \uCD9C\uC2DC \uC2DC\uC810\uC73C\uB85C \uBB36\uC5B4\uB3C4 \uB418\uACE0, \uAE30\uB2A5 \uC774\uB984\uC73C\uB85C \uBB36\uC5B4\uB3C4 \uB429\uB2C8\uB2E4.",
+    "Eng": "Add tickets to a milestone to see how much is done before its target date. Group them by build, release or feature."
+  },
+  {
+    "Id": 506,
+    "Name": "Milestone.AllClosed",
+    "Kor": "\uC9C4\uD589 \uC911\uC778 \uB9C8\uC77C\uC2A4\uD1A4\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.",
+    "Eng": "No open milestones."
+  },
+  {
+    "Id": 507,
+    "Name": "Milestone.AllClosedGuide",
+    "Kor": "\uC644\uB8CC\uD55C \uB9C8\uC77C\uC2A4\uD1A4\uB3C4 \uBCF4\uAE30\uB97C \uCF1C\uBA74 \uC644\uB8CC\uD55C {0}\uAC1C\uAC00 \uB098\uC635\uB2C8\uB2E4.",
+    "Eng": "Turn on Show completed to see {0} completed milestones."
+  },
+  {
+    "Id": 508,
+    "Name": "Milestone.ShowInList",
+    "Kor": "\uBAA9\uB85D\uC5D0\uC11C \uBCF4\uAE30",
+    "Eng": "Show in list"
+  },
+  {
+    "Id": 509,
+    "Name": "Milestone.ShowInListLabel",
+    "Kor": "{0} \uD2F0\uCF13\uC744 \uBAA9\uB85D\uC5D0\uC11C \uBCF4\uAE30",
+    "Eng": "Show the tickets of {0} in the list"
+  },
+  {
+    "Id": 510,
+    "Name": "Milestone.NewTicketLabel",
+    "Kor": "{0}\uC5D0 \uC0C8 \uD2F0\uCF13",
+    "Eng": "New ticket in {0}"
+  },
+  {
+    "Id": 511,
+    "Name": "Milestone.Chosen",
+    "Kor": "\uB123\uC740 \uD2F0\uCF13 {0}\uAC74",
+    "Eng": "{0} tickets in this milestone"
+  },
+  {
+    "Id": 512,
+    "Name": "Milestone.FindTickets",
+    "Kor": "\uBC88\uD638, \uC81C\uBAA9, \uB2F4\uB2F9\uC790\uB85C \uCC3E\uAE30",
+    "Eng": "Find by number, title or assignee"
+  },
+  {
+    "Id": 513,
+    "Name": "Milestone.InOther",
+    "Kor": "\uC9C0\uAE08 {0}\uC5D0 \uC788\uC74C",
+    "Eng": "Now in {0}"
+  },
+  {
+    "Id": 514,
+    "Name": "Milestone.NoProjectTickets",
+    "Kor": "\uC774 \uD504\uB85C\uC81D\uD2B8\uC5D0\uB294 \uC544\uC9C1 \uD2F0\uCF13\uC774 \uC5C6\uC2B5\uB2C8\uB2E4. \uB9C8\uC77C\uC2A4\uD1A4\uC744 \uBA3C\uC800 \uB9CC\uB4E4\uACE0 \uB098\uC911\uC5D0 \uB123\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.",
+    "Eng": "This project has no tickets yet. You can create the milestone now and add tickets later."
+  },
+  {
+    "Id": 515,
+    "Name": "Milestone.Delete",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4 \uC0AD\uC81C",
+    "Eng": "Delete milestone"
+  },
+  {
+    "Id": 516,
+    "Name": "Milestone.DeleteQuestion",
+    "Kor": "\u0027{0}\u0027 \uB9C8\uC77C\uC2A4\uD1A4\uC744 \uC0AD\uC81C\uD560\uAE4C\uC694?",
+    "Eng": "Delete the milestone \u0027{0}\u0027?"
+  },
+  {
+    "Id": 517,
+    "Name": "Milestone.DeleteGuide",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4\uB9CC \uC9C0\uC6C1\uB2C8\uB2E4. \uB123\uC740 \uD2F0\uCF13 {0}\uAC74\uC740 \uB9C8\uC77C\uC2A4\uD1A4 \uC5C6\uC774 \uB0A8\uC2B5\uB2C8\uB2E4.",
+    "Eng": "Only the milestone is deleted. Its {0} tickets stay without a milestone."
+  },
+  {
+    "Id": 518,
+    "Name": "Milestone.ChangeFailed",
+    "Kor": "\uB9C8\uC77C\uC2A4\uD1A4\uC744 \uBC14\uAFB8\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. {0}",
+    "Eng": "Could not change the milestone. {0}"
   }
 ]

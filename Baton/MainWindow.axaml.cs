@@ -54,6 +54,7 @@ namespace Baton
             StatusFilter.SelectionChanged += FilterChanged;
             PriorityFilter.SelectionChanged += FilterChanged;
             BuildFilter.SelectionChanged += FilterChanged;
+            MilestoneFilter.SelectionChanged += FilterChanged;
             TicketSort.SelectionChanged += (_, _) => ShowTickets((Tickets.SelectedItem as Ticket)?.Number ?? 0);
             ProjectFilter.SelectionChanged += ProjectChanged;
             TeamFilter.SelectionChanged += TeamChanged;
@@ -178,11 +179,12 @@ namespace Baton
             List<string> errors = new();
             try
             {
-                var (items, schedules, projects, stages, people, teams) = await store.RunAsync(() => store.LoadBoardData(errors));
+                var (items, schedules, projects, stages, people, teams, milestones) = await store.RunAsync(() => store.LoadBoardData(errors));
                 if (store.Source != _loadedSource)
                 {
                     _firstDay = Monday();
                     ResetWorkerSelection();
+                    _switchedMilestones.Clear();
                     ResetFilters();
                     LoadViewer(store.WorkspacePath);
                     _loadedSource = store.Source;
@@ -222,7 +224,9 @@ namespace Baton
                 _tickets = items.OrderBy(ticket => ticket.Number).ToList();
                 _schedules = schedules;
                 _boardTeams = teams;
+                _milestones = milestones;
                 UpdateTeamChoices();
+                UpdateMilestoneChoices();
                 UpdateBuildChoices();
                 ShowTickets(selected?.Number ?? 0);
                 NoticeText.Text = string.Join(Environment.NewLine, errors);
@@ -379,6 +383,9 @@ namespace Baton
             CancelPlacement();
             ResetWorkerSelection();
             ShowProjectPath();
+            _loading = true;
+            UpdateMilestoneChoices();
+            _loading = false;
             UpdateUndoButton();
             FilterChanged(sender, arguments);
         }
@@ -456,6 +463,7 @@ namespace Baton
                 WorkerScroll.Offset = default;
                 TimelineScroll.Offset = default;
                 WaitingScroll.Offset = default;
+                MilestoneScroll.Offset = default;
                 ShowTickets((Tickets.SelectedItem as Ticket)?.Number ?? 0);
             }
         }
@@ -483,6 +491,7 @@ namespace Baton
             StatusFilter.SelectedIndex = 0;
             PriorityFilter.SelectedIndex = 0;
             BuildFilter.SelectedIndex = 0;
+            MilestoneFilter.SelectedIndex = 0;
         }
 
         private bool Matches(Ticket ticket)
@@ -492,6 +501,10 @@ namespace Baton
                 return false;
             }
             if (MatchesViewer(ticket) == false)
+            {
+                return false;
+            }
+            if (MatchesMilestone(ticket) == false)
             {
                 return false;
             }
@@ -528,6 +541,11 @@ namespace Baton
             if (SchedulePanel.IsVisible)
             {
                 FillSchedules();
+                return;
+            }
+            if (MilestonePanel.IsVisible == true)
+            {
+                FillMilestones();
                 return;
             }
             var projectTickets = ProjectTickets.ToList();
@@ -630,12 +648,19 @@ namespace Baton
             BoardPanel.IsVisible = mode == BoardMode;
             ListPanel.IsVisible = mode == ListMode;
             SchedulePanel.IsVisible = mode == ScheduleMode;
+            MilestonePanel.IsVisible = mode == MilestoneMode;
             BoardMode.Classes.Set("chosen", BoardPanel.IsVisible);
             ListMode.Classes.Set("chosen", ListPanel.IsVisible);
             ScheduleMode.Classes.Set("chosen", SchedulePanel.IsVisible);
+            MilestoneMode.Classes.Set("chosen", MilestonePanel.IsVisible);
             StatusFilter.IsVisible = ListPanel.IsVisible;
-            TicketFilters.IsVisible = mode != ScheduleMode;
+            TicketFilters.IsVisible = new[] { ListMode, BoardMode }.Contains(mode);
             ScheduleActions.IsVisible = SchedulePanel.IsVisible;
+            MilestoneActions.IsVisible = MilestonePanel.IsVisible;
+            // 마일스톤의 진행은 그 안의 모든 티켓으로 세므로 티켓을 좁히는 필터를 보이지 않는다.
+            TeamFilter.IsVisible = MilestonePanel.IsVisible == false;
+            MineFilter.IsVisible = MilestonePanel.IsVisible == false;
+            SearchBox.IsVisible = MilestonePanel.IsVisible == false;
             ArrangeFilters();
             if (mode == BoardMode)
             {
@@ -662,12 +687,17 @@ namespace Baton
             const double ticketRowWidth = 1240;
             const double scheduleRowWidth = 1100;
             const double buildWidth = 188;
+            const double milestoneWidth = 198;
             var singleRowWidth = scheduleRowWidth;
             Control actions = ScheduleActions;
             if (TicketFilters.IsVisible == true)
             {
                 singleRowWidth = ticketRowWidth;
                 actions = TicketFilters;
+                if (MilestoneFilter.IsVisible == true)
+                {
+                    singleRowWidth += milestoneWidth;
+                }
             }
             if (FilterBar.Bounds.Width < singleRowWidth)
             {
@@ -764,9 +794,9 @@ namespace Baton
             {
                 summary = StringHelper.GetString("Ticket.ReviewPassed");
             }
-            if (ticket.TeamAndDates.Length > 0)
+            if (ticket.PlanText.Length > 0)
             {
-                summary = $"{ticket.TeamAndDates}     ·     {summary}";
+                summary = $"{ticket.PlanText}     ·     {summary}";
             }
             if (ticket.FoundBuild.Length > 0)
             {
@@ -884,7 +914,16 @@ namespace Baton
                 AddProject(sender, arguments);
                 return;
             }
-            OpenEditor(new Ticket { ProjectName = SelectedProject, GroupName = SelectedTeam, Stages = _stages, People = _people }, false);
+            Ticket draft = new() { ProjectName = SelectedProject, GroupName = SelectedTeam, Stages = _stages, People = _people };
+            if (TicketFilters.IsVisible == true)
+            {
+                if (SelectedMilestone != null)
+                {
+                    draft.Milestone = SelectedMilestone;
+                    draft.ProjectName = SelectedMilestone.ProjectName;
+                }
+            }
+            OpenEditor(draft, false);
         }
 
         private void OpenCard(object sender, RoutedEventArgs arguments)
@@ -931,7 +970,7 @@ namespace Baton
             var isNew = draft.Number == 0;
             try
             {
-                TicketEditor dialog = new(_store, draft, advance, _teams, _boardTeams, _projects);
+                TicketEditor dialog = new(_store, draft, advance, _teams, _boardTeams, _projects, _milestones);
                 dialog.Width = Math.Min(dialog.Width, Bounds.Width);
                 dialog.Height = Math.Min(dialog.Height, Bounds.Height);
                 var result = await dialog.ShowDialog<Ticket>(this);
@@ -940,6 +979,12 @@ namespace Baton
                     if (!MatchesProject(result.ProjectName))
                     {
                         ProjectFilter.SelectedItem = result.ProjectName;
+                    }
+                    if (MilestonePanel.IsVisible == true)
+                    {
+                        // 이 화면에는 나머지 필터가 적용되지 않는다. 보이지 않는 필터를 바꾸지 않는다.
+                        await LoadBoard(_store, result);
+                        return;
                     }
                     if (MatchesTeam(result.GroupName) == false)
                     {
