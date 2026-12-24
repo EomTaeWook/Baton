@@ -150,10 +150,13 @@
     </Style>
     <Style Selector="ListBoxItem">
       <Setter Property="Padding" Value="14,10"/>
-      <Setter Property="Margin" Value="0,1"/>
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <!-- 줄 사이 간격이다. ListBoxItem의 Margin으로 주면 선택한 줄로 스크롤할 때마다 목록이 그만큼 내려간다. -->
+    <Style Selector="ListBoxItem /template/ ContentPresenter">
+      <Setter Property="Margin" Value="0,1"/>
     </Style>
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="#EDEEFF"/>
