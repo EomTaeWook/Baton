@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Baton.Core;
 using Baton.Server.Internals;
+using Baton.Server.Networks;
 
 namespace Baton.Server
 {

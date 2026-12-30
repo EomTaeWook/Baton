@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Baton.Localization;
 using Baton.Server.Internals;
+using Baton.Server.Networks;
 
 namespace Baton
 {

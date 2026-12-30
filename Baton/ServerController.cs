@@ -2,6 +2,7 @@ using Baton.Core;
 using Baton.Localization;
 using Baton.Server.Data;
 using Baton.Server.Internals;
+using Baton.Server.Networks;
 
 namespace Baton
 {

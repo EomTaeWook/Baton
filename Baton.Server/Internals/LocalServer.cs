@@ -1,3 +1,5 @@
+using Baton.Server.Networks;
+
 namespace Baton.Server.Internals
 {
     // 앱과 MCP가 자기 프로세스 안에서 켜는 로컬 전용 서버다. 같은 작업 폴더를 쓰는 다른 앱과 MCP도 먼저 켠 쪽의 서버에 접속한다.
